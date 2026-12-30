@@ -1,16 +1,13 @@
 extends Node3D
-## Visor de comprobación: -- <ciudad|hq> x,y,z tx,ty,tz fov [op]
+## Visor: -- city=<id> hour=<h> w=<clima> q=<0-2> s=nombre;x,y,z;tx,ty,tz;fov|...  Guarda en /home/claude/shots/v/
 func _ready() -> void:
-	var a := OS.get_cmdline_user_args(); var v := func(s: String) -> Vector3: var p := s.split_floats(","); return Vector3(p[0], p[1], p[2])
-	var refl := NxPlanarReflector.new(); add_child(refl); var e: Environment; var rain: NxRain
-	if a[0] == "hq": var h := NxHQ.new(); add_child(h); e = NxEnv.hq(); refl.add_material(h.ground); RenderingServer.global_shader_parameter_set("nx_wet", .25)
-	else:
-		var c := NxCity.new(a[0]); add_child(c); e = NxEnv.city(c.spec); refl.add_material(c.ground); RenderingServer.global_shader_parameter_set("nx_wet", 1.0 if c.spec.rain else .35)
-		if c.spec.rain: rain = NxRain.new(); add_child(rain)
-		var tr := 0
-		for g in c.geos.values(): tr += g.count
-		print("tris ", tr, " luces ", c.lamp_nodes.size())
-	var we := WorldEnvironment.new(); we.environment = e; add_child(we); Story.quality = 2; Story.apply_quality(e, refl, rain)
-	var cam := Camera3D.new(); add_child(cam); cam.position = v.call(a[1]); cam.look_at(v.call(a[2])); cam.fov = float(a[3]); cam.current = true; cam.far = 1600
-	if a.size() > 4: var o := NxHuman.new(); add_child(o); var q := a[4].split_floats(","); o.position = Vector3(q[0], q[1], q[2]); o.rotation.y = q[3]; o.speed = q[4]
-	print("metodo ", RenderingServer.get_current_rendering_method())
+	var a := {}; for q in OS.get_cmdline_user_args(): if "=" in q: a[q.get_slice("=", 0)] = q.substr(q.find("=") + 1)
+	var v := func(s: String) -> Vector3: var p := s.split_floats(","); return Vector3(p[0], p[1], p[2])
+	Story.quality = int(a.get("q", "1")); var refl := NxPlanarReflector.new(); add_child(refl); var c := NxCity.new(a.city, true); var t0 := Time.get_ticks_msec(); add_child(c); var t1 := Time.get_ticks_msec(); var e := NxEnv.city(c.spec); refl.add_material(c.ground); var we := WorldEnvironment.new(); we.environment = e; add_child(we)
+	var atm := NxAtmosphere.new(); atm.setup(c, e, refl, a.get("w", c.spec.weather), float(a.get("hour", str(c.spec.hour)))); atm.auto_weather = false; add_child(atm); Story.apply_quality(e, refl, atm.rain); print("construcción ", t1 - t0, " ms, triángulos de piezas ", c.kit.tris, ", nodos ", c.get_child_count(), ", luces ", c.lamp_nodes.size())
+	var cam := Camera3D.new(); add_child(cam); cam.far = 1600; cam.current = true; DirAccess.make_dir_recursive_absolute("/home/claude/shots/v")
+	for s in str(a.s).split("|"):
+		var p := s.split(";"); cam.position = v.call(p[1]); cam.look_at(v.call(p[2])); cam.fov = float(p[3])
+		for i in int(a.get("f", "10")): await get_tree().process_frame
+		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("/home/claude/shots/v/%s_%s.jpg" % [a.city, p[0]], .92); print(p[0], " primitivas ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " dibujos ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	get_tree().quit()

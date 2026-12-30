@@ -1,6 +1,6 @@
 {
- "version": 1,
- "logline": "Una ciudad falló durante cuarenta y siete minutos en el orden exacto de un ejercicio de NEXO. Tienes veinticinco contratos para averiguar quién lo sacó del laboratorio.",
+ "version": 2,
+ "logline": "Un repetidor en Facatativá lleva cuatro meses hablando solo. La red que cuelga de él cruza seis ciudades y termina en el mar.",
  "world": {
   "night_start": "23:12",
   "night_end": "23:59",
@@ -12,7 +12,7 @@
   {
    "name": "Operador 01",
    "role": "Tú",
-   "text": "Entras cuando NEXO reabre. Tu firma vale lo mismo que la de cualquiera en esa mesa, y ese es el problema."
+   "text": "Analista de campo. Arregla radios y enrutadores en un taller de Facatativá, y sabe cuándo un equipo miente."
   },
   {
    "name": "Abril Santacruz",
@@ -30,11 +30,6 @@
    "text": "Firmó el Ejercicio 47. Desapareció esa misma noche."
   },
   {
-   "name": "Ferro",
-   "role": "La Línea Fría",
-   "text": "Operador de planta jubilado. Escribe a máquina y nunca pregunta dos veces."
-  },
-  {
    "name": "Consorcio Meridiano",
    "role": "El cliente",
    "text": "Encargó el ejercicio, lo pagó por adelantado y nunca pidió el informe."
@@ -42,21 +37,51 @@
  ],
  "campaigns": [
   {
-   "id": "inventario",
-   "num": "I",
-   "name": "Inventario de daños",
-   "city": "Bogotá",
-   "env": "bogota",
-   "place": "Centro, bajo los cerros. Ladrillo, cables y lluvia fría.",
-   "premise": "NEXO reabre con una réplica de Bogotá detenida a las 23:11. Antes de buscar a un culpable hay que saber qué pasó, y en qué orden.",
-   "closing": "El ejercicio salió del laboratorio, pero Julia Moncada no lo sacó. Alguien quiso que lo pareciera.",
+   "id": "facatativa",
+   "num": "0",
+   "name": "Nodo 0",
+   "city": "Facatativá",
+   "env": "facatativa",
+   "place": "Sabana de Occidente. Neblina, ladrillo y cable de poste a poste.",
+   "premise": "Un repetidor de la Sabana lleva cuatro meses hablando solo. La primera orden de la noche en que falló Bogotá salió de aquí.",
+   "closing": "Moncada dejó el disco en el repetidor. No empezó los cuarenta y siete minutos: los terminó.",
    "missions": [
     {
      "id": "surveillance",
      "minute": 0,
-     "hook": "Abril quiere el primer dato, no una teoría: qué servicio contestó cuando se apagó el alumbrado.",
-     "clue": "El primer puerto en responder aquella noche no era de la ciudad. Era de nuestra réplica."
+     "hook": "Primero un dato, no una teoría: qué servicio contestó cuando se apagó el alumbrado de Bogotá.",
+     "clue": "El primer puerto en responder no era de la ciudad. Era de un repetidor en Facatativá."
     },
+    {
+     "id": "phone_jobs",
+     "minute": 13,
+     "hook": "El teléfono de laboratorio de Moncada sigue en una caja. Haz el diagnóstico completo.",
+     "clue": "A las 23:12 estaba al pie del repetidor. No pudo ejecutar nada desde el cuartel."
+    },
+    {
+     "id": "skeleton_key",
+     "minute": 39,
+     "hook": "El disco pide una clave señuelo. Nadie explica qué abre.",
+     "clue": "No abre ningún servidor. Es la combinación del gabinete del repetidor."
+    },
+    {
+     "id": "hot_paper",
+     "minute": 40,
+     "hook": "En una cola de impresión quedó un documento sin recoger.",
+     "clue": "Es la orden original, en papel y firmada. El alcance dice /28."
+    }
+   ]
+  },
+  {
+   "id": "bogota",
+   "num": "I",
+   "name": "Inventario de daños",
+   "city": "Bogotá",
+   "env": "bogota",
+   "place": "Centro, bajo los cerros. Ladrillo, oficinas y lluvia fría.",
+   "premise": "Bogotá falló en el orden exacto de un ejercicio de NEXO. Antes de buscar a un culpable hay que saber qué pasó, y en qué orden.",
+   "closing": "El ejercicio salió del laboratorio, pero Julia Moncada no lo sacó. Alguien quiso que lo pareciera.",
+   "missions": [
     {
      "id": "data_theft",
      "minute": 2,
@@ -86,22 +111,16 @@
      "minute": 11,
      "hook": "Faltan registros. Borra un juego desechable y recupéralo, para saber qué huella deja el borrado.",
      "clue": "No se perdió la noche entera. Se borraron tres minutos: de 23:12 a 23:15."
-    },
-    {
-     "id": "phone_jobs",
-     "minute": 13,
-     "hook": "El teléfono de laboratorio de Moncada sigue en una caja. Haz el diagnóstico completo.",
-     "clue": "A las 23:12 estaba en Barrancabermeja. No pudo ejecutar nada desde el cuartel."
     }
    ]
   },
   {
-   "id": "senal",
+   "id": "medellin",
    "num": "II",
    "name": "Señal humana",
    "city": "Medellín",
    "env": "medellin",
-   "place": "Las laderas y el cable. Miles de ventanas mirando al mismo valle.",
+   "place": "Las laderas, el viaducto y el cable. Miles de ventanas mirando al mismo valle.",
    "premise": "Un sistema no se deja convencer; una persona sí. La puerta del Ejercicio 47 la abrió alguien que creyó estar haciendo su trabajo.",
    "closing": "Hay dinero detrás y tiene nombre: Consorcio Meridiano, el cliente que encargó el ejercicio.",
    "missions": [
@@ -132,12 +151,48 @@
    ]
   },
   {
-   "id": "ruido",
+   "id": "cali",
    "num": "III",
+   "name": "Carga en tránsito",
+   "city": "Cali",
+   "env": "cali",
+   "place": "Avenidas anchas, separador con palmas y calor hasta la medianoche.",
+   "premise": "El firmware no viajó por la red. Viajó en cajas, por carretera, con papeles en regla.",
+   "closing": "La carga termina en un puerto. El despachador nunca supo qué movía; el que firmaba sí.",
+   "missions": [
+    {
+     "id": "cold_trail",
+     "minute": 41,
+     "hook": "Sigue un nombre por la zona DNS de entrenamiento hasta la máquina que contesta.",
+     "clue": "El dominio es de Meridiano. Lo registraron el mismo día que contrató a NEXO."
+    },
+    {
+     "id": "blackout",
+     "minute": 43,
+     "hook": "Dispara la alarma del PLC simulado y mira quién más la oye.",
+     "clue": "La alarma de esa noche la dio Moncada. Quería que alguien cortara a mano."
+    },
+    {
+     "id": "grinder",
+     "minute": 45,
+     "hook": "Recorre los sensores sin sacar la planta de su estado seguro.",
+     "clue": "Un interruptor se bajó a mano a las 23:57. En el turno hay una firma: J. M."
+    },
+    {
+     "id": "postal_infection",
+     "minute": 32,
+     "hook": "Llegó una memoria USB por mensajería. Ábrela en el sandbox, nunca fuera.",
+     "clue": "El remitente éramos nosotros. Salió por el correo interno del cuartel."
+    }
+   ]
+  },
+  {
+   "id": "cartagena",
+   "num": "IV",
    "name": "Ruido de fondo",
    "city": "Cartagena",
    "env": "cartagena",
-   "place": "El puerto detrás de la muralla. Grúas, contenedores y un barco que no figura en la lista.",
+   "place": "La muralla, los balcones y el puerto detrás. Un barco que no figura en la lista.",
    "premise": "Mientras todos miraban lo que se apagaba, algo salió por el puerto. El ruido era para que nadie lo oyera.",
    "closing": "La orden ampliada entró por el puerto, pero nació en el cuartel. Quien la amplió sigue dentro.",
    "missions": [
@@ -157,13 +212,7 @@
      "id": "ddos_world",
      "minute": 30,
      "hook": "Repite la avalancha a escala de laboratorio y mira qué deja de verse.",
-     "clue": "La avalancha tapaba una sola conexión, hacia Ciudad de Panamá."
-    },
-    {
-     "id": "postal_infection",
-     "minute": 32,
-     "hook": "Llegó una memoria USB por mensajería. Ábrela en el sandbox, nunca fuera.",
-     "clue": "El remitente éramos nosotros. Salió por el correo interno del cuartel."
+     "clue": "La avalancha tapaba una sola conexión, hacia Santa Marta."
     },
     {
      "id": "asset_recruit",
@@ -180,54 +229,12 @@
    ]
   },
   {
-   "id": "linea",
-   "num": "F",
-   "name": "La Línea Fría",
-   "city": "Barrancabermeja",
-   "env": "barranca",
-   "place": "La refinería junto al río. La única planta que esa noche no perdió el control.",
-   "premise": "La Línea Fría guarda en papel lo que otros guardan en la red. Su contacto, Ferro, solo encarga trabajos pequeños. Todos llevan al mismo sitio.",
-   "closing": "Moncada está viva. No empezó los cuarenta y siete minutos: los terminó.",
-   "missions": [
-    {
-     "id": "skeleton_key",
-     "minute": 39,
-     "hook": "Ferro pide una clave señuelo en el buzón de siempre. No explica qué abre.",
-     "clue": "No abre ningún servidor. Es la combinación de un casillero en la planta."
-    },
-    {
-     "id": "hot_paper",
-     "minute": 40,
-     "hook": "En una cola de impresión quedó un documento sin recoger.",
-     "clue": "Es la orden original, en papel y firmada. El alcance dice /28."
-    },
-    {
-     "id": "cold_trail",
-     "minute": 41,
-     "hook": "Sigue un nombre por la zona DNS de entrenamiento hasta la máquina que contesta.",
-     "clue": "El dominio es de Meridiano. Lo registraron el mismo día que nos contrató."
-    },
-    {
-     "id": "blackout",
-     "minute": 43,
-     "hook": "Dispara la alarma del PLC simulado y mira quién más la oye.",
-     "clue": "La alarma de esa noche la dio Moncada. Quería que alguien cortara a mano."
-    },
-    {
-     "id": "grinder",
-     "minute": 45,
-     "hook": "Recorre los sensores sin sacar la planta de su estado seguro.",
-     "clue": "Una válvula se cerró a mano a las 23:57. En el turno hay una firma: J. M."
-    }
-   ]
-  },
-  {
-   "id": "firma",
-   "num": "IV",
+   "id": "santa_marta",
+   "num": "V",
    "name": "La última firma",
-   "city": "Ciudad de Panamá",
-   "env": "panama",
-   "place": "Torres de vidrio sobre la bahía. El dinero llegó aquí a las 23:49.",
+   "city": "Santa Marta",
+   "env": "santa_marta",
+   "place": "La bahía, el muelle y la sierra encima. Aquí el cable sale del continente.",
    "premise": "Queda saber para qué. Una ciudad entera a oscuras fue el telón de una sola orden de transferencia.",
    "closing": "El expediente está completo. Falta decidir hasta dónde llega.",
    "missions": [
@@ -252,17 +259,17 @@
    ]
   }
  ],
- "truth": "Abril borró un número. Convencida de que una ciudad que nunca se ha quedado a oscuras no paga por velas, convirtió el /28 en /8 para una demostración de tres minutos, y después borró esos tres minutos. Meridiano lo sabía de antemano: usó los cuarenta y cuatro restantes para mover una sola transferencia. Moncada vio crecer el alcance desde Barrancabermeja y cortó a mano, en el minuto cuarenta y siete.",
+ "truth": "Abril borró un número. Convencida de que una ciudad que nunca se ha quedado a oscuras no paga por velas, convirtió el /28 en /8 para una demostración de tres minutos, y después borró esos tres minutos. Meridiano lo sabía de antemano: usó los cuarenta y cuatro restantes para mover una sola transferencia. Moncada vio crecer el alcance desde Facatativá y cortó a mano, en el minuto cuarenta y siete.",
  "endings": [
   {
-   "id": "alcance_completo",
-   "name": "Alcance completo",
-   "text": "Firmas los cuarenta y siete minutos. Meridiano cae y NEXO cierra. Abril recoge su abrigo, deja las llaves en la mesa y te da las gracias. Moncada vuelve a Bogotá en bus, de día."
+   "id": "completo",
+   "name": "Las dos firmas",
+   "text": "Firmas los cuarenta y siete minutos. Meridiano cae y NEXO cierra. Abril recoge su abrigo, deja las llaves en la mesa y te da las gracias. Moncada vuelve a la Sabana en bus, de día. En el taller, el radio por fin está en silencio."
   },
   {
-   "id": "alcance_28",
-   "name": "Alcance /28",
-   "text": "Firmas solo la parte de Meridiano. NEXO sigue abierto. En el expediente faltan tres minutos, y ahora los has borrado tú. Teo guarda una copia sin decirte dónde."
+   "id": "meridiano",
+   "name": "Solo Meridiano",
+   "text": "Firmas la parte de Meridiano. NEXO sigue abierto. En el expediente faltan tres minutos, y ahora los has borrado tú. Teo guarda una copia sin decirte dónde. En el taller, el radio vuelve a encenderse."
   }
  ],
  "intro": [
@@ -270,67 +277,49 @@
    "a": 1.5,
    "b": 6.5,
    "k": "tag",
-   "t": "BOGOTÁ   23:11"
+   "t": "FACATATIVÁ   05:20"
   },
   {
    "a": 7.2,
    "b": 13.2,
    "k": "line",
-   "t": "Una ciudad se sostiene con órdenes que nadie ve."
+   "t": "Hay un repetidor en la Sabana que lleva cuatro meses hablando solo."
   },
   {
-   "a": 14.5,
-   "b": 17.2,
+   "a": 14.4,
+   "b": 19.0,
    "k": "tag",
-   "t": "23:12   ALUMBRADO"
+   "t": "BOGOTÁ, CUATRO MESES ANTES   23:12"
   },
   {
-   "a": 17.5,
-   "b": 20.2,
-   "k": "tag",
-   "t": "23:21   SEMÁFOROS"
+   "a": 20.0,
+   "b": 25.0,
+   "k": "line",
+   "t": "La capital falló durante cuarenta y siete minutos."
   },
   {
-   "a": 20.5,
-   "b": 23.2,
-   "k": "tag",
-   "t": "23:38   ANTENAS"
-  },
-  {
-   "a": 23.5,
-   "b": 26.0,
-   "k": "tag",
-   "t": "23:50   CAJEROS"
-  },
-  {
-   "a": 26.4,
+   "a": 26.0,
    "b": 29.6,
    "k": "line",
-   "t": "Cuarenta y siete minutos."
+   "t": "La primera orden no salió de ninguna torre."
   },
   {
    "a": 31.5,
    "b": 36.0,
    "k": "line",
-   "t": "El orden de las fallas era exacto."
+   "t": "Salió de un poste, en un pueblo frío."
   },
   {
    "a": 36.8,
    "b": 41.0,
    "k": "line",
-   "t": "Ya lo habíamos visto."
+   "t": "Lo encontró alguien que arregla radios."
   },
   {
    "a": 43.0,
-   "b": 47.0,
+   "b": 47.4,
    "k": "line",
-   "t": "Lo escribimos nosotros."
-  },
-  {
-   "a": 47.5,
-   "b": 51.6,
-   "k": "line",
-   "t": "Un ejercicio. Con alcance y con firma."
+   "t": "Detrás había un ejercicio. Con alcance y con firma."
   },
   {
    "a": 56.6,
@@ -348,19 +337,19 @@
    "a": 64.5,
    "b": 69.5,
    "k": "line",
-   "t": "NEXO reabre con una condición: nada se ejecuta sin alcance firmado."
+   "t": "La red cruza seis ciudades y termina en el mar."
   },
   {
    "a": 70.2,
    "b": 75.2,
    "k": "line",
-   "t": "Veinticinco tipos de contrato. Veinticinco eslabones de esa noche."
+   "t": "Empieza aquí. En el Nodo 0."
   },
   {
    "a": 84.5,
    "b": 91.0,
    "k": "line",
-   "t": "Operador 01: esta vez firmas tú."
+   "t": "Proyecto Cordilleras."
   }
  ]
 }

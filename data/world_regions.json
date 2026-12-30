@@ -1,0 +1,1749 @@
+{
+ "version": 1,
+ "project": "Proyecto Cordilleras",
+ "node": "Nodo 0",
+ "start": "facatativa",
+ "order": [
+  "facatativa",
+  "bogota",
+  "medellin",
+  "cali",
+  "cartagena",
+  "santa_marta"
+ ],
+ "regions": [
+  {
+   "id": "facatativa",
+   "name": "Facatativá",
+   "act": "Prólogo",
+   "place": "Sabana de Occidente. Neblina, ladrillo y cable de poste a poste.",
+   "lonlat": [
+    -74.355,
+    4.814
+   ],
+   "base": "Taller Talero",
+   "base_at": [
+    -1,
+    4.0,
+    -22
+   ],
+   "lots": [
+    [
+     1,
+     -1,
+     "plaza"
+    ],
+    [
+     -1,
+     -3,
+     "relay"
+    ],
+    [
+     1,
+     -5,
+     "patio"
+    ]
+   ],
+   "spec": {
+    "seed": 1537,
+    "hw": 6.0,
+    "h": [
+     6,
+     12
+    ],
+    "kit": [
+     [
+      "apt",
+      0.5
+     ],
+     [
+      "fac",
+      0.2
+     ],
+     [
+      "plain",
+      0.3
+     ]
+    ],
+    "walls": [
+     "painted_plaster_wall",
+     "plastered_wall_02",
+     "brick",
+     "red_brick_03"
+    ],
+    "tints": [
+     "e9dfca",
+     "cfd8d2",
+     "d9b98f",
+     "b9c7cf",
+     "e2c9a6",
+     "ffffff"
+    ],
+    "photo": [],
+    "lit": 0.34,
+    "hor": "5b5c60",
+    "top": "10161f",
+    "fog": "4a5358",
+    "dens": 0.0016,
+    "vol": 0.0062,
+    "rain": false,
+    "weather": "niebla",
+    "lamp": "ffb46a",
+    "hdri": "altiplano_night/clarens_night_02",
+    "temp": 8,
+    "trees": [
+     "tree_small_02"
+    ],
+    "palms": false,
+    "colonial": 0.25,
+    "ground": "worn_asphalt",
+    "walk": "concrete_pavement_02",
+    "hour": 5.75
+   },
+   "missions": [
+    {
+     "id": "f1",
+     "name": "Ruido en la línea",
+     "brief": "El radio del banco lleva tres noches recibiendo una portadora que no debería existir. Encuentra de dónde sale.",
+     "objectives": [
+      {
+       "kind": "tune",
+       "text": "Sintoniza la portadora en el banco del taller",
+       "spot": "banco",
+       "scene": "base",
+       "level": 1
+      },
+      {
+       "kind": "leave",
+       "text": "Sal a la calle"
+      },
+      {
+       "kind": "scan",
+       "text": "Lee la caja del poste con el analizador",
+       "prop": "power_box",
+       "time": 2.5,
+       "at": [
+        -1,
+        1.6,
+        -64
+       ]
+      },
+      {
+       "kind": "interact",
+       "text": "Copia el firmware de la caja",
+       "prop": "power_box",
+       "anim": "use_machine_01",
+       "time": 3.0,
+       "at": [
+        -1,
+        1.6,
+        -64
+       ]
+      }
+     ],
+     "evidence": {
+      "title": "Firmware sin firma",
+      "text": "La caja del poste corre una imagen que ningún operador publicó. En la cabecera se lee NODO 0."
+     },
+     "reward": "",
+     "flags": [],
+     "contract": "surveillance"
+    },
+    {
+     "id": "f2",
+     "name": "El disco del repetidor",
+     "brief": "El repetidor de la cerca guarda un disco con la llave. Dos hombres lo cuidan y ninguno es de la empresa de energía.",
+     "objectives": [
+      {
+       "kind": "goto",
+       "text": "Llega al lote del repetidor",
+       "r": 7,
+       "at": [
+        -1,
+        5.0,
+        -152
+       ]
+      },
+      {
+       "kind": "cut",
+       "text": "Abre el gabinete sin que te vean",
+       "prop": "utility_box_02",
+       "stealth": 1,
+       "guards": [
+        [
+         [
+          -1,
+          10,
+          -150
+         ],
+         [
+          -1,
+          10,
+          -176
+         ],
+         [
+          -1,
+          18,
+          -176
+         ]
+        ],
+        [
+         [
+          -1,
+          32,
+          -156
+         ],
+         [
+          -1,
+          20,
+          -156
+         ],
+         [
+          -1,
+          20,
+          -174
+         ]
+        ]
+       ],
+       "level": 1,
+       "at": [
+        -1,
+        26.0,
+        -166
+       ]
+      },
+      {
+       "kind": "interact",
+       "text": "Saca el disco cifrado",
+       "prop": "utility_box_02",
+       "anim": "use_machine_01",
+       "time": 2.5,
+       "stealth": 1,
+       "keep_guards": 1,
+       "at": [
+        -1,
+        26.0,
+        -166
+       ]
+      },
+      {
+       "kind": "evade",
+       "text": "Aléjate hasta perderlos",
+       "dist": 48
+      },
+      {
+       "kind": "base",
+       "text": "Lleva el disco al taller"
+      }
+     ],
+     "evidence": {
+      "title": "Disco del repetidor",
+      "text": "Un volumen cifrado y una etiqueta escrita a mano: J. M. Alguien lo escondió ahí para que lo encontraran."
+     },
+     "reward": "",
+     "flags": [],
+     "contract": "skeleton_key"
+    },
+    {
+     "id": "f3",
+     "name": "Canal a la capital",
+     "brief": "El disco pide un enlace que en Facatativá nadie puede dar. Desde el alto del norte sí se ve Bogotá.",
+     "objectives": [
+      {
+       "kind": "trace",
+       "text": "Arma la ruta del volumen en el equipo del taller",
+       "spot": "equipo",
+       "scene": "base",
+       "level": 1
+      },
+      {
+       "kind": "leave",
+       "text": "Sal a la calle"
+      },
+      {
+       "kind": "drive",
+       "text": "Conduce hasta el alto del norte",
+       "r": 12,
+       "at": [
+        1,
+        2.4,
+        -286
+       ]
+      },
+      {
+       "kind": "tune",
+       "text": "Apunta la antena a Bogotá",
+       "prop": "antena",
+       "level": 2,
+       "at": [
+        1,
+        3.4,
+        -290
+       ]
+      },
+      {
+       "kind": "talk",
+       "text": "Responde la llamada",
+       "who": "Abril Santacruz",
+       "lines": [
+        "No cuelgues. Llevo cuatro meses buscando ese disco.",
+        "Soy Abril Santacruz. Lo que encontraste es el primer eslabón, no el último.",
+        "Hace cuatro meses Bogotá falló cuarenta y siete minutos. La orden salió de tu repetidor.",
+        "Hay un cuartel bajo los cerros. Trae el disco y te doy una mesa."
+       ]
+      }
+     ],
+     "evidence": {
+      "title": "Llave del canal",
+      "text": "El volumen abre con la llave de Julia Moncada, Operadora 00. La primera orden de aquella noche salió de Facatativá a las 23:12."
+     },
+     "reward": "Bogotá",
+     "flags": [
+      "cams_off"
+     ],
+     "contract": "hot_paper"
+    }
+   ]
+  },
+  {
+   "id": "bogota",
+   "name": "Bogotá",
+   "act": "Acto I",
+   "place": "Centro, bajo los cerros. Ladrillo, oficinas y lluvia fría.",
+   "lonlat": [
+    -74.072,
+    4.711
+   ],
+   "base": "Cuartel subterráneo",
+   "base_at": [
+    -1,
+    4.0,
+    -38
+   ],
+   "lots": [
+    [
+     1,
+     -2,
+     "plaza"
+    ],
+    [
+     -1,
+     -4,
+     "parqueo"
+    ]
+   ],
+   "spec": {
+    "seed": 47,
+    "hw": 8.0,
+    "h": [
+     15,
+     48
+    ],
+    "kit": [
+     [
+      "apt",
+      0.55
+     ],
+     [
+      "fac",
+      0.45
+     ]
+    ],
+    "walls": [
+     "brick",
+     "brick",
+     "red_brick_03",
+     "large_red_bricks",
+     "concrete_wall_008"
+    ],
+    "tints": [
+     "ffffff",
+     "e6d8cc",
+     "d8c4b4",
+     "c9cfd2"
+    ],
+    "photo": [
+     "Facade018B",
+     "Facade020B",
+     "Facade022B",
+     "Facade024B",
+     "Facade023B"
+    ],
+    "lit": 0.42,
+    "hor": "655c55",
+    "top": "141d29",
+    "fog": "33404a",
+    "dens": 0.0034,
+    "vol": 0.012,
+    "rain": true,
+    "weather": "lluvia",
+    "lamp": "ffb066",
+    "hdri": "urban_rain/cobblestone_street_night",
+    "temp": 11,
+    "trees": [
+     "tree_small_02"
+    ],
+    "palms": false,
+    "colonial": 0,
+    "ground": "asphalt_02",
+    "walk": "concrete_pavers_02",
+    "hour": 23.2
+   },
+   "missions": [
+    {
+     "id": "b1",
+     "name": "Bajo los cerros",
+     "brief": "Abril espera en el cuartel, detrás de una polisombra que nadie mira dos veces.",
+     "objectives": [
+      {
+       "kind": "goto",
+       "text": "Cruza la avenida hasta la obra tapada",
+       "r": 4,
+       "at": [
+        -1,
+        2.6,
+        -38
+       ]
+      },
+      {
+       "kind": "base",
+       "text": "Entra al cuartel"
+      },
+      {
+       "kind": "npc",
+       "text": "Habla con Abril",
+       "who": "abril",
+       "scene": "base"
+      },
+      {
+       "kind": "trace",
+       "text": "Monta el disco en un equipo del cuartel",
+       "spot": "equipo",
+       "scene": "base",
+       "level": 2
+      }
+     ],
+     "evidence": {
+      "title": "Alcance ampliado",
+      "text": "La orden se firmó para catorce máquinas. Se ejecutó contra dieciséis millones: alguien borró un número."
+     },
+     "reward": "",
+     "flags": [],
+     "contract": "data_theft"
+    },
+    {
+     "id": "b2",
+     "name": "El piso que no figura",
+     "brief": "Una fiduciaria pagó el alquiler de los nodos. Su conmutador está en la calle, detrás de cámaras privadas.",
+     "objectives": [
+      {
+       "kind": "goto",
+       "text": "Acércate a la torre de la fiduciaria",
+       "r": 8,
+       "at": [
+        1,
+        3.0,
+        -212
+       ]
+      },
+      {
+       "kind": "scan",
+       "text": "Identifica las tres cajas del edificio",
+       "prop": "utility_box_01",
+       "time": 2.2,
+       "extra": [
+        [
+         1,
+         2.2,
+         -216
+        ],
+        [
+         1,
+         2.2,
+         -228
+        ]
+       ],
+       "stealth": 1,
+       "guards": [
+        [
+         [
+          1,
+          1.4,
+          -200
+         ],
+         [
+          1,
+          1.4,
+          -232
+         ]
+        ],
+        [
+         [
+          1,
+          3.2,
+          -240
+         ],
+         [
+          1,
+          3.2,
+          -210
+         ]
+        ]
+       ],
+       "at": [
+        1,
+        2.2,
+        -204
+       ]
+      },
+      {
+       "kind": "trace",
+       "text": "Sigue los fondos desde la caja viva",
+       "prop": "utility_box_01",
+       "stealth": 1,
+       "keep_guards": 1,
+       "level": 2,
+       "at": [
+        1,
+        2.2,
+        -228
+       ]
+      },
+      {
+       "kind": "evade",
+       "text": "Sal del perímetro",
+       "dist": 42
+      }
+     ],
+     "evidence": {
+      "title": "Tres billeteras, un origen",
+      "text": "Los pagos a los nodos salen de Consorcio Meridiano. Empezaron antes de aquella noche."
+     },
+     "reward": "",
+     "flags": [],
+     "contract": "record_tampering"
+    },
+    {
+     "id": "b3",
+     "name": "El mensajero",
+     "brief": "Un correo recoge una copia física cada noche. No lo detengas: síguelo y mira dónde la deja.",
+     "objectives": [
+      {
+       "kind": "tailcar",
+       "text": "Sigue la camioneta sin pegarte ni perderla",
+       "model": "car_minivan",
+       "meters": 190
+      },
+      {
+       "kind": "interact",
+       "text": "Revisa la caja que dejó en el parqueadero",
+       "prop": "wooden_crate_01",
+       "anim": "use_machine_01",
+       "time": 2.5,
+       "at": [
+        -1,
+        16,
+        -222
+       ]
+      },
+      {
+       "kind": "base",
+       "text": "Vuelve al cuartel"
+      },
+      {
+       "kind": "npc",
+       "text": "Entrega la copia a Teo",
+       "who": "teo",
+       "scene": "base"
+      }
+     ],
+     "evidence": {
+      "title": "Guía de remisión",
+      "text": "La copia viaja a Medellín cada jueves. Quien firma el recibo usa las iniciales de una empresa de refrigeración."
+     },
+     "reward": "Medellín",
+     "flags": [],
+     "contract": "evidence_plant"
+    }
+   ]
+  },
+  {
+   "id": "medellin",
+   "name": "Medellín",
+   "act": "Acto II",
+   "place": "Las laderas, el viaducto y el cable. Miles de ventanas mirando al mismo valle.",
+   "lonlat": [
+    -75.564,
+    6.244
+   ],
+   "base": "Cuarto de máquinas",
+   "base_at": [
+    -1,
+    4.0,
+    -22
+   ],
+   "lots": [
+    [
+     1,
+     -3,
+     "nave"
+    ],
+    [
+     -1,
+     -2,
+     "plaza"
+    ]
+   ],
+   "spec": {
+    "seed": 1675,
+    "hw": 8.0,
+    "h": [
+     12,
+     39
+    ],
+    "kit": [
+     [
+      "fac",
+      0.55
+     ],
+     [
+      "apt",
+      0.45
+     ]
+    ],
+    "walls": [
+     "red_brick_03",
+     "large_red_bricks",
+     "brick",
+     "rough_plaster_brick_02"
+    ],
+    "tints": [
+     "ffffff",
+     "f0d6c2",
+     "e2c0a8",
+     "d8d0c6"
+    ],
+    "photo": [
+     "Facade018B",
+     "Facade022B",
+     "Facade020B"
+    ],
+    "lit": 0.5,
+    "hor": "6e5a4a",
+    "top": "141d2e",
+    "fog": "3b4148",
+    "dens": 0.0022,
+    "vol": 0.008,
+    "rain": false,
+    "weather": "nublado",
+    "lamp": "ffc182",
+    "hdri": "urban_rain/potsdamer_platz",
+    "temp": 21,
+    "trees": [
+     "tree_small_02",
+     "pachira_aquatica_01"
+    ],
+    "palms": false,
+    "colonial": 0,
+    "ground": "asphalt_02",
+    "walk": "brick_pavement_02",
+    "hour": 18.35
+   },
+   "missions": [
+    {
+     "id": "m1",
+     "name": "Consumo fantasma",
+     "brief": "Una cuadra gasta como un barrio entero. Mide las cajas hasta dar con la que miente.",
+     "objectives": [
+      {
+       "kind": "scan",
+       "text": "Mide las tres cajas de la cuadra",
+       "prop": "utility_box_02",
+       "time": 2.4,
+       "extra": [
+        [
+         1,
+         1.8,
+         -118
+        ],
+        [
+         -1,
+         1.8,
+         -88
+        ]
+       ],
+       "at": [
+        1,
+        1.8,
+        -96
+       ]
+      },
+      {
+       "kind": "tune",
+       "text": "Aísla la carga anómala",
+       "prop": "utility_box_02",
+       "level": 2,
+       "at": [
+        1,
+        1.8,
+        -118
+       ]
+      }
+     ],
+     "evidence": {
+      "title": "Curva de carga",
+      "text": "La nave de refrigeración no enfría nada. Toda su energía entra a máquinas de cálculo."
+     },
+     "reward": "",
+     "flags": [],
+     "contract": "phishing_campaign"
+    },
+    {
+     "id": "m2",
+     "name": "La granja",
+     "brief": "Doscientas máquinas detrás de una persiana. Corta la energía y llévate las credenciales antes de que arranque la planta.",
+     "objectives": [
+      {
+       "kind": "goto",
+       "text": "Busca la entrada de la nave",
+       "r": 6,
+       "at": [
+        1,
+        8.0,
+        -164
+       ]
+      },
+      {
+       "kind": "cut",
+       "text": "Baja los interruptores del tablero",
+       "prop": "power_box",
+       "stealth": 1,
+       "guards": [
+        [
+         [
+          1,
+          12,
+          -178
+         ],
+         [
+          1,
+          30,
+          -178
+         ]
+        ],
+        [
+         [
+          1,
+          14,
+          -148
+         ],
+         [
+          1,
+          14,
+          -170
+         ]
+        ],
+        [
+         [
+          1,
+          32,
+          -172
+         ],
+         [
+          1,
+          32,
+          -156
+         ]
+        ]
+       ],
+       "level": 2,
+       "power": [
+        1
+       ],
+       "at": [
+        1,
+        31.0,
+        -150
+       ]
+      },
+      {
+       "kind": "interact",
+       "text": "Saca las credenciales del puerto",
+       "prop": "utility_box_01",
+       "anim": "use_machine_01",
+       "time": 3.0,
+       "stealth": 1,
+       "keep_guards": 1,
+       "at": [
+        1,
+        36.0,
+        -166
+       ]
+      },
+      {
+       "kind": "evade",
+       "text": "Sal antes de que vuelva la luz",
+       "dist": 50
+      }
+     ],
+     "evidence": {
+      "title": "Credenciales del puerto",
+      "text": "Accesos a la operación portuaria de Cartagena, a nombre de una carga que primero pasa por Cali."
+     },
+     "reward": "",
+     "flags": [],
+     "contract": "chain_trace"
+    },
+    {
+     "id": "m3",
+     "name": "Cable arriba",
+     "brief": "El operador de la granja corre hacia la estación. Es el único que ha visto a quien paga.",
+     "objectives": [
+      {
+       "kind": "chase",
+       "text": "Alcanza al operador",
+       "dist": 150,
+       "model": "male_adult_12",
+       "at": [
+        -1,
+        2.6,
+        -60
+       ]
+      },
+      {
+       "kind": "talk",
+       "text": "Escúchalo",
+       "who": "Operador de la granja",
+       "lines": [
+        "Yo solo cambio discos. Me pagan por no preguntar.",
+        "La carga no se mueve por red. Se mueve en camión, desde Cali.",
+        "Pregunten por el despachador del patio. Él decide qué contenedor sale sin sello."
+       ]
+      },
+      {
+       "kind": "base",
+       "text": "Vuelve al cuarto de máquinas"
+      }
+     ],
+     "evidence": {
+      "title": "Nombre del patio",
+      "text": "El hardware alterado sale de un patio de carga en Cali, en contenedores sin sello de aduana."
+     },
+     "reward": "Cali",
+     "flags": [],
+     "contract": "financial_intel"
+    }
+   ]
+  },
+  {
+   "id": "cali",
+   "name": "Cali",
+   "act": "Acto III",
+   "place": "Avenidas anchas, separador con palmas y calor hasta la medianoche.",
+   "lonlat": [
+    -76.532,
+    3.437
+   ],
+   "base": "Bodega Pacífico",
+   "base_at": [
+    -1,
+    4.0,
+    -22
+   ],
+   "lots": [
+    [
+     1,
+     -3,
+     "patio"
+    ],
+    [
+     -1,
+     -4,
+     "parqueo"
+    ],
+    [
+     -1,
+     -1,
+     "plaza"
+    ]
+   ],
+   "spec": {
+    "seed": 1536,
+    "hw": 12.5,
+    "h": [
+     6,
+     27
+    ],
+    "kit": [
+     [
+      "plain",
+      0.35
+     ],
+     [
+      "apt",
+      0.4
+     ],
+     [
+      "fac",
+      0.25
+     ]
+    ],
+    "walls": [
+     "white_stucco",
+     "painted_plaster_wall",
+     "concrete_wall_003",
+     "brick"
+    ],
+    "tints": [
+     "fff4dc",
+     "f7dcae",
+     "f1c79a",
+     "dfe9e4",
+     "ffffff"
+    ],
+    "photo": [
+     "Facade021B",
+     "Facade019B"
+    ],
+    "lit": 0.46,
+    "hor": "8a5e3c",
+    "top": "1a2238",
+    "fog": "5b4a3e",
+    "dens": 0.0018,
+    "vol": 0.006,
+    "rain": false,
+    "weather": "despejado",
+    "lamp": "ffce94",
+    "hdri": "coastal_night/blue_lagoon_night",
+    "temp": 27,
+    "trees": [
+     "pachira_aquatica_01",
+     "tree_small_02"
+    ],
+    "palms": true,
+    "colonial": 0,
+    "ground": "asphalt_02",
+    "walk": "concrete_pavement_02",
+    "hour": 18.0
+   },
+   "missions": [
+    {
+     "id": "c1",
+     "name": "Carga sin sello",
+     "brief": "Cuatro contenedores en el patio. Uno no debería estar ahí.",
+     "objectives": [
+      {
+       "kind": "drive",
+       "text": "Conduce hasta el patio de carga",
+       "r": 11,
+       "at": [
+        1,
+        3.0,
+        -164
+       ]
+      },
+      {
+       "kind": "scan",
+       "text": "Lee las placas de los contenedores",
+       "prop": "none",
+       "time": 2.4,
+       "extra": [
+        [
+         1,
+         24.0,
+         -150
+        ],
+        [
+         1,
+         24.0,
+         -178
+        ]
+       ],
+       "stealth": 1,
+       "guards": [
+        [
+         [
+          1,
+          10,
+          -142
+         ],
+         [
+          1,
+          34,
+          -142
+         ]
+        ],
+        [
+         [
+          1,
+          18,
+          -164
+         ],
+         [
+          1,
+          36,
+          -164
+         ],
+         [
+          1,
+          36,
+          -182
+         ]
+        ]
+       ],
+       "at": [
+        1,
+        14.0,
+        -150
+       ]
+      },
+      {
+       "kind": "match",
+       "text": "Encuentra la remisión alterada",
+       "prop": "none",
+       "stealth": 1,
+       "keep_guards": 1,
+       "level": 1,
+       "at": [
+        1,
+        24.0,
+        -178
+       ]
+      }
+     ],
+     "evidence": {
+      "title": "Contenedor MRDU 470047",
+      "text": "Peso declarado: repuestos. Peso real: tarjetas de red con el firmware de Facatativá ya grabado."
+     },
+     "reward": "",
+     "flags": [],
+     "contract": "cold_trail"
+    },
+    {
+     "id": "c2",
+     "name": "Interceptar",
+     "brief": "El camión sale vacío y la carga se va en una camioneta. Todavía se puede alcanzar.",
+     "objectives": [
+      {
+       "kind": "pursue",
+       "text": "Alcanza la camioneta y mantente pegado",
+       "model": "car_pickup",
+       "hold": 5.0
+      },
+      {
+       "kind": "interact",
+       "text": "Marca la carga con un rastreador",
+       "at_target": 1,
+       "prop": "none",
+       "anim": "use_machine_01",
+       "time": 2.0
+      },
+      {
+       "kind": "evade",
+       "text": "Aléjate sin que te sigan",
+       "dist": 40
+      }
+     ],
+     "evidence": {
+      "title": "Rastreador activo",
+      "text": "La carga ya reporta. Va hacia el norte, a un muelle con cámaras propias."
+     },
+     "reward": "",
+     "flags": [],
+     "contract": "blackout"
+    },
+    {
+     "id": "c3",
+     "name": "El intermediario",
+     "brief": "El despachador camina a la misma hora hacia la misma banca. Hoy alguien lo espera.",
+     "objectives": [
+      {
+       "kind": "tail",
+       "text": "Sigue al despachador a distancia",
+       "meters": 95,
+       "model": "male_adult_14",
+       "at": [
+        -1,
+        2.8,
+        -44
+       ]
+      },
+      {
+       "kind": "scan",
+       "text": "Graba la conversación",
+       "at_target": 1,
+       "prop": "none",
+       "time": 5.0
+      },
+      {
+       "kind": "base",
+       "text": "Vuelve a la bodega"
+      }
+     ],
+     "evidence": {
+      "title": "Voz del intermediario",
+      "text": "Menciona un barco sin nombre y una fecha. El barco fondea en Cartagena y nunca entra en la lista."
+     },
+     "reward": "Cartagena",
+     "flags": [],
+     "contract": "postal_infection"
+    }
+   ]
+  },
+  {
+   "id": "cartagena",
+   "name": "Cartagena",
+   "act": "Acto IV",
+   "place": "La muralla, los balcones y el puerto detrás. Un barco que no figura en la lista.",
+   "lonlat": [
+    -75.514,
+    10.391
+   ],
+   "base": "Casa del balcón",
+   "base_at": [
+    -1,
+    4.0,
+    -22
+   ],
+   "lots": [
+    [
+     -1,
+     -2,
+     "plaza"
+    ],
+    [
+     1,
+     -1,
+     "muralla"
+    ],
+    [
+     1,
+     -2,
+     "muralla"
+    ],
+    [
+     1,
+     -3,
+     "aduana"
+    ],
+    [
+     1,
+     -4,
+     "muralla"
+    ],
+    [
+     1,
+     0,
+     "muralla"
+    ],
+    [
+     1,
+     1,
+     "muralla"
+    ],
+    [
+     1,
+     -5,
+     "muralla"
+    ],
+    [
+     1,
+     -6,
+     "muralla"
+    ],
+    [
+     1,
+     -7,
+     "muralla"
+    ],
+    [
+     1,
+     -8,
+     "muralla"
+    ],
+    [
+     1,
+     -9,
+     "muralla"
+    ],
+    [
+     1,
+     2,
+     "muralla"
+    ]
+   ],
+   "spec": {
+    "seed": 1533,
+    "hw": 5.0,
+    "h": [
+     6,
+     9
+    ],
+    "kit": [
+     [
+      "col",
+      1.0
+     ]
+    ],
+    "walls": [
+     "white_stucco",
+     "painted_plaster_wall",
+     "plastered_wall_02"
+    ],
+    "tints": [
+     "f0b04a",
+     "e58a5c",
+     "f3e6cc",
+     "7fb0b4",
+     "d9695a",
+     "e9c766",
+     "a9c3a0"
+    ],
+    "photo": [],
+    "lit": 0.5,
+    "hor": "4d5364",
+    "top": "101828",
+    "fog": "35454c",
+    "dens": 0.002,
+    "vol": 0.01,
+    "rain": false,
+    "weather": "nublado",
+    "lamp": "ffbf73",
+    "hdri": "coastal_night/blue_lagoon_night",
+    "temp": 29,
+    "trees": [
+     "pachira_aquatica_01"
+    ],
+    "palms": true,
+    "colonial": 1,
+    "ground": "cobblestone_floor_04",
+    "walk": "stone_pavers",
+    "hour": 19.1,
+    "water": true
+   },
+   "missions": [
+    {
+     "id": "t1",
+     "name": "Aduana",
+     "brief": "La carga de Cali ya está en el sistema con otro nombre. Hay que verla antes del cambio de turno.",
+     "objectives": [
+      {
+       "kind": "goto",
+       "text": "Llega a la casa de aduana",
+       "r": 6,
+       "at": [
+        1,
+        4.0,
+        -160
+       ]
+      },
+      {
+       "kind": "match",
+       "text": "Audita los manifiestos en la terminal",
+       "prop": "utility_box_01",
+       "stealth": 1,
+       "guards": [
+        [
+         [
+          1,
+          5,
+          -142
+         ],
+         [
+          1,
+          5,
+          -178
+         ]
+        ],
+        [
+         [
+          1,
+          14,
+          -176
+         ],
+         [
+          1,
+          14,
+          -146
+         ]
+        ]
+       ],
+       "level": 2,
+       "at": [
+        1,
+        9.0,
+        -150
+       ]
+      },
+      {
+       "kind": "evade",
+       "text": "Sal de la aduana",
+       "dist": 36
+      }
+     ],
+     "evidence": {
+      "title": "Manifiesto doble",
+      "text": "El mismo contenedor figura dos veces: una en el patio y otra a bordo de un barco sin nombre."
+     },
+     "reward": "",
+     "flags": [],
+     "contract": "dead_air"
+    },
+    {
+     "id": "t2",
+     "name": "Ruta de contenedores",
+     "brief": "Tres antenas del puerto hablan con el barco. Sin ellas se queda sordo.",
+     "objectives": [
+      {
+       "kind": "scan",
+       "text": "Localiza las antenas de la muralla",
+       "prop": "antena",
+       "time": 2.4,
+       "extra": [
+        [
+         1,
+         6.0,
+         -108
+        ],
+        [
+         1,
+         6.0,
+         -222
+        ]
+       ],
+       "at": [
+        1,
+        6.0,
+        -60
+       ]
+      },
+      {
+       "kind": "tune",
+       "text": "Clona la portadora de la última antena",
+       "prop": "antena",
+       "level": 3,
+       "at": [
+        1,
+        6.0,
+        -222
+       ]
+      },
+      {
+       "kind": "base",
+       "text": "Lleva la muestra a la casa del balcón"
+      }
+     ],
+     "evidence": {
+      "title": "Portadora del barco",
+      "text": "El barco retransmite el Ejercicio 47 con el alcance ya ampliado. Lleva cuatro meses haciéndolo."
+     },
+     "reward": "",
+     "flags": [],
+     "contract": "bent_pipe"
+    },
+    {
+     "id": "t3",
+     "name": "Barco fantasma",
+     "brief": "Corta el enlace desde la muralla y obliga al barco a levar ancla. Va a ir a donde tenga cable.",
+     "objectives": [
+      {
+       "kind": "trace",
+       "text": "Prepara el corte en el equipo",
+       "spot": "equipo",
+       "scene": "base",
+       "level": 3
+      },
+      {
+       "kind": "leave",
+       "text": "Sal a la calle"
+      },
+      {
+       "kind": "cut",
+       "text": "Corta el enlace en la muralla",
+       "prop": "utility_box_02",
+       "stealth": 1,
+       "guards": [
+        [
+         [
+          1,
+          3.5,
+          -92
+         ],
+         [
+          1,
+          3.5,
+          -126
+         ]
+        ],
+        [
+         [
+          -1,
+          2.5,
+          -120
+         ],
+         [
+          -1,
+          2.5,
+          -94
+         ]
+        ]
+       ],
+       "level": 3,
+       "power": [
+        2
+       ],
+       "at": [
+        1,
+        6.0,
+        -108
+       ]
+      },
+      {
+       "kind": "evade",
+       "text": "Piérdete en las calles",
+       "dist": 46
+      }
+     ],
+     "evidence": {
+      "title": "Rumbo del barco",
+      "text": "Sin enlace, el barco navega a Santa Marta. Allí termina el cable submarino que usó Meridiano."
+     },
+     "reward": "Santa Marta",
+     "flags": [],
+     "contract": "ddos_world"
+    }
+   ]
+  },
+  {
+   "id": "santa_marta",
+   "name": "Santa Marta",
+   "act": "Acto V",
+   "place": "La bahía, el muelle y la sierra encima. Aquí el cable sale del continente.",
+   "lonlat": [
+    -74.199,
+    11.241
+   ],
+   "base": "Estación del faro",
+   "base_at": [
+    -1,
+    4.0,
+    -22
+   ],
+   "lots": [
+    [
+     1,
+     -9,
+     "playa"
+    ],
+    [
+     1,
+     -8,
+     "playa"
+    ],
+    [
+     1,
+     -7,
+     "playa"
+    ],
+    [
+     1,
+     -6,
+     "playa"
+    ],
+    [
+     1,
+     -5,
+     "playa"
+    ],
+    [
+     1,
+     -4,
+     "estacion"
+    ],
+    [
+     1,
+     -3,
+     "playa"
+    ],
+    [
+     1,
+     -2,
+     "muelle"
+    ],
+    [
+     1,
+     -1,
+     "playa"
+    ],
+    [
+     1,
+     0,
+     "playa"
+    ],
+    [
+     1,
+     1,
+     "playa"
+    ],
+    [
+     1,
+     2,
+     "playa"
+    ],
+    [
+     -1,
+     -2,
+     "plaza"
+    ]
+   ],
+   "spec": {
+    "seed": 1525,
+    "hw": 6.5,
+    "h": [
+     6,
+     21
+    ],
+    "kit": [
+     [
+      "plain",
+      0.4
+     ],
+     [
+      "col",
+      0.35
+     ],
+     [
+      "apt",
+      0.25
+     ]
+    ],
+    "walls": [
+     "white_stucco",
+     "painted_plaster_wall",
+     "blue_plaster_weathered"
+    ],
+    "tints": [
+     "fbf3e2",
+     "f4d9a8",
+     "cfe3e2",
+     "f0b890",
+     "ffffff"
+    ],
+    "photo": [
+     "Facade021B"
+    ],
+    "lit": 0.44,
+    "hor": "3f5a72",
+    "top": "0c1626",
+    "fog": "38505c",
+    "dens": 0.002,
+    "vol": 0.009,
+    "rain": false,
+    "weather": "despejado",
+    "lamp": "ffd9a0",
+    "hdri": "coastal_night/blue_lagoon_night",
+    "temp": 28,
+    "trees": [
+     "pachira_aquatica_01"
+    ],
+    "palms": true,
+    "colonial": 0.4,
+    "ground": "worn_asphalt",
+    "walk": "stone_pavers",
+    "hour": 4.7,
+    "water": true
+   },
+   "missions": [
+    {
+     "id": "s1",
+     "name": "Boyas apagadas",
+     "brief": "Tres luces de la bahía no son boyas. Marcan por dónde entra el cable.",
+     "objectives": [
+      {
+       "kind": "goto",
+       "text": "Camina hasta la punta del muelle",
+       "r": 6,
+       "at": [
+        1,
+        46.0,
+        -88
+       ]
+      },
+      {
+       "kind": "scan",
+       "text": "Marca las tres luces desde el muelle",
+       "prop": "boya",
+       "time": 2.6,
+       "far": 60,
+       "extra": [
+        [
+         1,
+         86.0,
+         -96
+        ],
+        [
+         1,
+         74.0,
+         -130
+        ]
+       ],
+       "at": [
+        1,
+        78.0,
+        -60
+       ]
+      },
+      {
+       "kind": "tune",
+       "text": "Escucha el cable",
+       "prop": "antena",
+       "level": 3,
+       "at": [
+        1,
+        45.0,
+        -88
+       ]
+      }
+     ],
+     "evidence": {
+      "title": "Trazado del cable",
+      "text": "El tramo final no pertenece a ninguna empresa. Sube a la estación costera, detrás de la playa."
+     },
+     "reward": "",
+     "flags": [],
+     "contract": "swift_redirect"
+    },
+    {
+     "id": "s2",
+     "name": "Punto de salida",
+     "brief": "La estación costera es la salida de todo. Entra, baja los tres circuitos y deja constancia.",
+     "objectives": [
+      {
+       "kind": "goto",
+       "text": "Acércate a la estación costera",
+       "r": 7,
+       "at": [
+        1,
+        6.0,
+        -224
+       ]
+      },
+      {
+       "kind": "cut",
+       "text": "Baja los circuitos del cable",
+       "prop": "utility_box_02",
+       "stealth": 1,
+       "guards": [
+        [
+         [
+          1,
+          9,
+          -206
+         ],
+         [
+          1,
+          9,
+          -240
+         ]
+        ],
+        [
+         [
+          1,
+          18,
+          -238
+         ],
+         [
+          1,
+          34,
+          -238
+         ]
+        ],
+        [
+         [
+          1,
+          32,
+          -208
+         ],
+         [
+          1,
+          20,
+          -208
+         ]
+        ]
+       ],
+       "level": 3,
+       "power": [
+        3
+       ],
+       "at": [
+        1,
+        24.0,
+        -214
+       ]
+      },
+      {
+       "kind": "trace",
+       "text": "Copia la cadena de mando",
+       "prop": "utility_box_01",
+       "stealth": 1,
+       "keep_guards": 1,
+       "level": 3,
+       "at": [
+        1,
+        30.0,
+        -226
+       ]
+      },
+      {
+       "kind": "evade",
+       "text": "Sal hacia la playa",
+       "dist": 44
+      }
+     ],
+     "evidence": {
+      "title": "Cadena de mando",
+      "text": "Tres minutos llevan la firma de Abril. Los cuarenta y cuatro siguientes, la de Meridiano."
+     },
+     "reward": "",
+     "flags": [],
+     "contract": "atm_cashout"
+    },
+    {
+     "id": "s3",
+     "name": "La última firma",
+     "brief": "Alguien cortó a mano aquella noche, al pie de tu repetidor. Está sentada frente al mar.",
+     "objectives": [
+      {
+       "kind": "npcstreet",
+       "text": "Habla con la mujer del muelle",
+       "who": "Julia Moncada",
+       "model": "business_female_01",
+       "lines": [
+        "Tardaste. Te dejé el disco donde lo hallaría alguien que arregla radios.",
+        "Vi crecer el alcance en la pantalla. Corrí al repetidor y corté el cable con las manos.",
+        "Los primeros tres minutos fueron de Abril. Quería una demostración, no un crimen.",
+        "Lo demás lo compró Meridiano. Ya tienes las dos firmas: tú decides cuál entregas."
+       ],
+       "at": [
+        1,
+        20.0,
+        -84
+       ]
+      },
+      {
+       "kind": "choice",
+       "text": "Decide qué expediente se firma"
+      }
+     ],
+     "evidence": {
+      "title": "Expediente 47",
+      "text": "Veinticinco eslabones, seis ciudades y una cadena de mando con nombre."
+     },
+     "reward": "Final",
+     "flags": [],
+     "contract": "fraud_case"
+    }
+   ]
+  }
+ ]
+}

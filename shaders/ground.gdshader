@@ -13,6 +13,9 @@ uniform float rain = 1.0;
 uniform vec4 water_rect = vec4(9e5, 9e5, 9e5, 9e5); // x0,z0,x1,z1
 uniform vec3 tint : source_color = vec3(1.0);
 uniform bool lanes = false;
+uniform float hw = 8.0; // media calzada
+uniform float median = 0.0;
+uniform vec3 paint : source_color = vec3(0.62, 0.6, 0.52);
 varying vec3 wp;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 vec2 ripples(vec2 p) {
@@ -38,14 +41,16 @@ void fragment() {
 	vec2 wav = vec2(sin(wp.x * 0.9 + TIME * 1.1) + sin(wp.z * 1.7 - TIME * 0.8 + wp.x * 0.4), cos(wp.z * 0.8 + TIME * 0.9) + sin(wp.x * 2.1 + TIME)) * 0.05 * clamp(1.0 - dist / 160.0, 0.12, 1.0);
 	vec2 pn = mix(n.xy * mix(0.5, 0.06, pud), wav, water) + rip * max(pud, water);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(pn.x, 1.0, pn.y)), 0.0)).xyz);
-	vec3 a = texture(tex_a, uv).rgb * tint;
+	vec2 uv2 = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 0.63 + 0.37; float mixr = smoothstep(0.35, 0.65, texture(tex_puddle, wp.xz / 71.0 + 0.3).r * 0.6 + 0.5 * h21(floor(wp.xz / 9.0)) * 0.0 + 0.2 + 0.25 * sin(wp.x * 0.11 + 1.7 * sin(wp.z * 0.07))); // rompe la repetición
+	vec3 a = mix(texture(tex_a, uv).rgb, texture(tex_a, uv2).rgb, mixr) * tint * (0.86 + 0.28 * texture(tex_puddle, wp.xz / 37.0 + 0.6).r);
 	if (lanes) {
-		float dash = step(abs(wp.x), 0.075) * step(fract(wp.z / 6.0), 0.45);
-		float edge = step(abs(abs(wp.x) - 7.3), 0.07);
+		float lx = median > 0.0 ? abs(abs(wp.x) - (median + hw) * 0.5) : abs(wp.x);
+		float dash = step(lx, 0.075) * step(fract(wp.z / 6.0), 0.45);
+		float edge = step(abs(abs(wp.x) - (hw - 0.7)), 0.07);
 		float cz = abs(fract((wp.z + 7.0) / 62.0) * 62.0 - 7.0);
-		float zebra = step(7.6, cz) * step(cz, 10.6) * step(abs(wp.x), 7.0) * step(fract(wp.x / 1.1), 0.5);
+		float zebra = step(7.6, cz) * step(cz, 10.6) * step(abs(wp.x), hw - 1.0) * step(fract(wp.x / 1.1), 0.5);
 		float worn = 0.45 + 0.55 * texture(tex_puddle, wp.xz / 3.1).r;
-		a = mix(a, vec3(0.62, 0.6, 0.52), clamp(dash + edge + zebra, 0.0, 1.0) * worn * (1.0 - water) * 0.75);
+		a = mix(a, paint, clamp(dash + edge + zebra, 0.0, 1.0) * worn * (1.0 - water) * 0.75);
 	}
 	ALBEDO = mix(a * mix(1.0, 0.45, nx_wet), vec3(0.006, 0.014, 0.018), water);
 	float ro = mix(orm.g * mix(1.0, 0.45, nx_wet), 0.05, max(pud, water));

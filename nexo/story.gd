@@ -9,7 +9,7 @@ var data: Dictionary = {}
 var by_mission: Dictionary = {} ## id -> {campaign, mission, index}
 var quality := 1 ## 0 bajo, 1 medio, 2 alto
 var intro_seen := false
-var city := "bogota" ## ciudad que abre «Recorrer»
+var city := "facatativa" ## ciudad que abre «Recorrer»
 var focus_mission := ""
 var hour := 23.2 ## hora del mundo, se conserva entre escenas
 var sens := 1.0
@@ -45,7 +45,7 @@ func reflect_scale() -> float: return [0.0, .4, .75][quality]
 
 func apply_quality(e: Environment, refl: NxPlanarReflector, rain: NxRain) -> void:
 	if quality == 0: e.volumetric_fog_enabled = false; e.ssao_enabled = false
-	if quality < 2: e.ssil_enabled = false
+	if quality < 2: e.ssil_enabled = false; e.ssr_enabled = false
 	if refl: refl.set_env(e); refl.set_quality(reflect_scale())
 	if rain and quality == 0: rain.drops.amount_ratio = .45
 	if e.background_mode == Environment.BG_SKY and NxEnv.forward(): e.sdfgi_enabled = quality == 2; e.sdfgi_use_occlusion = true; e.sdfgi_cascades = 4; e.sdfgi_min_cell_size = .4; e.sdfgi_energy = 1.0
