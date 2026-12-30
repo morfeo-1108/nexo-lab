@@ -13,6 +13,7 @@ config/icon="res://tex/icon.png"
 
 [autoload]
 
+Packs="*res://nexo/packs.gd"
 Story="*res://nexo/story.gd"
 Campaign="*res://systems/narrative/campaign.gd"
 
