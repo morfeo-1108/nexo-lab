@@ -5,7 +5,7 @@ F=0; step(){ echo; echo "== $1"; }; [[ " $* " == *" --descargar "* ]] && { step 
 step "Respaldo"; if git rev-parse >/dev/null 2>&1; then git add -A; git commit -qm "Respaldo antes de sincronizar" && echo "commit creado" || echo "sin cambios"; else mkdir -p .bak_visual; cp -r project.godot scenes nexo systems data .bak_visual/; echo ".bak_visual/"; fi
 step "Importación"; python3 tools/set_import.py 2>/dev/null; "$GODOT" --headless --path . --import 2>&1 | grep -E "ERROR|Parse Error" && F=1 || echo "sin errores"
 step "Archivos nuevos"; "$GODOT" --headless --path . -s tools/check_drop.gd 2>&1 | grep -E "^(OPCIONAL|OK|MAL)"
-step "Verificación técnica"; "$GODOT" --headless --path . -s tests/check.gd 2>&1 | grep -E "^(PASS|FAIL|RESULTADO)" | tee /tmp/nexo_check.txt; grep -q FAIL /tmp/nexo_check.txt && F=1
+step "Verificación técnica"; "$GODOT" --headless --path . res://tests/check.tscn 2>&1 | grep -E "^(PASS|FAIL|RESULTADO)" | tee /tmp/nexo_check.txt; grep -q FAIL /tmp/nexo_check.txt && F=1
 step "Campaña completa"; "$GODOT" --headless --path . --fixed-fps 60 --audio-driver Dummy res://tests/campaign.tscn 2>&1 | grep -E "^(PASS|FAIL|RESULTADO)" | tee /tmp/nexo_camp.txt | tail -4; grep -q FAIL /tmp/nexo_camp.txt && F=1
 if [[ " $* " != *" --sin-capturas "* ]]; then step "Capturas en user://shots"
  C(){ "$GODOT" --path . --fixed-fps 30 res://tests/play.tscn -- "$@" 2>&1 | grep -E "^(PASS|FAIL|captura|RESULTADO)"; }

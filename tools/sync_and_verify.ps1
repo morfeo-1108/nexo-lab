@@ -6,7 +6,7 @@ function Paso($t) { Write-Host "`n== $t" }
 Paso "Respaldo"; if (Test-Path .git) { git add -A; git commit -qm "Respaldo antes de sincronizar" } else { New-Item -ItemType Directory -Force .bak_visual | Out-Null; Copy-Item project.godot, scenes, nexo, systems, data .bak_visual -Recurse -Force }
 Paso "Importacion"; $o = & $Godot --headless --path . --import 2>&1 | Select-String "ERROR|Parse Error"; if ($o) { $o; $f = 1 } else { "sin errores" }
 Paso "Archivos nuevos"; & $Godot --headless --path . -s tools/check_drop.gd 2>&1 | Select-String "^(OPCIONAL|OK|MAL)"
-Paso "Verificacion tecnica"; $o = & $Godot --headless --path . -s tests/check.gd 2>&1 | Select-String "^(PASS|FAIL|RESULTADO)"; $o; if ($o -match "FAIL") { $f = 1 }
+Paso "Verificacion tecnica"; $o = & $Godot --headless --path . res://tests/check.tscn 2>&1 | Select-String "^(PASS|FAIL|RESULTADO)"; $o; if ($o -match "FAIL") { $f = 1 }
 Paso "Campana completa"; $o = & $Godot --headless --path . --fixed-fps 60 --audio-driver Dummy res://tests/campaign.tscn 2>&1 | Select-String "^(PASS|FAIL|RESULTADO)"; $o | Select-Object -Last 4; if ($o -match "FAIL") { $o -match "FAIL"; $f = 1 }
 if (-not $SinCapturas) {
   Paso "Capturas en user://shots"

@@ -4,7 +4,7 @@ config_version=5
 
 config/name="NEXO//LAB"
 config/description="Simulación 3D Red Team en español para laboratorios autorizados."
-config/version="0.3.0"
+config/version="0.4.0"
 run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/bg_color=Color(0.01, 0.02, 0.027, 1)

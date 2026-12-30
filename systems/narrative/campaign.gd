@@ -49,7 +49,7 @@ func mission() -> Dictionary: return {} if finished() else region().missions[mi]
 
 func objective() -> Dictionary: return {} if finished() else mission().objectives[oi]
 
-func finished() -> bool: return ending != ""
+func finished() -> bool: return ending != "" and mission_done(order_last())
 
 func unlocked(id: String) -> bool: return debug_open or order().find(id) <= ci
 
@@ -63,6 +63,8 @@ func requirement(id: String) -> String:
 	var i := order().find(id)
 	if i <= 0: return ""
 	var p := region(order()[i - 1]); return "Cierra «%s» en %s" % [p.missions[-1].name, p.name]
+
+func order_last() -> String: return data.regions[-1].missions[-1].id
 
 func done_count() -> int: return evidence.size()
 

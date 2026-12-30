@@ -134,7 +134,7 @@ func _do(ob: Dictionary) -> void:
 				await fr()
 		"choice":
 			await fr(4); var b := (w._choice as Control).find_child("End_" + _arg("final", "completo"), true, false) as Button; ok(b != null, "aparecen los finales")
-			if b: b.pressed.emit()
+			if b: b.pressed.emit(); await fr(3); ok(is_instance_valid(w._choice) and str(w._choice.name) == "Ending" and w._choice.is_inside_tree(), "se muestra la secuencia final"); ok(Campaign.done_count() == Campaign.total() or _arg("desde") != "", "quedan registradas las %d misiones" % Campaign.done_count())
 	for i in 90:
 		if changed.call(): break
 		await fr()
