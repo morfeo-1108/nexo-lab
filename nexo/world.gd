@@ -364,6 +364,13 @@ func caught() -> void:
 		var b: Array = city.spec.base_at; var z := clampf(pl.global_position.z + 34.0, -300.0, 70.0); pl.global_position = city.at([b[0], 1.9, z], .3); _busy = false; pl.locked = false; if ofi: ofi.reset()
 		mis.start()); tw.tween_property(fade, "color:a", 0.0, .8)
 
+## Pregunta con opciones. Devuelve el índice elegido.
+func ask(t: String, options: Array, cb: Callable) -> void:
+	_choice = Control.new(); _choice.set_anchors_preset(Control.PRESET_FULL_RECT); _ui_root.add_child(_choice); var bg := ColorRect.new(); bg.color = Color(.01, .025, .035, .55); bg.set_anchors_preset(Control.PRESET_FULL_RECT); _choice.add_child(bg); var v := VBoxContainer.new(); v.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); v.offset_left = -330; v.offset_right = 330; v.offset_top = -330; v.offset_bottom = -90; v.add_theme_constant_override("separation", 12); _choice.add_child(v); NxUI.wrap(Story.label(v, t, 25, Color.WHITE, "Sora"), 660); pl.locked = true; _busy = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; var first := true
+	for i in options.size():
+		var b := NxUI.button(v, str(options[i].t), func() -> void: _choice.queue_free(); _choice = null; _busy = false; pl.locked = driving; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; cb.call(i), 19); b.name = "Op_%d" % i
+		if first: b.grab_focus(); first = false
+
 func choice(cb: Callable) -> void:
 	_choice = Control.new(); _choice.set_anchors_preset(Control.PRESET_FULL_RECT); _ui_root.add_child(_choice); var bg := ColorRect.new(); bg.color = Color(.01, .025, .035, .9); bg.set_anchors_preset(Control.PRESET_FULL_RECT); _choice.add_child(bg); var v := VBoxContainer.new(); v.set_anchors_preset(Control.PRESET_CENTER); v.offset_left = -330; v.offset_top = -190; v.add_theme_constant_override("separation", 14); _choice.add_child(v); Story.label(v, "Expediente 47", 34, Color.WHITE, "Sora"); NxUI.wrap(Story.label(v, Story.data.truth, 18, Color("cdd9da")), 660); pl.locked = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	for e in Story.data.endings: var b := NxUI.button(v, "Firmar: " + str(e.name), func() -> void: _choice.queue_free(); _choice = null; cb.call(str(e.id)), 20); b.name = "End_" + str(e.id)

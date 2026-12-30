@@ -81,13 +81,9 @@ func _ui() -> void:
 	tag = Story.label(root, "", 21, Color("eef4f3"), "jetbrains-mono-latin-700-normal"); tag.position = Vector2(76, 60); tag.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .8)); tag.add_theme_constant_override("shadow_outline_size", 6); tag_bar = ColorRect.new(); tag_bar.color = Story.CYAN; tag_bar.position = Vector2(56, 58); tag_bar.size = Vector2(5, 32); root.add_child(tag_bar)
 	skip = Story.label(root, "Espacio para saltar", 15, Color("b8c6c9")); skip.set_anchors_preset(Control.PRESET_TOP_RIGHT); skip.offset_left = -260; skip.offset_right = -40; skip.offset_top = 40; skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-func _doc(root: Control) -> void:
-	doc = Control.new(); doc.set_anchors_preset(Control.PRESET_CENTER); doc.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(doc); var m := "jetbrains-mono-latin-400-normal"; var b := "jetbrains-mono-latin-700-normal"; var y := -210.0
-	for r in [["NEXO  /  ORDEN DE EJERCICIO 47", 22, Color("eef4f3"), b], ["Bogotá, réplica 3", 17, Color("8fa5ab"), m], ["", 10, Color.WHITE, m], ["Cliente     Consorcio Meridiano", 17, Color("c4d2d4"), m], ["Duración    47 minutos", 17, Color("c4d2d4"), m], ["Firma       J. Moncada, Operadora 00", 17, Color("c4d2d4"), m]]:
-		var l := Story.label(doc, r[0], r[1], r[2], r[3]); l.position = Vector2(-380, y); y += 34 if r[1] > 12 else 14
-	var ln := ColorRect.new(); ln.color = Color(Story.CYAN, .35); ln.position = Vector2(-380, y + 14); ln.size = Vector2(760, 1); doc.add_child(ln)
-	var c := Story.label(doc, "Alcance autorizado", 17, Color("8fa5ab"), m); c.position = Vector2(-380, y + 36)
-	doc_scope = RichTextLabel.new(); doc_scope.bbcode_enabled = true; doc_scope.scroll_active = false; doc_scope.fit_content = true; doc_scope.autowrap_mode = TextServer.AUTOWRAP_OFF; doc_scope.add_theme_font_override("normal_font", load("res://fonts/%s.woff2" % b)); doc_scope.add_theme_font_size_override("normal_font_size", 62); doc_scope.position = Vector2(-384, y + 62); doc_scope.size = Vector2(800, 90); doc.add_child(doc_scope); doc.visible = false
+func _doc(root: Control) -> void: # registro de la noche: los tres primeros renglones están vacíos
+	doc = Control.new(); doc.set_anchors_preset(Control.PRESET_CENTER); doc.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(doc); var h := Story.label(doc, "NODO 0  /  GRABACIONES DE LA NOCHE", 21, Color("eef4f3"), "jetbrains-mono-latin-700-normal"); h.position = Vector2(-380, -262); var ln := ColorRect.new(); ln.color = Color(Story.CYAN, .35); ln.position = Vector2(-380, -220); ln.size = Vector2(760, 1); doc.add_child(ln)
+	doc_scope = RichTextLabel.new(); doc_scope.bbcode_enabled = true; doc_scope.scroll_active = false; doc_scope.autowrap_mode = TextServer.AUTOWRAP_OFF; doc_scope.add_theme_font_override("normal_font", load("res://fonts/jetbrains-mono-latin-400-normal.woff2")); doc_scope.add_theme_font_size_override("normal_font_size", 20); doc_scope.add_theme_constant_override("line_separation", 8); doc_scope.position = Vector2(-380, -204); doc_scope.size = Vector2(780, 420); doc.add_child(doc_scope); doc.visible = false
 
 func _logo(root: Control) -> void:
 	logo = Control.new(); logo.set_anchors_preset(Control.PRESET_CENTER); logo.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(logo); logo.visible = false
@@ -115,9 +111,10 @@ func _apply(d: float) -> void:
 	_power(); _actors(i, d); _text(); _light(d)
 	var bk := 0.0; bk = maxf(bk, 1.0 - clampf((t - 5.6) / 2.6, 0, 1)); for k in range(1, SHOTS.size()): bk = maxf(bk, 1.0 - clampf(absf(t - float(SHOTS[k][0])) / .45, 0, 1))
 	if i == 4: bk = 1.0
-	bk = maxf(bk, clampf((t - 97.6) / 2.0, 0, 1)); black.color.a = bk
+	if t >= 91.25: bk = 1.0 # la lámpara se apaga
+	black.color.a = bk
 	doc.visible = t > 54.5 and t < 71.2; doc.modulate.a = clampf((t - 54.5) / .9, 0, 1) * clampf((71.2 - t) / .5, 0, 1); if doc.visible: _scope()
-	logo.visible = t > 91.5; logo.modulate.a = clampf((t - 91.5) / .35, 0, 1); skip.modulate.a = clampf((t - 3.0) / 1.0, 0, 1) * clampf((90.0 - t), 0, 1) * .85
+	logo.visible = t > 91.5; logo.modulate.a = clampf((t - 91.5) / .35, 0, 1) * clampf((99.6 - t) / 1.4, 0, 1); skip.modulate.a = clampf((t - 3.0) / 1.0, 0, 1) * clampf((90.0 - t), 0, 1) * .85
 	hum.volume_db = lerpf(hum.volume_db, -14.0 if i >= 5 else -60.0, minf(d * 3, 1))
 
 func _enter(i: int) -> void:
@@ -152,15 +149,15 @@ func _actors(i: int, d: float) -> void:
 		_: key_light.light_energy = 0
 
 func _light(_d: float) -> void:
+	if _once("lampara", 91.2): _sfx("key")
 	for k in VOZ: if _once("v" + k, VOZ[k]): NxVoz.play(self, k, false)
 
 func _scope() -> void:
-	var s := "10.47.0.0/28"; var cur := "" if t > 66.6 else "[color=#55e9df]|[/color]" if fmod(t, .8) < .45 else "[color=#00000000]|[/color]"; var out := ""
-	if t < 63.6: out = "[color=#eef4f3]%s[/color]" % s
-	elif t < 64.9: out = "[color=#eef4f3]10.47.0.0/2[/color]%s[color=#eef4f3]8[/color]" % cur
-	else:
-		if _once("k0", 64.9): _sfx("key")
-		out = "[color=#eef4f3]10.47.0.0/[/color]%s[color=#f2b76b]8[/color]" % cur
+	var n := int(clampf((t - 55.0) * 2.6, 0, 12)); var out := ""; var miss := t > 62.0; var bl := fmod(t, .9) < .5
+	for i in n:
+		var m := i + 1 if i < 11 else 47; var clk := Story.clock(m - 1); if i == 11: out += "[color=#3c5058]   ···[/color]\n"
+		if m <= 3: out += "[color=%s]%02d   %s   %s[/color]\n" % ["#f2b76b" if miss else "#6d8088", m, clk, ("                              " if not miss or bl else "sin audio") if miss else ""]
+		else: out += "[color=%s]%02d   %s   J. M.   00:59   %s[/color]\n" % ["#3f545b" if miss else "#c4d2d4", m, clk, "▁▂▅▃▂▆▃▁▂▃▅▂▁▃".substr(m % 5, 9)]
 	if doc_scope.text != out: doc_scope.text = out
 
 func _text() -> void:

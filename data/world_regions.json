@@ -128,7 +128,7 @@
      ],
      "evidence": {
       "title": "Firmware sin firma",
-      "text": "La caja del poste corre una imagen que ningún operador publicó. En la cabecera se lee NODO 0."
+      "text": "La caja del poste corre una imagen que ningún operador publicó. En la cabecera se lee NODO 0. La placa tiene una soldadura reciente. Es tuya."
      },
      "reward": "",
      "flags": [],
@@ -223,7 +223,7 @@
      ],
      "evidence": {
       "title": "Disco del repetidor",
-      "text": "Un volumen cifrado y una etiqueta escrita a mano: J. M. Alguien lo escondió ahí para que lo encontraran."
+      "text": "Cuarenta y cuatro grabaciones, una por minuto, y una etiqueta a mano: J. M. Lo que la voz te dijo anoche se grabó hace cuatro meses."
      },
      "reward": "",
      "flags": [],
@@ -272,15 +272,35 @@
        "who": "Abril Santacruz",
        "lines": [
         "No cuelgues. Llevo cuatro meses buscando ese disco.",
-        "Soy Abril Santacruz. Lo que encontraste es el primer eslabón, no el último.",
-        "Hace cuatro meses Bogotá falló cuarenta y siete minutos. La orden salió de tu repetidor.",
-        "Hay un cuartel bajo los cerros. Trae el disco y te doy una mesa."
-       ]
+        "Soy Abril Santacruz. Dirijo lo que queda de NEXO. Sé quién eres: arreglas radios y no haces preguntas.",
+        "Julia Moncada firmó el ejercicio de esa noche. Al otro día no estaba. Dejó la cama tendida.",
+        "Una sola cosa, antes de que salgas. ¿Cuántos minutos trae el disco?"
+       ],
+       "ask": {
+        "title": "¿Cuántos minutos trae el disco?",
+        "options": [
+         {
+          "t": "«Cuarenta y cuatro»",
+          "flag": "dijo44",
+          "lines": [
+           "Cuarenta y cuatro. Tráelo. Y no le digas ese número a nadie más."
+          ]
+         },
+         {
+          "t": "«Los cuarenta y siete»",
+          "flag": "dijo47",
+          "lines": [
+           "Eso no puede ser.",
+           "Quise decir… qué bueno. Tráelo."
+          ]
+         }
+        ]
+       }
       }
      ],
      "evidence": {
       "title": "Llave del canal",
-      "text": "El volumen abre con la llave de Julia Moncada, Operadora 00. La primera orden de aquella noche salió de Facatativá a las 23:12."
+      "text": "El disco empieza en el minuto cuatro. Faltan los tres primeros, y Abril ya sabía que faltaba algo."
      },
      "reward": "Bogotá",
      "flags": [],
@@ -1712,9 +1732,9 @@
        "who": "Julia Moncada",
        "model": "business_female_01",
        "lines": [
-        "Tardaste. Te dejé el disco donde lo hallaría alguien que arregla radios.",
+        "No te estaba viendo. Te estaba esperando. Dejé un mensaje en cada puerta, para quien supiera abrirla.",
         "Vi crecer el alcance en la pantalla. Corrí al repetidor y corté el cable con las manos.",
-        "Los primeros tres minutos fueron de Abril. Quería una demostración, no un crimen.",
+        "Los tres primeros los dejé en blanco. Quería saber si ibas a preguntar. Son de Abril: buscaba una demostración, no un crimen.",
         "Lo demás lo compró Meridiano. Ya tienes las dos firmas: tú decides cuál entregas."
        ],
        "at": [

@@ -94,9 +94,18 @@ def report(nodes, ed, tiles, tag):
     c = max(nx.strongly_connected_components(D), key=len); inside = sum(LineString(e[6]).length for e in car if e[4] >= 1 and e[0] in c and e[1] in c); al = sum(LineString(e[6]).length for e in car if e[4] >= 1)
     print("  %s: %d tramos, puntas sueltas %d, ejes sobre calzada %.1f %%, red conducible conectada %.1f %% (%.1f de %.1f km)" % (tag, len(car), sum(v == 1 for v in deg.values()), 100 * on / tot, 100 * inside / al, inside / 1000, al / 1000), flush=True)
 
-def fix(nodes, ed, S, tiles):
-    report(nodes, ed, tiles, "antes"); ed, n = split_net(nodes, ed); b = centre(nodes, ed, S, tiles); print("  cruces reconstruidos", n, "| descentrado medio %.2f m, máx %.2f m" % (b.mean(), b.max())); report(nodes, ed, tiles, "después"); return ed
+def clear(ed, ub, car=False):
+    """Quita tramos que atraviesan construcciones: pasajes bajo techo que en el juego son paredes."""
+    ps = list(getattr(ub, "geoms", [ub])); T = STRtree(ps); keep = []; out = 0; km = 0
+    for e in ed:
+        g = LineString(e[6]); L = sum(g.intersection(ps[k]).length for k in T.query(g))
+        if (e[4] >= 1) == car and L > (12.0 if car else 1.5): out += 1; km += g.length
+        else: keep.append(e)
+    print("  tramos que cruzaban construcciones:", out, "(%.1f km)" % (km / 1000), "de vía vehicular:", sum(1 for e in ed if e[4] >= 1) - sum(1 for e in keep if e[4] >= 1)); return keep
+
+def fix(nodes, ed, S, tiles, ub=None):
+    report(nodes, ed, tiles, "antes"); ed = clear(ed, ub) if ub is not None else ed; ed, n = split_net(nodes, ed); b = centre(nodes, ed, S, tiles); ed = clear(ed, ub, True) if ub is not None else ed; print("  cruces reconstruidos", n, "| descentrado medio %.2f m, máx %.2f m" % (b.mean(), b.max())); report(nodes, ed, tiles, "después"); return ed
 
 if __name__ == "__main__":
     import re, pickle; R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); src = open(R + "/tools/build_faca2.py").read(); D = pickle.load(open("/tmp/faca.pkl", "rb")); S, WX, G, ub = D["S"], D["WX"], D["G"], D["ub"]; from shapely.geometry import *; from shapely.ops import unary_union
-    exec(src[src.index("class Tiles:"):src.index("RELAY = ")]); p = R + "/data/faca/city.json"; c = json.load(open(p)); c["edges"] = fix(c["nodes"], c["edges"], S, Tiles(S)); json.dump(c, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
+    exec(src[src.index("class Tiles:"):src.index("RELAY = ")]); p = R + "/data/faca/city.json"; c = json.load(open(p)); c["edges"] = fix(c["nodes"], c["edges"], S, Tiles(S), ub); json.dump(c, open(p, "w"), ensure_ascii=False, separators=(",", ":"))

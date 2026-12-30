@@ -7,7 +7,7 @@
  "i02": {
   "who": "op",
   "text": "En Facatativá amanece con frío. Y hay una antena… que lleva cuatro meses hablando sola.",
-  "dur": 5.98
+  "dur": 5.99
  },
  "i03": {
   "who": "op",
@@ -45,19 +45,19 @@
   "dur": 3.26
  },
  "i10": {
-  "who": "julia",
-  "text": "Yo firmé un ejercicio. Catorce máquinas. Cuarenta y siete minutos.",
-  "dur": 5.88
+  "who": "op",
+  "text": "De esa noche quedaron grabados cuarenta y cuatro minutos.",
+  "dur": 3.93
  },
  "i11": {
-  "who": "julia",
-  "text": "Después… alguien borró un número.",
-  "dur": 3.57
+  "who": "op",
+  "text": "Faltan tres. Los tres primeros.",
+  "dur": 2.46
  },
  "i12": {
   "who": "julia",
-  "text": "Y catorce se volvieron dieciséis millones.",
-  "dur": 4.38
+  "text": "No busques quién apagó la luz… Busca quién ya tenía la vela prendida.",
+  "dur": 5.66
  },
  "i13": {
   "who": "op",
@@ -76,83 +76,93 @@
  },
  "i16": {
   "who": "julia",
-  "text": "No dejes que te vean.",
-  "dur": 2.99
+  "text": "Apaga la luz… Ya saben que me oyes.",
+  "dur": 3.93
  },
  "f1a": {
   "who": "op",
-  "text": "Tres noches con la misma portadora. Nadie transmite tan parejo por gusto.",
-  "dur": 5.09
+  "text": "Tres noches con la misma portadora. Anoche me habló. Hoy quiero que me conteste.",
+  "dur": 5.22
  },
  "f1b": {
   "who": "julia",
-  "text": "Cero… uno… cero. Parque… principal. Busca… la caja.",
-  "dur": 4.77
+  "text": "Cero… uno… cero. Parque principal. La caja que no tiene dueño.",
+  "dur": 5.66
  },
  "f1c": {
   "who": "op",
-  "text": "Viene del parque. De una caja en un poste.",
-  "dur": 2.75
+  "text": "No me saludó. Me dio una dirección.",
+  "dur": 2.51
  },
  "f1d": {
   "who": "op",
-  "text": "Esta imagen no la publicó ningún operador. Aquí dice… nodo cero.",
-  "dur": 4.54
+  "text": "Medio pueblo pasa por aquí todos los días. Nadie ha preguntado de quién es.",
+  "dur": 4.93
  },
  "f1e": {
   "who": "op",
-  "text": "Alguien nos usó de interruptor. Y todavía está conectado.",
-  "dur": 3.82
+  "text": "Está prendida. Y no está transmitiendo. Está oyendo.",
+  "dur": 3.66
+ },
+ "f1f": {
+  "who": "op",
+  "text": "Dice nodo cero. Y una fecha: tres semanas antes del apagón.",
+  "dur": 4.25
+ },
+ "f1g": {
+  "who": "op",
+  "text": "Yo conozco esta soldadura… Es mía.",
+  "dur": 3.18
  },
  "f2a": {
   "who": "op",
-  "text": "El repetidor queda pasando la carrilera. Si hay guardias, no son de la empresa de energía.",
-  "dur": 5.67
+  "text": "Me la trajo un hombre de saco. Pagó por adelantado. No quiso recibo.",
+  "dur": 4.7
  },
  "f2b": {
-  "who": "op",
-  "text": "Dos hombres, y ningún uniforme. Mejor que no me vean.",
-  "dur": 3.58
+  "who": "julia",
+  "text": "No fue tu culpa… Pero fueron tus manos. El repetidor. Esta noche.",
+  "dur": 5.56
  },
  "f2c": {
   "who": "op",
-  "text": "Un disco cifrado… y dos letras a mano. J. M.",
-  "dur": 3.66
+  "text": "Dos hombres, y ningún uniforme. Cuidan una antena que en ningún papel existe.",
+  "dur": 5.03
  },
  "f2d": {
   "who": "op",
-  "text": "Ya lo tengo. Me voy de aquí.",
-  "dur": 1.98
+  "text": "El candado es nuevo. Lo de adentro lleva cuatro meses esperando.",
+  "dur": 4.57
  },
  "f2e": {
+  "who": "op",
+  "text": "Un disco. Y dos letras a mano: J. M.",
+  "dur": 3.07
+ },
+ "f2f": {
   "who": "julia",
-  "text": "Si tienes el disco… ya saben tu nombre. No vuelvas por el mismo camino.",
-  "dur": 6.2
+  "text": "Corre.",
+  "dur": 2.06
  },
- "g1": {
-  "who": "guardia",
-  "text": "¿Quién anda ahí?",
-  "dur": 1.36
+ "f2g": {
+  "who": "op",
+  "text": "Son grabaciones. Una por cada minuto.",
+  "dur": 2.83
  },
- "g2": {
-  "who": "guardia",
-  "text": "¡Oiga, usted! ¡No se mueva!",
-  "dur": 1.93
+ "f2h": {
+  "who": "juliad",
+  "text": "Taller… de la carrera primera. Yo sé que me oyes.",
+  "dur": 3.64
  },
- "g3": {
-  "who": "guardia",
-  "text": "Nada. Debió ser un perro.",
-  "dur": 1.96
+ "f2i": {
+  "who": "op",
+  "text": "Es lo que me dijo anoche. Palabra por palabra.",
+  "dur": 3.36
  },
- "g4": {
-  "who": "guardia",
-  "text": "Dejémoslo así. Hay policía.",
-  "dur": 2.17
- },
- "g5": {
-  "who": "guardia",
-  "text": "Los bomberos. Quítese de ahí, que nos piden papeles.",
-  "dur": 3.15
+ "f2j": {
+  "who": "op",
+  "text": "Fecha del archivo… hace cuatro meses.",
+  "dur": 3.12
  },
  "f3a": {
   "who": "op",
@@ -189,35 +199,85 @@
   "text": "Julia Moncada, operadora cero cero. La voz de la radio tiene nombre.",
   "dur": 4.84
  },
+ "f3h": {
+  "who": "abril",
+  "text": "Cuarenta y cuatro. Tráelo. Y no le digas ese número a nadie más.",
+  "dur": 4.55
+ },
+ "f3i": {
+  "who": "abril",
+  "text": "Eso no puede ser.",
+  "dur": 1.63
+ },
+ "f3j": {
+  "who": "abril",
+  "text": "Quise decir… qué bueno. Tráelo.",
+  "dur": 2.15
+ },
+ "f3k": {
+  "who": "op",
+  "text": "No me preguntó qué dice el disco. Me preguntó cuánto le falta.",
+  "dur": 4.63
+ },
+ "b1x": {
+  "who": "abril",
+  "text": "Dijiste cuarenta y siete. Aquí hay cuarenta y cuatro. Me gusta la gente que sabe mentir por teléfono.",
+  "dur": 5.93
+ },
+ "g1": {
+  "who": "guardia",
+  "text": "¿Quién anda ahí?",
+  "dur": 1.36
+ },
+ "g2": {
+  "who": "guardia",
+  "text": "¡Oiga, usted! ¡No se mueva!",
+  "dur": 1.93
+ },
+ "g3": {
+  "who": "guardia",
+  "text": "Nada. Debió ser un perro.",
+  "dur": 1.96
+ },
+ "g4": {
+  "who": "guardia",
+  "text": "Dejémoslo así. Hay policía.",
+  "dur": 2.17
+ },
+ "g5": {
+  "who": "guardia",
+  "text": "Los bomberos. Quítese de ahí, que nos piden papeles.",
+  "dur": 3.15
+ },
  "t1": {
   "who": "vecina",
-  "text": "Esos dos de la carrilera cambian de turno cada rato. El más alto siempre se va a tomar tinto y deja solo al otro.",
-  "dur": 7.12
+  "text": "Esos dos de la carrilera cambian de turno cada rato. El más alto se va a tomar tinto y deja solo al otro.",
+  "dur": 6.6
  },
  "t2": {
   "who": "conductor",
-  "text": "Yo hago la ruta de noche. La camioneta de ellos entra por detrás, por el lado del ferrocarril. Esa reja la dejan sin candado.",
-  "dur": 7.47
+  "text": "La camioneta de ellos entra por detrás, por el lado del ferrocarril. Esa reja la dejan sin candado.",
+  "dur": 5.94
  },
  "t3": {
   "who": "vecina",
-  "text": "Esa noche vi a una mujer en la reja, con una linterna. Dejó algo en el gabinete y salió caminando, como si nada.",
-  "dur": 6.79
+  "text": "Esa noche vi a una mujer en la reja, con una linterna. No estaba huyendo. Estaba contando en voz alta.",
+  "dur": 6.33
  },
  "t4": {
   "who": "tendero",
-  "text": "Aquí compró pilas una señora de Bogotá, a las once pasadas. Pagó y me dijo: si preguntan, usted no me vio.",
-  "dur": 6.91
+  "text": "Una señora de Bogotá me compró una vela, a las once pasadas. Le dije: si aquí hay luz. Me dijo: por ahora. Y si preguntan, usted no me vio.",
+  "dur": 8.58
  },
  "t5": {
   "who": "conductor",
-  "text": "A mí me pagaron por llevar a unos señores al repetidor. Pagaron por adelantado y no pidieron recibo.",
-  "dur": 6.28
+  "text": "Yo llevé al repetidor a un señor de saco, con una caja de radio. Pagó por adelantado y no quiso recibo.",
+  "dur": 6.66
  },
  "t6": {
   "who": "tendero",
-  "text": "La antena zumba desde hace cuatro meses. Los perros no se le acercan.",
-  "dur": 4.49
+  "text": "La antena zumba todas las noches. Pero a las once y doce se calla. Tres minutos, y vuelve.",
+  "dur": 5.76
  },
  "p1": {
   "who": "policia",
@@ -268,5 +328,140 @@
   "who": "tendero",
   "text": "Con mucho gusto. Vaya con cuidado.",
   "dur": 2.56
+ },
+ "c1a": {
+  "who": "hernando",
+  "text": "Vecino, mis camiones salen bien fríos. El problema es que la competencia sabe la temperatura antes que yo.",
+  "dur": 6.99
+ },
+ "c1b": {
+  "who": "hernando",
+  "text": "El aparato me lo instaló un muchacho muy juicioso. No me cobró nada.",
+  "dur": 4.74
+ },
+ "c1c": {
+  "who": "op",
+  "text": "Nadie instala gratis.",
+  "dur": 1.91
+ },
+ "c1d": {
+  "who": "op",
+  "text": "Los tres camiones le cuentan todo a la misma dirección. Y no es la cooperativa.",
+  "dur": 5.22
+ },
+ "c1e": {
+  "who": "hernando",
+  "text": "¿El muchacho? Es mi sobrino. El que maneja las ventas.",
+  "dur": 3.84
+ },
+ "c1f": {
+  "who": "hernando",
+  "text": "Duele, pero gracias. Eso se arregla en la casa.",
+  "dur": 3.37
+ },
+ "c1g": {
+  "who": "hernando",
+  "text": "Cierro esa fuga y no pregunto más. Usted sabrá por qué se calla.",
+  "dur": 4.74
+ },
+ "c2a": {
+  "who": "wilson",
+  "text": "Soy Wilson, el de la emisora. Alguien sacó unos audios de mi celular y los puso a rodar por todo el pueblo.",
+  "dur": 6.24
+ },
+ "c2b": {
+  "who": "wilson",
+  "text": "Quiero saber quién fue. Al aire, con nombre y apellido.",
+  "dur": 3.27
+ },
+ "c2c": {
+  "who": "op",
+  "text": "Primero, la bolsa. Si el teléfono sigue conectado, le pueden borrar todo desde afuera.",
+  "dur": 5.62
+ },
+ "c2d": {
+  "who": "op",
+  "text": "Nadie robó ese audio. Salió de este teléfono, a las tres y doce. Con su huella.",
+  "dur": 5.39
+ },
+ "c2e": {
+  "who": "wilson",
+  "text": "Nadie oía la emisora, hermano. Ahora me oye todo el mundo.",
+  "dur": 3.96
+ },
+ "c2f": {
+  "who": "wilson",
+  "text": "Me va a tocar pedir perdón al aire. Bueno… al menos me van a oír.",
+  "dur": 4.29
+ },
+ "c2g": {
+  "who": "wilson",
+  "text": "Yo sabía que usted era de los que no preguntan.",
+  "dur": 2.99
+ },
+ "c3a": {
+  "who": "gladys",
+  "text": "Veintidós notas cambiadas en una noche. La puerta no está forzada. La abrieron con tarjeta.",
+  "dur": 5.96
+ },
+ "c3b": {
+  "who": "gladys",
+  "text": "El coordinador jura que la suya no ha salido de su bolsillo.",
+  "dur": 3.92
+ },
+ "c3c": {
+  "who": "op",
+  "text": "Una tarjeta no jura. Se lee.",
+  "dur": 2.27
+ },
+ "c3d": {
+  "who": "op",
+  "text": "Hay dos iguales. Una estaba saliendo por el patio mientras la otra abría la secretaría.",
+  "dur": 5.82
+ },
+ "c3e": {
+  "who": "coordinador",
+  "text": "La copia la dejé yo, detrás de la puerta. El muchacho trabaja de noche. Si pierde el año, pierde la beca.",
+  "dur": 6.75
+ },
+ "c3f": {
+  "who": "gladys",
+  "text": "Lleva quince años aquí. Mañana no viene. Gracias por decirlo.",
+  "dur": 4.29
+ },
+ "c3g": {
+  "who": "gladys",
+  "text": "Entonces cambio las tarjetas y ya. Algo me está callando, pero está bien.",
+  "dur": 5.01
+ },
+ "c4a": {
+  "who": "elvira",
+  "text": "Esta impresora guardó algo que yo no firmé. Y mañana entregan una casa.",
+  "dur": 5.02
+ },
+ "c4b": {
+  "who": "op",
+  "text": "Una impresora no olvida lo último que le pidieron.",
+  "dur": 3.41
+ },
+ "c4c": {
+  "who": "op",
+  "text": "Es la misma casa. Dos compradores, el mismo día. Siete minutos de diferencia.",
+  "dur": 5.47
+ },
+ "c4d": {
+  "who": "elvira",
+  "text": "Esa clave es la de mi secretaria. Lleva veinte años conmigo. Hoy no vino.",
+  "dur": 5.1
+ },
+ "c4e": {
+  "who": "elvira",
+  "text": "Voy a parar la entrega. Aunque la notaría no se levante de esta.",
+  "dur": 4.2
+ },
+ "c4f": {
+  "who": "elvira",
+  "text": "Le aviso a la familia, y que ellos decidan. Usted y yo no hablamos.",
+  "dur": 4.7
  }
 }

@@ -15,21 +15,22 @@ R.append(dict(id="facatativa", name="Facatativá", act="Prólogo", place="Centro
     o("leave", "Sal a la calle"),
     o("scan", "Lee la caja del Parque Principal con el analizador", [1, 101.8, -79], prop="power_box", time=2.5),
     o("interact", "Copia el firmware de la caja", [1, 101.8, -79], prop="power_box", anim="use_machine_01", time=3.0)],
-    ("Firmware sin firma", "La caja del poste corre una imagen que ningún operador publicó. En la cabecera se lee NODO 0."), contract="surveillance"),
+    ("Firmware sin firma", "La caja del poste corre una imagen que ningún operador publicó. En la cabecera se lee NODO 0. La placa tiene una soldadura reciente. Es tuya."), contract="surveillance"),
   m("f2", "El disco del repetidor", "El repetidor de la cerca guarda un disco con la llave. Dos hombres lo cuidan y ninguno es de la empresa de energía.", [
     o("goto", "Cruza la carrilera por la calle 7 y llega al repetidor", [-1, 36.0, -232], r=7),
     o("cut", "Abre el gabinete sin que te vean", [-1, 57.0, -246], prop="utility_box_02", stealth=1, guards=[[[-1, 41, -230], [-1, 41, -256], [-1, 49, -256]], [[-1, 63, -236], [-1, 51, -236], [-1, 51, -254]]], level=1),
     o("interact", "Saca el disco cifrado", [-1, 57.0, -246], prop="utility_box_02", anim="use_machine_01", time=2.5, stealth=1, keep_guards=1),
     o("evade", "Aléjate hasta perderlos", dist=48),
     o("base", "Lleva el disco al taller")],
-    ("Disco del repetidor", "Un volumen cifrado y una etiqueta escrita a mano: J. M. Alguien lo escondió ahí para que lo encontraran."), contract="skeleton_key"),
+    ("Disco del repetidor", "Cuarenta y cuatro grabaciones, una por minuto, y una etiqueta a mano: J. M. Lo que la voz te dijo anoche se grabó hace cuatro meses."), contract="skeleton_key"),
   m("f3", "Canal a la capital", "El disco pide un enlace que en Facatativá nadie puede dar. En la salida a Villeta la antena sí engancha con Bogotá.", [
     o("trace", "Arma la ruta del volumen en el equipo del taller", spot="equipo", scene="base", level=1),
     o("leave", "Sal a la calle"),
     o("drive", "Conduce por la carrera 1 hasta la salida a Villeta", [1, 2.4, -404], r=12),
     o("tune", "Apunta la antena a Bogotá", [1, 3.4, -408], prop="antena", level=2),
-    o("talk", "Responde la llamada", who="Abril Santacruz", lines=["No cuelgues. Llevo cuatro meses buscando ese disco.", "Soy Abril Santacruz. Lo que encontraste es el primer eslabón, no el último.", "Hace cuatro meses Bogotá falló cuarenta y siete minutos. La orden salió de tu repetidor.", "Hay un cuartel bajo los cerros. Trae el disco y te doy una mesa."])],
-    ("Llave del canal", "El volumen abre con la llave de Julia Moncada, Operadora 00. La primera orden de aquella noche salió de Facatativá a las 23:12."), reward="Bogotá", contract="hot_paper")]))
+    o("talk", "Responde la llamada", who="Abril Santacruz", lines=["No cuelgues. Llevo cuatro meses buscando ese disco.", "Soy Abril Santacruz. Dirijo lo que queda de NEXO. Sé quién eres: arreglas radios y no haces preguntas.", "Julia Moncada firmó el ejercicio de esa noche. Al otro día no estaba. Dejó la cama tendida.", "Una sola cosa, antes de que salgas. ¿Cuántos minutos trae el disco?"],
+      ask=dict(title="¿Cuántos minutos trae el disco?", options=[dict(t="«Cuarenta y cuatro»", flag="dijo44", lines=["Cuarenta y cuatro. Tráelo. Y no le digas ese número a nadie más."]), dict(t="«Los cuarenta y siete»", flag="dijo47", lines=["Eso no puede ser.", "Quise decir… qué bueno. Tráelo."])]))],
+    ("Llave del canal", "El disco empieza en el minuto cuatro. Faltan los tres primeros, y Abril ya sabía que faltaba algo."), reward="Bogotá", contract="hot_paper")]))
 # ------------------------------------------------------------------ BOGOTÁ
 R.append(dict(id="bogota", name="Bogotá", act="Acto I", place="Centro, bajo los cerros. Ladrillo, oficinas y lluvia fría.", lonlat=[-74.072, 4.711], base="Cuartel subterráneo", base_at=[-1, 4.0, -38], lots=[[1, -2, "plaza"], [-1, -4, "parqueo"]],
  spec=dict(seed=47, hw=8.0, h=[15, 48], kit=[["apt", .55], ["fac", .45]], walls=["brick", "brick", "red_brick_03", "large_red_bricks", "concrete_wall_008"], tints=["ffffff", "e6d8cc", "d8c4b4", "c9cfd2"], photo=["Facade018B", "Facade020B", "Facade022B", "Facade024B", "Facade023B"], lit=.42, hor="655c55", top="141d29", fog="33404a", dens=.0034, vol=.012, rain=True, weather="lluvia", lamp="ffb066", hdri="urban_rain/cobblestone_street_night", temp=11, trees=["tree_small_02"], palms=False, colonial=0, ground="asphalt_02", walk="concrete_pavers_02", hour=23.2),
@@ -126,7 +127,7 @@ R.append(dict(id="santa_marta", name="Santa Marta", act="Acto V", place="La bah�
     o("evade", "Sal hacia la playa", dist=44)],
     ("Cadena de mando", "Tres minutos llevan la firma de Abril. Los cuarenta y cuatro siguientes, la de Meridiano."), contract="atm_cashout"),
   m("s3", "La última firma", "Alguien cortó a mano aquella noche, al pie de tu repetidor. Está sentada frente al mar.", [
-    o("npcstreet", "Habla con la mujer del muelle", [1, 20.0, -84], who="Julia Moncada", model="business_female_01", lines=["Tardaste. Te dejé el disco donde lo hallaría alguien que arregla radios.", "Vi crecer el alcance en la pantalla. Corrí al repetidor y corté el cable con las manos.", "Los primeros tres minutos fueron de Abril. Quería una demostración, no un crimen.", "Lo demás lo compró Meridiano. Ya tienes las dos firmas: tú decides cuál entregas."]),
+    o("npcstreet", "Habla con la mujer del muelle", [1, 20.0, -84], who="Julia Moncada", model="business_female_01", lines=["No te estaba viendo. Te estaba esperando. Dejé un mensaje en cada puerta, para quien supiera abrirla.", "Vi crecer el alcance en la pantalla. Corrí al repetidor y corté el cable con las manos.", "Los tres primeros los dejé en blanco. Quería saber si ibas a preguntar. Son de Abril: buscaba una demostración, no un crimen.", "Lo demás lo compró Meridiano. Ya tienes las dos firmas: tú decides cuál entregas."]),
     o("choice", "Decide qué expediente se firma")],
     ("Expediente 47", "Veinticinco eslabones, seis ciudades y una cadena de mando con nombre."), reward="Final", contract="fraud_case")]))
 W = dict(version=1, project="Proyecto Cordilleras", node="Nodo 0", start="facatativa", order=[r["id"] for r in R], regions=R)
@@ -174,12 +175,7 @@ S = dict(version=2, logline="Un repetidor en Facatativá lleva cuatro meses habl
  campaigns=C,
  truth="Abril borró un número. Convencida de que una ciudad que nunca se ha quedado a oscuras no paga por velas, convirtió el /28 en /8 para una demostración de tres minutos, y después borró esos tres minutos. Meridiano lo sabía de antemano: usó los cuarenta y cuatro restantes para mover una sola transferencia. Moncada vio crecer el alcance desde Facatativá y cortó a mano, en el minuto cuarenta y siete.",
  endings=[dict(id="completo", name="Las dos firmas", text="Firmas los cuarenta y siete minutos. Meridiano cae y NEXO cierra. Abril recoge su abrigo, deja las llaves en la mesa y te da las gracias. Moncada vuelve a la Sabana en bus, de día. En el taller, el radio por fin está en silencio."),
-  dict(id="meridiano", name="Solo Meridiano", text="Firmas la parte de Meridiano. NEXO sigue abierto. En el expediente faltan tres minutos, y ahora los has borrado tú. Teo guarda una copia sin decirte dónde. En el taller, el radio vuelve a encenderse.")],
- intro=[dict(a=1.5, b=6.5, k="tag", t="FACATATIVÁ   05:20"), dict(a=7.2, b=13.2, k="line", t="Hay un repetidor en la Sabana que lleva cuatro meses hablando solo."),
-  dict(a=14.4, b=19.0, k="tag", t="BOGOTÁ, CUATRO MESES ANTES   23:12"), dict(a=20.0, b=25.0, k="line", t="La capital falló durante cuarenta y siete minutos."),
-  dict(a=26.0, b=29.6, k="line", t="La primera orden no salió de ninguna torre."), dict(a=31.5, b=36.0, k="line", t="Salió de un poste, en un pueblo frío."),
-  dict(a=36.8, b=41.0, k="line", t="Lo encontró alguien que arregla radios."), dict(a=43.0, b=47.4, k="line", t="Detrás había un ejercicio. Con alcance y con firma."),
-  dict(a=56.6, b=59.2, k="line", t="Alguien borró un número."), dict(a=59.5, b=62.6, k="line", t="De catorce máquinas a dieciséis millones."),
-  dict(a=64.5, b=69.5, k="line", t="La red cruza seis ciudades y termina en el mar."), dict(a=70.2, b=75.2, k="line", t="Empieza aquí. En el Nodo 0."), dict(a=84.5, b=91.0, k="line", t="Proyecto Cordilleras.")])
+  dict(id="meridiano", name="Solo Meridiano", text="Firmas la parte de Meridiano. NEXO sigue abierto. En el expediente faltan tres minutos, y ahora los has borrado tú. Teo guarda una copia sin decirte dónde. En el taller, el radio vuelve a encenderse. Esta vez, la voz es la tuya.")],
+ intro=[dict(a=7.4, b=13.4, k="tag", t="FACATATIVÁ   05:20"), dict(a=19.8, b=25.4, k="tag", t="CUATRO MESES ANTES   23:12"), dict(a=49.2, b=53.4, k="tag", t="REPETIDOR DE LA CARRILERA"), dict(a=72.2, b=76.6, k="tag", t="TALLER TALERO   ANOCHE")])
 for n, d in (("world_regions", W), ("story", S)): json.dump(d, open(os.path.join(D, n + ".json"), "w"), ensure_ascii=False, indent=1)
 ms = [x for c in C for x in c["missions"]]; print("contratos", len(ms), len({x["id"] for x in ms}), "minutos", len({x["minute"] for x in ms})); print("regiones", len(R), "misiones", sum(len(r["missions"]) for r in R), "objetivos", sum(len(q["objectives"]) for r in R for q in r["missions"]))

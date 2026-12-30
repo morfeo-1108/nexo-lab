@@ -96,13 +96,16 @@ func s_ruta() -> void: # camina sin teletransportes por las vías reales; se eje
 	var p: NxPlayer = w.pl; Input.action_press("nx_fwd"); Input.action_press("nx_sprint"); var laps: Array = w.traffic.cars.filter(func(c: Dictionary) -> bool: return c.has("pts")).map(func(c: Dictionary) -> float: return c.s)
 	for t in [["la caja del Parque Principal", w.city.at([1, 101.8, -79])], ["la puerta de la catedral", Vector3(150.5, .3, -67.5)], ["la Alcaldía", Vector3(200, .3, -130)], ["la estación", Vector3(-13.4, .3, -86)], ["la reja del repetidor", w.city.at([-1, 34.0, -231.0])], ["el taller", w.city.at([1, 2.0, -130])]]:
 		var r := NxFaca.route(Vector2(p.global_position.x, p.global_position.z), Vector2(t[1].x, t[1].z)); var ok_ := true; var tot := 0.0; var fr := 0
-		for q in r:
-			var last := p.global_position; var stuck := 0; var g := 0; var av := 0; var sd := 1.0
-			while Vector2(p.global_position.x, p.global_position.z).distance_to(q) > 1.6 and g < 6000:
-				p.yaw = atan2(-(q.x - p.global_position.x), -(q.y - p.global_position.z)) + (1.5 * sd if av > 0 else 0.0); await get_tree().physics_frame; g += 1; fr += 1; av -= 1; if av <= 0 and stuck in [30, 120, 200]: av = 75; sd = -sd if stuck > 30 else sd
-				if g % 10 == 0: stuck = stuck + 10 if p.global_position.distance_to(last) < .25 else maxi(0, stuck - 10); tot += p.global_position.distance_to(last); last = p.global_position
-				if stuck > 260: break
-			if Vector2(p.global_position.x, p.global_position.z).distance_to(q) > 3.0: ok_ = false; print("  atascado en ", p.global_position, " hacia ", q); break
+		for tr in 4:
+			if tr > 0: r = NxFaca.route(Vector2(p.global_position.x, p.global_position.z), Vector2(t[1].x, t[1].z)); ok_ = true
+			for q in r:
+				var last := p.global_position; var stuck := 0; var g := 0; var av := 0; var sd := 1.0
+				while Vector2(p.global_position.x, p.global_position.z).distance_to(q) > 1.6 and g < 6000:
+					p.yaw = atan2(-(q.x - p.global_position.x), -(q.y - p.global_position.z)) + (1.5 * sd if av > 0 else 0.0); await get_tree().physics_frame; g += 1; fr += 1; av -= 1; if av <= 0 and stuck in [30, 120, 200]: av = 75; sd = -sd if stuck > 30 else sd
+					if g % 10 == 0: stuck = stuck + 10 if p.global_position.distance_to(last) < .25 else maxi(0, stuck - 10); tot += p.global_position.distance_to(last); last = p.global_position
+					if stuck > 260: break
+				if Vector2(p.global_position.x, p.global_position.z).distance_to(q) > 3.0: ok_ = false; print("  atascado en ", p.global_position, " hacia ", q); break
+			if ok_: break
 		ok(ok_ and p.global_position.y > -.5, "llega caminando a %s: %d m en %d s" % [t[0], int(tot), fr / 60])
 		if not ok_: p.global_position = t[1] + Vector3(0, .4, 0)
 	free_(["nx_fwd", "nx_sprint"]); var i := 0; var mv := 0

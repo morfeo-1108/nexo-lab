@@ -258,7 +258,7 @@ for r in roads:
         if i == len(c) - 1 or cnt[tuple(np.round(c[i], 1))] > 1:
             pl = c[a:i + 1]; u, v = node(pl[0]), node(pl[-1]); a = i
             if u != v: ed.append([u, v, int(r["o"]), round(r["w"], 1), {"primary": 3, "secondary": 2, "tertiary": 2, "primary_link": 2, "secondary_link": 2, "residential": 1, "unclassified": 1, "service": 0}.get(r["k"], -1), r["n"], [[round(x, 1), round(z, 1)] for x, z in pl]])
-import sys; sys.path.insert(0, R + "/tools"); import roads_fix; ed = roads_fix.fix(nodes, ed, S, tS)
+import sys; sys.path.insert(0, R + "/tools"); import roads_fix; ed = roads_fix.fix(nodes, ed, S, tS, ub)
 O = json.load(open(R + "/data/facatativa.json")); json.dump({k: O[k] for k in ("park", "church", "peds", "crosses")}, open(R + "/data/facatativa.json", "w"), separators=(",", ":"))
 json.dump(dict(source="Construcciones: Agencia Catastral de Cundinamarca. Cartografía 1:1.000: IGAC y ACC. Nombres y sentidos: © colaboradores de OpenStreetMap, ODbL 1.0.", cell=CELL, sup=SUP, bounds=WX, cells=idx, ground=gi, far=fi, nodes=nodes, edges=ed, rail=RL, labels=D["labels"]), open(R + "/data/faca/city.json", "w"), ensure_ascii=False, separators=(",", ":")); say("red vial", len(nodes), "nodos", len(ed), "tramos")
 # --- plano para el mapa del juego
