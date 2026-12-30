@@ -26,7 +26,7 @@ func _draw() -> void:
 	if mini: center = pos; rot = w[1]
 	draw_rect(Rect2(Vector2.ZERO, size), Color(.02, .05, .065, .82)); var rd := Color(.16, .22, .25, .9); var hw: float = NxCity.CITIES[cid].hw
 	if cid == "facatativa": _town(rot)
-	draw_colored_polygon(PackedVector2Array([_to(Vector2(-hw, -620), rot), _to(Vector2(hw, -620), rot), _to(Vector2(hw, 200), rot), _to(Vector2(-hw, 200), rot)]), rd)
+	else: draw_colored_polygon(PackedVector2Array([_to(Vector2(-hw, -620), rot), _to(Vector2(hw, -620), rot), _to(Vector2(hw, 200), rot), _to(Vector2(-hw, 200), rot)]), rd)
 	if cid != "facatativa": for k in range(-9, 4): var z := k * NxCity.PITCH - 7.0; draw_colored_polygon(PackedVector2Array([_to(Vector2(-260, z - 6), rot), _to(Vector2(260, z - 6), rot), _to(Vector2(260, z + 6), rot), _to(Vector2(-260, z + 6), rot)]), rd)
 	if NxCity.CITIES[cid].get("water", false): var wx := hw + 34.0; draw_colored_polygon(PackedVector2Array([_to(Vector2(wx, -620), rot), _to(Vector2(500, -620), rot), _to(Vector2(500, 260), rot), _to(Vector2(wx, 260), rot)]), Color(.06, .19, .27, .95))
 	var far := size.length() / zoom
@@ -47,29 +47,29 @@ func _draw() -> void:
 		draw_circle(p, 6.5, Color(0, 0, 0, .6)); draw_circle(p, 5, m[2]); if not mini and m[1] != "": draw_string(_f, p + Vector2(11, 6), m[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("eef4f3"))
 	var c := _to(pos, rot); var a: float = (0.0 if mini else -float(w[1])) - PI * .5
 	draw_colored_polygon(PackedVector2Array([c + Vector2(10, 0).rotated(a), c + Vector2(-7, 6.5).rotated(a), c + Vector2(-4, 0).rotated(a), c + Vector2(-7, -6.5).rotated(a)]), Color.WHITE)
-	if not mini and cid == "facatativa": draw_string(_f, Vector2(size.x - 330, size.y - 14), "Plano: © colaboradores de OpenStreetMap (ODbL)", HORIZONTAL_ALIGNMENT_RIGHT, 316, 13, Color(.8, .86, .86, .8))
+	if not mini and cid == "facatativa": draw_string(_f, Vector2(size.x - 574, size.y - 14), "Agencia Catastral de Cundinamarca, IGAC y © colaboradores de OpenStreetMap", HORIZONTAL_ALIGNMENT_RIGHT, 560, 13, Color(.8, .86, .86, .8))
 	if not mini: draw_rect(Rect2(Vector2.ONE, size - Vector2.ONE * 2), Color(Story.CYAN, .35), false, 1.5)
 
-## Plano real de Facatativá: manzanas, predios, parque, carrilera y nombres de las vías.
+static var _plan: Texture2D
+
+## Plano real de Facatativá: imagen de 1 m por píxel hecha con el catastro y la cartografía oficial.
 func _town(rot: float) -> void:
-	var d := NxFaca.data(); var far := size.length() / zoom * .6; var dr := func(v: PackedVector2Array, c: Color) -> void:
-		var o := PackedVector2Array(); for q in v: o.append(_to(q, rot))
-		if not Geometry2D.triangulate_polygon(o).is_empty(): draw_colored_polygon(o, c)
-	draw_colored_polygon(PackedVector2Array([_to(Vector2(-70, -440), rot), _to(Vector2(300, -440), rot), _to(Vector2(300, 252), rot), _to(Vector2(-70, 252), rot)]), Color(.16, .22, .25, .9))
-	for v in d.bv: dr.call(v, Color(.075, .115, .13, .96))
-	dr.call(NxFaca.pv(d.park), Color(.16, .34, .25, .95))
-	for b in d.buildings: if b.v[0].distance_to(center) < far + 40.0: dr.call(b.v, Color(.46, .52, .52, .85) if b.s == "rep" else Color(.30, .39, .42, .75))
-	dr.call(NxFaca.pv(d.church), Color(.78, .66, .44, .9)); for x in [-22.0, -26.4]: draw_line(_to(Vector2(x, -430), rot), _to(Vector2(x, 246), rot), Color(.55, .5, .45, .7), 1.5, true)
+	if _plan == null: _plan = load("res://assets/ui/faca_plan.png")
+	draw_set_transform(_to(Vector2(-760, -2160), rot), rot, Vector2.ONE * zoom); draw_texture_rect(_plan, Rect2(Vector2.ZERO, _plan.get_size()), false, Color(1.35, 1.35, 1.35)); draw_set_transform(Vector2.ZERO)
 
 ## Nombres de las vías: cada uno sobre el tramo más cercano al centro de la vista.
 func _names(rot: float) -> void:
-	if mini or zoom < 1.2: return
+	if mini: return
+	var c := NxFaca.town(); var view := Rect2(center - size * .5 / zoom, size / zoom)
+	for l in c.labels: var q := Vector2(l[1], l[2]); if view.has_point(q) and (zoom > 1.1 or str(l[0]).begins_with("Parque") or str(l[0]).begins_with("Hospital")): var w := _f.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x; draw_string_outline(_f, _to(q, rot) - Vector2(w * .5, 0), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(.03, .06, .07, .9)); draw_string(_f, _to(q, rot) - Vector2(w * .5, 0), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(.98, .86, .62))
+	if zoom < .75: return
 	var by := {}
-	for r in NxFaca.data().roads + [{"n": "Avenida Carrera 1", "p": [[0, -430], [0, -260], [0, -110], [0, 40], [0, 240]]}, {"n": "Parque Principal", "p": [[154, -150], [154, -78]]}]:
-		var v := NxFaca.pv(r.p)
+	for e in c.edges:
+		if str(e[5]) == "" or (zoom < 1.3 and int(e[4]) < 2) or not view.intersects(e[8]): continue
+		var v: PackedVector2Array = e[6]
 		for i in v.size() - 1:
-			var L := v[i].distance_to(v[i + 1]); if L < 40.0: continue
-			var m := (v[i] + v[i + 1]) * .5; var sc := m.distance_to(center + Vector2(60, 0)); if not by.has(r.n) or sc < float(by[r.n][0]): by[r.n] = [sc, m, (v[i + 1] - v[i]).angle()]
+			var L := v[i].distance_to(v[i + 1]); if L * zoom < 46.0: continue
+			var m := (v[i] + v[i + 1]) * .5; var sc := m.distance_to(center); if view.has_point(m) and (not by.has(e[5]) or sc < float(by[e[5]][0])): by[e[5]] = [sc, m, (v[i + 1] - v[i]).angle()]
 	for n in by:
 		var t: float = wrapf(float(by[n][2]) + rot, -PI, PI); t = t - PI if t > PI * .5 + .02 else (t + PI if t < -PI * .5 - .02 else t)
 		var w := _f.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x; draw_set_transform(_to(by[n][1], rot), t, Vector2.ONE); draw_string_outline(_f, Vector2(-w * .5, 5), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(.03, .06, .07, .9)); draw_string(_f, Vector2(-w * .5, 5), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(.95, .97, .95)); draw_set_transform(Vector2.ZERO)
@@ -87,7 +87,7 @@ func _gui_input(e: InputEvent) -> void:
 	if mini: return
 	if e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed: zoom = minf(7, zoom * 1.15)
-		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed: zoom = maxf(.7, zoom / 1.15)
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed: zoom = maxf(.16 if cid == "facatativa" else .7, zoom / 1.15)
 		elif e.button_index == MOUSE_BUTTON_RIGHT: _drag = e.pressed
 		elif e.button_index == MOUSE_BUTTON_LEFT and e.pressed: var p: Vector2 = center + (e.position - size * .5) / zoom; way = Vector3.INF if way.is_finite() and Vector2(way.x, way.z).distance_to(p) < 9.0 else Vector3(p.x, 0, p.y)
 	elif e is InputEventMouseMotion and _drag: center -= e.relative / zoom

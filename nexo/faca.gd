@@ -9,73 +9,167 @@ const SHOPS := ["DROGUERÍA", "PANADERÍA", "MISCELÁNEA", "CALZADO", "CELULARES
 const PAINTS := ["f1ead8", "e9d9b6", "d9e2dc", "efc9a4", "c9d6e2", "f4f1ea", "e3b98a", "d8cfc0", "b9cfc0", "efe0c4"]
 const FASCIA := ["b3261e", "1d4f91", "e0a21a", "1f7a45", "f2f0ea", "d4581f", "5b2a86", "0f6f78", "202427", "c21f5b"]
 static var D: Dictionary = {}
-var blocks: Array = []
-var town: Array = [] ## polígonos de edificios
-var road_net: Array = []
-var loop: PackedVector2Array = []
-var strolls: Array = [] ## recorridos de peatones
+static var CT: Dictionary = {} ## índice de la ciudad completa (data/faca/city.json)
+static var _adj: Dictionary = {}
+var strolls: Array = [] ## recorridos de peatones en la plaza
+var cells: Dictionary = {} ## sector cargado -> NxFacaCell
+var focus := Vector3(60, 0, -120) ## lugar alrededor del cual se carga primero
+var radius := 130.0
+var _far: Dictionary = {}
+var _want: Array = []
+var _jobs: Dictionary = {} ## sector -> [tarea, NxFacaCell]
+var _tick := 0.0
+var _v := Vector4(-1, -1, -1, -1)
 
 static func data() -> Dictionary:
-	if D.is_empty():
-		D = JSON.parse_string(FileAccess.get_file_as_string("res://data/facatativa.json"))
-		for b in D.buildings: b["v"] = pv(b.p)
-		D["bv"] = D.blocks.map(func(q: Array) -> PackedVector2Array: return pv(q))
+	if D.is_empty(): D = JSON.parse_string(FileAccess.get_file_as_string("res://data/facatativa.json"))
 	return D
+
+static func town() -> Dictionary:
+	if CT.is_empty():
+		CT = JSON.parse_string(FileAccess.get_file_as_string("res://data/faca/city.json")); var i := 0
+		for e in CT.edges:
+			e[6] = pv(e[6]); var l := 0.0; for k in e[6].size() - 1: l += e[6][k].distance_to(e[6][k + 1])
+			e.append(l); e.append(bounds(e[6])) # 7 = largo, 8 = caja
+			if int(e[4]) >= 0: for q in [[int(e[0]), 1], [int(e[1]), -1]]: if q[1] == 1 or int(e[2]) == 0: _adj.get_or_add(q[0], []).append([i, q[1]])
+			i += 1
+	return CT
 
 static func pv(a: Array) -> PackedVector2Array:
 	var r := PackedVector2Array(); for q in a: r.append(Vector2(q[0], q[1]))
 	return r
 
-static func rects() -> Array: return data().buildings.map(func(b: Dictionary) -> Rect2: return bounds(b.v))
+static func rects() -> Array: return []
 
 static func bounds(v: PackedVector2Array) -> Rect2:
 	var r := Rect2(v[0], Vector2.ZERO); for q in v: r = r.expand(q)
 	return r
 
 static var _nav: AStar2D
-static var _seg: Array = []
+static var _memo: Dictionary = {}
+static var _eid: Dictionary = {} ## par de nodos -> tramo más corto
 
-## Ruta más corta por las vías reales y las calles peatonales.
+## Ruta más corta por las calles reales de toda la ciudad.
 static func route(a: Vector2, b: Vector2) -> PackedVector2Array:
+	var key := "%d_%d_%d_%d" % [roundi(a.x / 7.0), roundi(a.y / 7.0), roundi(b.x / 4.0), roundi(b.y / 4.0)]
+	if _memo.has(key): var m: PackedVector2Array = (_memo[key] as PackedVector2Array).duplicate(); m[0] = a; return m
+	var c := town()
 	if _nav == null:
-		var d := data(); _nav = AStar2D.new(); var lines: Array = d.roads.map(func(r: Dictionary) -> PackedVector2Array: return pv(r.p)) + d.peds.map(func(q: Array) -> PackedVector2Array: return pv(q)); var av := PackedVector2Array([Vector2(0, -430)]); var zs: Array = d.crosses.duplicate(); zs.append(-71.0); zs.sort(); for z in zs: av.append(Vector2(0, z))
-		av.append(Vector2(0, 245)); lines.append(av); lines.append(PackedVector2Array([Vector2(0, -71), pv(d.peds[0])[0]]))
-		var id := func(p: Vector2) -> int:
-			for k in _nav.get_point_ids(): if _nav.get_point_position(k).distance_to(p) < 5.0: return k
-			var n := _nav.get_point_count(); _nav.add_point(n, p); return n
-		for l in lines: for i in l.size() - 1: var x: int = id.call(l[i]); var y: int = id.call(l[i + 1]); if x != y: _nav.connect_points(x, y); _seg.append([x, y])
+		_nav = AStar2D.new(); for i in c.nodes.size(): _nav.add_point(i, Vector2(c.nodes[i][0], c.nodes[i][1]))
+		for e in c.edges: _nav.connect_points(int(e[0]), int(e[1]))
 	var near := func(p: Vector2) -> Array:
 		var best: Array = []; var bd := INF
-		for s in _seg: var q := Geometry2D.get_closest_point_to_segment(p, _nav.get_point_position(s[0]), _nav.get_point_position(s[1])); if q.distance_to(p) < bd: bd = q.distance_to(p); best = [q, s[0], s[1]]
+		for i in c.edges.size():
+			var e: Array = c.edges[i]; if (e[8] as Rect2).grow(minf(bd, 9e4)).has_point(p): for k in e[6].size() - 1: var q := Geometry2D.get_closest_point_to_segment(p, e[6][k], e[6][k + 1]); var d := q.distance_to(p); if d < bd: bd = d; best = [q, i, k]
 		return best
-	var A: Array = near.call(a); var B: Array = near.call(b); if [A[1], A[2]] == [B[1], B[2]]: return PackedVector2Array([a, A[0], B[0], b])
-	var bl := INF; var bp := PackedVector2Array()
-	for i in [1, 2]:
-		for j in [1, 2]:
-			var p := _nav.get_point_path(A[i], B[j]); if p.is_empty(): continue
-			var full := PackedVector2Array([a, A[0]]) + p + PackedVector2Array([B[0], b]); var l := 0.0; for k in full.size() - 1: l += full[k].distance_to(full[k + 1])
-			if l < bl: bl = l; bp = full
-	return bp if not bp.is_empty() else PackedVector2Array([a, b])
+	var A: Array = near.call(a); var B: Array = near.call(b); var out := PackedVector2Array([a, b]); if A.is_empty() or B.is_empty(): return out
+	var ea: Array = c.edges[A[1]]; var eb: Array = c.edges[B[1]]
+	if A[1] == B[1]: out = PackedVector2Array([a, A[0]]) + _cut(ea[6], A, B) + PackedVector2Array([B[0], b])
+	else:
+		var bl := INF
+		for i in [0, 1]:
+			for j in [0, 1]:
+				var ids := _nav.get_id_path(int(ea[i]), int(eb[j])); if ids.is_empty(): continue
+				var p := PackedVector2Array([a, A[0]]) + _tail(ea[6], A[2], i); for k in ids.size() - 1: p += _between(ids[k], ids[k + 1])
+				var t := _tail(eb[6], B[2], j); t.reverse(); p += t; p.append(B[0]); p.append(b); var l := 0.0; for k in p.size() - 1: l += p[k].distance_to(p[k + 1])
+				if l < bl: bl = l; out = p
+	if _memo.size() > 40: _memo.clear()
+	_memo[key] = out; return out.duplicate()
 
-func in_block(p: Vector2) -> bool:
-	for b in blocks: if Geometry2D.is_point_in_polygon(p, b): return true
-	return false
+static func _tail(v: PackedVector2Array, k: int, end: int) -> PackedVector2Array: # del punto del tramo k hasta un extremo
+	var r := PackedVector2Array(); if end == 1: r = v.slice(k + 1)
+	else: r = v.slice(0, k + 1); r.reverse()
+	return r
 
-func in_house(p: Vector2, m := .0) -> bool:
-	for b in town:
-		if Geometry2D.is_point_in_polygon(p, b): return true
-		if m > 0.0: for i in b.size(): if Geometry2D.get_closest_point_to_segment(p, b[i], b[(i + 1) % b.size()]).distance_to(p) < m: return true
-	return false
+static func _cut(v: PackedVector2Array, A: Array, B: Array) -> PackedVector2Array:
+	var r := v.slice(mini(A[2], B[2]) + 1, maxi(A[2], B[2]) + 1); if A[2] > B[2]: r.reverse()
+	return r
+
+static func _between(i: int, j: int) -> PackedVector2Array:
+	if _eid.is_empty():
+		for e in CT.edges: for q in [[int(e[0]), int(e[1])], [int(e[1]), int(e[0])]]: var k: int = q[0] * 100000 + q[1]; if not _eid.has(k) or float(e[7]) < float(_eid[k][7]): _eid[k] = e
+	var e: Array = _eid[i * 100000 + j]; var v: PackedVector2Array = e[6].duplicate(); if int(e[0]) != i: v.reverse()
+	return v
 
 func _ready() -> void:
-	var d := data(); rng.seed = 1600; blocks = d.bv; town = d.buildings.map(func(b: Dictionary) -> PackedVector2Array: return b.v); crosses = d.crosses.map(func(q: float) -> float: return q)
-	for r in d.roads: road_net.append({"n": r.n, "w": r.w, "p": pv(r.p)})
-	loop = pv(d.loops[0]); _parts(); _ground(); _blocks(d); var i := 0
-	for b in d.buildings: _house_co(b, i); i += 1
-	for w in d.walls: _muro(Vector3(w[0], .16, w[1]), Vector3(w[2], .16, w[3]))
-	_avenue(); _posts(); _plates(); _parking(); _plaza_real(pv(d.park)); _cathedral(pv(d.church)); _rail(); _relay_co()
-	_ck = "hito"; _slope("Sabana1", 1, 330, 900, 95.0, 40.0, "tropical_ground/leafy_grass", 220, 1.4); _slope("Sabana-1", -1, 120, 700, 80.0, 38.0, "tropical_ground/leafy_grass", 300, 1.5); _ends()
-	_casa(); kit.commit(self); _commit()
+	var d := data(); town(); rng.seed = 1600; crosses = d.crosses.map(func(q: float) -> float: return q); radius = [95.0, 130.0, 165.0][Story.quality]
+	for a in OS.get_cmdline_user_args(): if a.begins_with("radio="): radius = float(a.substr(6))
+	if colliders: focus = at([spec.base_at[0], 2.0, spec.base_at[2]])
+	var tm := Time.get_ticks_msec(); var lap := func(n: String) -> void: print_verbose("  %s %d ms" % [n, Time.get_ticks_msec() - tm]); tm = Time.get_ticks_msec()
+	_parts(); NxFacaCell.warm(self); _ground(); lap.call("base"); _soil(); lap.call("suelo"); _distance(); lap.call("lejano"); _ck = "pea"
+	for q in d.peds: _pedway(Vector3(q[0][0], .175, q[0][1]), Vector3(q[1][0], .175, q[1][1]))
+	_avenue(); lap.call("avenida"); _plaza_real(pv(d.park)); lap.call("plaza"); _cathedral(pv(d.church)); _station(); _relay_co(); lap.call("hitos")
+	_ck = "hito"; _rim(); lap.call("cerros"); _casa(); kit.commit(self); _commit(); lap.call("malla"); prepare(focus, radius); lap.call("sectores")
+
+func _ground() -> void:
+	super(); var b: Array = CT.bounds; var m := get_node("ReflectiveGround") as MeshInstance3D; (m.mesh as PlaneMesh).size = Vector2(b[2] - b[0], b[3] - b[1]); m.position = Vector3((b[0] + b[2]) * .5, 0, (b[1] + b[3]) * .5)
+	ground.set_shader_parameter("lane_z", Vector2(-600, 330)); ground.set_shader_parameter("ncross", 8); ground.set_shader_parameter("crosses", PackedFloat32Array(crosses + [9e5, 9e5, 9e5, 9e5, 9e5]).slice(0, 8)); _collide(Vector3(m.position.x, -.5, m.position.z), Vector3(b[2] - b[0], 1, b[3] - b[1]))
+	for q in [[Vector3(b[0], 6, 0), Vector3(2, 14, 9000)], [Vector3(b[2], 6, 0), Vector3(2, 14, 9000)], [Vector3(0, 6, b[1]), Vector3(9000, 14, 2)], [Vector3(0, 6, b[3]), Vector3(9000, 14, 2)]]: _collide(q[0], q[1])
+
+## Suelos de toda la ciudad: andén, plaza dura, patio, pasto y agua. Siempre presentes, con su colisión.
+func _soil() -> void:
+	var f := FileAccess.open("res://data/faca/ground.bin", FileAccess.READ); var body := _body("Suelo") if colliders else null
+	for s in CT.ground:
+		for k in CT.ground[s]:
+			var e: Array = CT.ground[s][k]; f.seek(int(e[0])); var n := int(e[2]); var raw := f.get_buffer(int(e[1])).decompress(n * 20, FileAccess.COMPRESSION_DEFLATE); var v := raw.slice(0, n * 12).to_vector3_array(); var ar: Array = []; ar.resize(Mesh.ARRAY_MAX); var nr := PackedVector3Array(); nr.resize(n); nr.fill(Vector3.UP); ar[Mesh.ARRAY_VERTEX] = v; ar[Mesh.ARRAY_NORMAL] = nr; ar[Mesh.ARRAY_TEX_UV] = raw.slice(n * 12).to_vector2_array()
+			var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar); var mi := MeshInstance3D.new(); mi.mesh = m; mi.material_override = _mat({"walk": "walk", "floor": "floor", "patio": "patio", "conc": "slab", "grass": "grass", "water": "water"}[k]); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.name = "Suelo_%s_%s" % [k, s]; add_child(mi)
+			if body and k != "water": var sh := ConcavePolygonShape3D.new(); sh.backface_collision = true; sh.set_faces(v); var c := CollisionShape3D.new(); c.shape = sh; body.add_child(c)
+
+## Volumen lejano de cada sector: se oculta cuando su versión detallada está cargada.
+func _distance() -> void:
+	var f := FileAccess.open("res://data/faca/far.bin", FileAccess.READ); var mt := ShaderMaterial.new(); mt.shader = load("res://shaders/far.gdshader"); mt.set_shader_parameter("lit", float(spec.lit))
+	for q in [["t_plaster", "plaster/painted_plaster_wall"], ["t_brick", "brick/brick_wall_006"], ["t_dirty", "plaster/plastered_wall_02"], ["t_tile", "roof/clay_roof_tiles_02"], ["t_zinc", "metal/corrugated_iron_02"], ["t_conc", "concrete/concrete_floor_worn_001"]]: mt.set_shader_parameter(q[0], load("res://assets/pbr/%s_a.jpg" % q[1]))
+	for c in CT.far:
+		var e: Array = CT.far[c]; var n := int(e[2]); var ni := int(e[3]); f.seek(int(e[0])); var raw := f.get_buffer(int(e[1])).decompress(n * 36 + ni * 4, FileAccess.COMPRESSION_DEFLATE); var ar: Array = []; ar.resize(Mesh.ARRAY_MAX)
+		ar[Mesh.ARRAY_VERTEX] = raw.slice(0, n * 12).to_vector3_array(); ar[Mesh.ARRAY_NORMAL] = raw.slice(n * 12, n * 24).to_vector3_array(); ar[Mesh.ARRAY_TEX_UV] = raw.slice(n * 24, n * 32).to_vector2_array(); ar[Mesh.ARRAY_CUSTOM0] = raw.slice(n * 32, n * 36); ar[Mesh.ARRAY_INDEX] = raw.slice(n * 36).to_int32_array()
+		var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT); var mi := MeshInstance3D.new(); mi.mesh = m; mi.material_override = mt; mi.name = "Lejos_" + str(c); add_child(mi); _far[c] = mi
+
+# --- carga por sectores ------------------------------------------------------------
+static func _gap(c: Vector2i, p: Vector3) -> float: var s: float = CT.cell; var q := Vector2(clampf(p.x, c.x * s, c.x * s + s), clampf(p.z, c.y * s, c.y * s + s)); return q.distance_to(Vector2(p.x, p.z))
+
+func _list(p: Vector3, r: float) -> Array:
+	var s: float = CT.cell; var o: Array = []; var n := int(ceil(r / s)); var c := Vector2i(floori(p.x / s), floori(p.z / s))
+	for i in range(-n, n + 1):
+		for j in range(-n, n + 1): var k := c + Vector2i(i, j); var g := _gap(k, p); if g < r and CT.cells.has("%d_%d" % [k.x, k.y]): o.append([g, k])
+	o.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0]); return o.map(func(q: Array) -> Vector2i: return q[1])
+
+## Carga inmediata alrededor de un punto (inicio, viajes y escenas).
+func prepare(p: Vector3, r: float) -> void:
+	focus = p; var l := _list(p, r).filter(func(k: Vector2i) -> bool: return not cells.has(k) and not _jobs.has(k))
+	for k in l: _start(k)
+	for k in _jobs.keys(): WorkerThreadPool.wait_for_task_completion(_jobs[k][0]); _land_cell(k)
+
+func _start(k: Vector2i) -> void: var c := NxFacaCell.new(k, colliders); _jobs[k] = [WorkerThreadPool.add_task(c.build, false, "Sector"), c]
+
+func _land_cell(k: Vector2i) -> void:
+	var c: NxFacaCell = _jobs[k][1]; _jobs.erase(k); add_child(c); cells[k] = c; var nm := "%d_%d" % [k.x, k.y]; if _far.has(nm): _far[nm].visible = false
+	if _v.x >= 0.0: c.set_power(_v)
+
+func _process(d: float) -> void:
+	super(d); _tick -= d; if not is_visible_in_tree(): return
+	for k in _jobs.keys():
+		if WorkerThreadPool.is_task_completed(_jobs[k][0]): WorkerThreadPool.wait_for_task_completion(_jobs[k][0]); _land_cell(k); break
+	if _tick > 0.0: return
+	_tick = .25; var cam := get_viewport().get_camera_3d(); if cam == null: return
+	var p := cam.global_position; if p.x > 2600.0: return # escenas fuera de la ciudad
+	focus = p
+	for k in _list(p, radius): if _jobs.size() < 2 and not cells.has(k) and not _jobs.has(k): _start(k)
+	for k in cells.keys():
+		if _gap(k, p) <= radius + 40.0: continue
+		var c: NxFacaCell = cells[k]; cells.erase(k); var nm := "%d_%d" % [k.x, k.y]
+		if _far.has(nm): _far[nm].visible = true
+		c.queue_free(); break
+
+func _exit_tree() -> void:
+	for k in _jobs: WorkerThreadPool.wait_for_task_completion(_jobs[k][0]); (_jobs[k][1] as Node).free()
+	_jobs.clear()
+
+func set_power(v: Vector4) -> void: super(v); _v = v * mask; for k in cells: (cells[k] as NxFacaCell).set_power(_v)
+
+## Recorridos de andén de los sectores cargados.
+func walks() -> Array:
+	var o: Array = []; for k in cells: o += (cells[k] as NxFacaCell).paths
+	return o
 
 # --- utilidades de malla ----------------------------------------------------------
 func _poly(k: String, v: PackedVector2Array, y: float, col := Color.WHITE) -> void:
@@ -155,79 +249,51 @@ static func _parts() -> void:
 	for q in [-2.76, -.24]: for i in 5: bi.tube(Vector3(q, 0, .1 + i * .15), Vector3(q, .95, .1 + i * .15), .009, .009, 5)
 	bi.box(Vector3(-1.5, .97, .8), Vector3(2.58, .05, .05), Color.WHITE, 1.0, 0, true); for q in [-2.76, -.24]: bi.box(Vector3(q, .97, .42), Vector3(.05, .05, .78), Color.WHITE, 1.0, 0, true)
 	L["balc"] = _mesh([[stone, bc], [iron, bi]])
+	var tk := NxGeo.new(); var tb := NxGeo.new(); var plastic := StandardMaterial3D.new(); plastic.vertex_color_use_as_albedo = true; plastic.roughness = .42; tk.loft([_disc(.5, .78), _disc(.6, .85), _disc(1.5, .88), _disc(1.8, .8), _disc(2.05, .5), _disc(2.1, .2), _disc(2.2, .18)]); tb.box(Vector3(0, .25, 0), Vector3(1.9, .5, 1.9)); L["tanque"] = _mesh([[plastic, tk], [stone, tb]])
 	var sl := NxGeo.new(); sl.box(Vector3(0, .07, 0), Vector3(2.5, .14, .24)); L["sleeper"] = _mesh([[wood, sl]]); NxKit._src["co"] = L
+
+func _base_mat(k: String) -> Material: return _mat(k)
+
+func _city_power(v: Vector4) -> void: super.set_power(v)
 
 func _mat(k: String) -> Material:
 	match k:
+		"roofc": return NxMats.real("concrete/concrete_floor_worn_001", 4.6, Color("a9a59c"), 1.0)
+		"grass": return NxMats.real("tropical_ground/leafy_grass", 3.4, Color("8fb06a"), 1.0)
+		"patio": return NxMats.real("concrete/concrete_floor_worn_001", 3.4, Color("a39c90"), 1.0)
+		"water": var a := StandardMaterial3D.new(); a.albedo_color = Color("16241f"); a.roughness = .06; a.metallic_specular = .8; return a
 		"w_plaster": return NxMats.real("plaster/painted_plaster_wall", 3.2, Color(1.08, 1.08, 1.08), .95, true)
 		"w_stucco": return NxMats.real("plaster/white_stucco", 2.8, Color(1.1, 1.08, 1.02), .95, true)
 		"w_brick": return NxMats.real("brick/brick_wall_006", 2.7, Color(1.0, .97, .92), .95, true)
 		"w_dirty": return NxMats.real("plaster/plastered_wall_02", 3.4, Color.WHITE, .95, true)
-		"roofc": var q := NxMats.real("concrete/concrete_wall_003", 5.0, Color("8d8a84"), 1.0).duplicate() as StandardMaterial3D; q.roughness_texture = null; q.roughness = 1.0; q.metallic_specular = .1; return q
 		"zinc": return NxMats.real("metal/corrugated_iron_02", 2.2, Color("b4b6b4"), .9, true)
 		"ashlar": return NxMats.real("stone/large_sandstone_blocks_01", 2.6, Color(1.25, 1.12, 1.02), .95, true)
 		"trimstone": return NxMats.real("concrete/concrete_wall_008", 2.6, Color(1.26, 1.1, 1.0), .95, true)
 		"plaza": return NxMats.real("sidewalk/concrete_pavers_02", 3.2, Color(1.02, 1.04, 1.08), .9)
-		"soffit": return NxMats.real("concrete/concrete_wall_003", 3.0, Color("b9b6ae"), .95, true)
+		"soffit": return NxMats.real("concrete/concrete_wall_008", 3.0, Color("d6d3ca"), .95, true)
+		"slab": return NxMats.real("concrete/concrete_floor_worn_001", 3.0, Color("c9c4ba"), 1.0)
 		"rail": return NxMats.real("metal/rusty_metal_02", 1.2, Color("8d7a6c"), .6)
 		"ballast": return NxMats.real("tropical_ground/brown_mud_leaves_01", 1.3, Color("9b968f"), 1.0)
 		"paint": var p := _flat(Color("cfcabb"), .7); return p
 		"plate": return _flat(Color("0f6b3a"), .5)
 		"bronze": var b := StandardMaterial3D.new(); b.albedo_color = Color("4a3b26"); b.metallic = .85; b.roughness = .42; return b
 		"tankk": return _flat(Color.WHITE, .42)
-		"fascia": return _flat(Color.WHITE, .38)
+		"fascia": var f := _flat(Color.WHITE, .38); f.vertex_color_is_srgb = true; return f
 	return super(k)
 
 # --- suelo ---------------------------------------------------------------------------
-func _blocks(d: Dictionary) -> void:
-	var body := _body("Andenes") if colliders else null; var i := 0
-	for v in blocks:
-		var west: bool = bounds(v).get_center().x < 0.0; _ck = "b%d" % i; i += 1; _poly("grass" if west else "walk", v, .16)
-		if body: _prism(v, 0.0, .16, body)
-		if not west: for q in Geometry2D.offset_polygon(v, -7.0): _poly("grass", q, .164)
-		for q in v.size(): var a: Vector2 = v[q]; var b: Vector2 = v[(q + 1) % v.size()]; var c := (a + b) * .5; var l := a.distance_to(b); if l > .05: geo("curb").box(Vector3(c.x, .09, c.y), Vector3(l + .04, .19, .16), Color.WHITE, 2.0, atan2(-(b.y - a.y), b.x - a.x))
-		if west: var r := bounds(v); geo("walk").box(Vector3(-hw - 1.7, .1, r.get_center().y), Vector3(3.2, .17, r.size.y - 1.0), Color.WHITE, 3.0)
-	_ck = "pea"
-	for q in d.peds: # calles peatonales en adoquín
-		var a := Vector3(q[0][0], .165, q[0][1]); var b := Vector3(q[1][0], .165, q[1][1]); var y := a - b; geo("plaza").box((a + b) * .5, Vector3(y.length(), .03, 6.6), Color.WHITE, 3.0, atan2(-y.z, y.x)); var t := y.normalized(); var s := Vector3(-t.z, 0, t.x)
-		for k in range(4, int(y.length()) - 3, 9): var p := b + t * k; if k % 2 == 0: _bench(p + s * 2.3, atan2(t.x, t.z) + PI * .5)
-		for e in [a - t * 1.0, b + t * 1.0]: for k in 4: var p: Vector3 = e + s * (-2.7 + k * 1.8); geo("steel").tube(p, p + Vector3(0, .8, 0), .06, .055, 10); geo("steel").sphere(p + Vector3(0, .82, 0), .065, 10, 5); _collide(p + Vector3(0, .4, 0), Vector3(.13, .8, .13))
+func _pedway(a: Vector3, b: Vector3) -> void: # calle peatonal en adoquín
+	var y := a - b; geo("plaza").box((a + b) * .5, Vector3(y.length(), .03, 6.6), Color.WHITE, 3.0, atan2(-y.z, y.x)); var t := y.normalized(); var s := Vector3(-t.z, 0, t.x)
+	for k in range(4, int(y.length()) - 3, 9): var p := b + t * k; if k % 2 == 0: _bench(p + s * 2.3, atan2(t.x, t.z) + PI * .5)
+	for e in [a - t * 1.0, b + t * 1.0]: for k in 4: var p: Vector3 = e + s * (-2.7 + k * 1.8); geo("steel").tube(p, p + Vector3(0, .8, 0), .06, .055, 10); geo("steel").sphere(p + Vector3(0, .82, 0), .065, 10, 5); _collide(p + Vector3(0, .4, 0), Vector3(.13, .8, .13))
 
-func _ends() -> void:
-	for q in [Rect2(292, -1100, 900, 2000), Rect2(11.2, -1100, 280.8, 668), Rect2(11.2, 246, 280.8, 654), Rect2(-1000, -1100, 938, 2000), Rect2(-62, -1100, 50.8, 668), Rect2(-62, 246, 50.8, 654)]: _poly("grass", PackedVector2Array([q.position, Vector2(q.end.x, q.position.y), q.end, Vector2(q.position.x, q.end.y)]), .09)
-	for q in [[Vector3(115, 4, -434), Vector3(420, 9, 1)], [Vector3(115, 4, 248), Vector3(420, 9, 1)], [Vector3(294, 4, -90), Vector3(1, 9, 700)], [Vector3(-64, 4, -90), Vector3(1, 9, 700)]]: _collide(q[0], q[1])
+func _rim() -> void: # cerros de la Sabana alrededor del casco urbano
+	var b: Array = CT.bounds; var c := Vector2((b[0] + b[2]) * .5, (b[1] + b[3]) * .5); var n := _noise(.0021, 5)
+	var f := func(u: float, v: float) -> Vector3: var a := TAU * v; var dir := Vector2(cos(a), sin(a)); var r0 := 1.0 / maxf(absf(dir.x) / (b[2] - c.x), absf(dir.y) / (b[3] - c.y)); var p := c + dir * (r0 - 30.0 + u * 2300.0); var e := .45 + .55 * maxf(0.0, dir.x); return Vector3(p.x, pow(u, 1.25) * 290.0 * e + 70.0 * n.get_noise_2d(p.x, p.y) * minf(u * 5.0, 1.0) - 1.5, p.y)
+	_hill(f, "Sabana", NxMats.real("tropical_ground/leafy_grass", 26.0, Color("8d9a7c"), 1.0), 26, 160); for i in 520: var p: Vector3 = f.call(rng.randf_range(.03, .5), rng.randf()); kit.put("city/tree_far", "", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(2.2, 4.4)), p - Vector3(0, .5, 0)), "hill%d" % (i % 8), Color.WHITE * rng.randf_range(.55, .9), Color(0, 0, 0, 0), null, 0.0, false)
 
 # --- edificios -------------------------------------------------------------------------
 func _h(f: int) -> float: return GH + UH * (f - 1)
-
-func _house_co(b: Dictionary, idx: int) -> void:
-	var v: PackedVector2Array = b.v; var r := bounds(v); var c2 := r.get_center(); _ck = "h%d_%d" % [int(c2.x / 70.0), int(floor(c2.y / 70.0))]; var f := int(b.f); var st: String = b.s; var h := _h(f); var y := .16; var rr := rng
-	var rep := st == "rep"; var wk: String = "w_stucco" if rep else (["w_plaster", "w_plaster", "w_brick", "w_brick", "w_dirty"][rr.randi() % 5] if st != "taller" else "w_plaster"); var tint := Color("f6f1e4") if rep else Color(str(PAINTS[rr.randi() % PAINTS.size()])); if wk == "w_brick": tint = Color.WHITE * rr.randf_range(.82, 1.05)
-	tint.a = 1.0; if st == "taller": tint = Color("e8cf9a")
-	if colliders and st != "": var bd := _body("Casa%d" % idx); _prism(v, 0, h + .3, bd)
-	if h > 5.0: _occlude(Vector3(c2.x, h * .5, c2.y), Vector3(r.size.x * .6, h - .6, r.size.y * .6))
-	footprints.append(r); var front := -1; var gk := "w_brick" if not rep else "w_stucco"
-	for i in v.size():
-		var a := v[i]; var c := v[(i + 1) % v.size()]; var L := a.distance_to(c); if L < .05: continue
-		var t := (c - a) / L; var n := Vector3(t.y, 0, -t.x); var rt := Vector3(-t.x, 0, -t.y); var o := Vector3(c.x, y, c.y); var e := int(b.e[i])
-		if e == 2 and L > 2.0: _face(o, rt, n, L, f, st, wk, tint, b, front < 0); front = i if front < 0 else front
-		else: _pane(geo(gk), o, rt, 0, L, 0, h, tint if rep else Color.WHITE * .92)
-		if e == 1 and st != "int" and L > 4.0: for j in f: var p := o + rt * (L * .5 + 1.5) + Vector3.UP * (0.0 if j == 0 else GH + UH * (j - 1)); _put("wins", p + n * .13, rt, n)
-	# cubierta
-	var tiled := rep or (f <= 2 and st in ["com", "int"] and v.size() == 4 and rr.randf() < .5)
-	if v.size() == 4 and tiled: _gable(v, maxi(front, 0), y + h, "tile" if rep or rr.randf() < .35 else "zinc", gk, tint if rep else Color.WHITE * .92)
-	else:
-		_poly("roofc", v, y + h + .02); var ph := .75 if f > 1 else .5
-		for i in v.size():
-			var a := v[i]; var c := v[(i + 1) % v.size()]; var L := a.distance_to(c); if L < .3: continue
-			var t := (c - a) / L; var n := Vector3(t.y, 0, -t.x); var m := (a + c) * .5; geo(wk).box(Vector3(m.x, y + h + ph * .5, m.y) - n * .08, Vector3(L, ph, .16), tint, 1.0, atan2(-t.y, t.x)); geo("soffit").box(Vector3(m.x, y + h + ph + .03, m.y) - n * .08, Vector3(L + .06, .06, .24), Color.WHITE, 1.0, atan2(-t.y, t.x))
-		var q := _inside(v)
-		if q.x < INF:
-			var g := geo("tankk"); var bl := rr.randf() < .5; g.loft([_disc(.5, .78), _disc(.6, .85), _disc(1.5, .88), _disc(1.8, .8), _disc(2.05, .5), _disc(2.1, .2), _disc(2.2, .18)], Color("10161a") if bl else Color("23507a"), Transform3D(Basis.IDENTITY, Vector3(q.x, y + h, q.y))); geo("soffit").box(Vector3(q.x, y + h + .25, q.y), Vector3(1.9, .5, 1.9))
-			if rr.randf() < .5: for k in 5: var w := v[k % v.size()].lerp(q, .12); geo("rail").tube(Vector3(w.x + k * .1, y + h, w.y), Vector3(w.x + k * .1, y + h + 1.5, w.y), .012, .012, 4) # varillas de espera
-	if str(b.n) != "" and front >= 0 and st != "taller":
-		var a := v[front]; var c := v[(front + 1) % v.size()]; var t := (c - a).normalized(); var n := Vector3(t.y, 0, -t.x); var m := (a + c) * .5; _label(str(b.n), Vector3(m.x, y + GH - .28, m.y) + n * .10, n, .0052, Color("2b2118"), false)
-		if str(b.n).begins_with("ALCALD"): for k in 3: _flag(Vector3(m.x, y + h * .62, m.y) + n * .2 + Vector3(-t.x, 0, -t.y) * (k - 1) * 2.4, n, k)
 
 func _inside(v: PackedVector2Array) -> Vector2:
 	for k in 12: var r := bounds(v); var p := r.position + r.size * Vector2(rng.randf_range(.2, .8), rng.randf_range(.2, .8)); if Geometry2D.is_point_in_polygon(p, v) and Geometry2D.is_point_in_polygon(p + Vector2(1, 1), v) and Geometry2D.is_point_in_polygon(p - Vector2(1, 1), v): return p
@@ -238,7 +304,7 @@ func _put(part: String, p: Vector3, rt: Vector3, n: Vector3, col := Color.WHITE,
 ## Fachada a la calle. `o` = esquina inferior izquierda vista desde la calle.
 func _face(o: Vector3, rt: Vector3, n: Vector3, L: float, f: int, st: String, wk: String, tint: Color, b: Dictionary, main: bool) -> void:
 	var rep := st == "rep"; var bays := maxi(1, roundi(L / (3.2 if rep else 3.0))); var bw := L / bays; var ov := .6 if st == "com" and f > 1 and rng.randf() < .4 else 0.0; var top := geo(wk); var gk := wk if rng.randf() < .55 or rep else "w_plaster"; var gt := tint if gk == wk else Color(str(PAINTS[rng.randi() % PAINTS.size()])); var low := geo(gk)
-	var iron := Color("e9ebea") if rng.randf() < .45 else Color("15181a"); var wood: Color = [Color(1, 1, 1), Color(.55, .8, .62), Color(.62, .5, .42), Color(.5, .68, .85)][int(b.f + b.p.size() + int(L)) % 4] if rep else Color.WHITE; var wp: String = ["win", "winl", "wins"][rng.randi() % 3]; var fas := Color.BLACK; var open_left := 0; var alc: bool = str(b.n).begins_with("ALCALD")
+	var iron := Color("e9ebea") if rng.randf() < .45 else Color("15181a"); var wood: Color = [Color(1, 1, 1), Color(.55, .8, .62), Color(.62, .5, .42), Color(.5, .68, .85)][int(int(b.f) + b.p.size() + int(L)) % 4] if rep else Color.WHITE; var wp: String = ["win", "winl", "wins"][rng.randi() % 3]; var fas := Color.BLACK; var open_left := 0; var alc: bool = str(b.n).begins_with("ALCALD")
 	for j in f:
 		var y0 := 0.0 if j == 0 else GH + UH * (j - 1); var fh := GH if j == 0 else UH; var oo := o + n * (ov if j > 0 else 0.0) + Vector3.UP * y0; var g := low if j == 0 else top; var col := gt if j == 0 else tint
 		for i in bays:
@@ -247,6 +313,12 @@ func _face(o: Vector3, rt: Vector3, n: Vector3, L: float, f: int, st: String, wk
 			elif rep:
 				if j == 0: part = "dw" if (i == bays / 2 or i % 4 == 1) else "wc"
 				else: part = "wb"
+			elif st == "pub": part = ("door" if i == bays / 2 else "winl") if j == 0 else ("winl" if bw > 2.4 else "wins")
+			elif st == "nave": part = ("shutter" if i % 4 == 1 else ("" if q < .5 else "wins")) if j == 0 else ("winl" if i % 2 == 0 else "")
+			elif st in ["res", "int"] and j == 0:
+				if bw < 2.55: part = "door" if i == 0 else "wins"
+				else: part = ("shutter" if q < .55 else "win") if i > 0 or bays == 1 and q < .3 else "door"
+				if part == "shutter" and rng.randf() < .07: part = "shop"
 			elif j == 0:
 				if bw < 2.55: part = "door" if q < .5 else "wins"
 				else: part = "shutter" if q < .56 else ("shop" if q < .74 else ("door" if q < .87 else "win"))
@@ -264,9 +336,9 @@ func _face(o: Vector3, rt: Vector3, n: Vector3, L: float, f: int, st: String, wk
 				if j == 0 and part in ["win", "wins", "winl"]: _put("reja_" + part, p, rt, n, iron, 0.0, 0.0, 90.0)
 				if rep and j > 0: _put("balw", p + n * .02, rt, n, wood, 0.0, 0.0)
 				elif st == "com" and j > 0 and ov == 0.0 and part == "winl" and (i + j) % 3 == 0 and bw > 2.6: _put("balc", p, rt, n, iron, 0.0, 0.0, 140.0)
-				if part in ["shutter", "shop"]: # aviso del local
+				if part == "shop" or part == "shutter" and st == "com": # aviso del local
 					if fas == Color.BLACK or rng.randf() < .6: fas = Color(str(FASCIA[rng.randi() % FASCIA.size()]))
-					_box("fascia", oo, rt, n, Vector3(cx, 2.88, .07), Vector3(bw - .1, .58, .12), fas); _box("steel", oo, rt, n, Vector3(cx, 2.58, .09), Vector3(bw - .06, .03, .16)); var tx: String = SHOPS[rng.randi() % SHOPS.size()]; var dark := fas.get_luminance() > .45; _label(tx, oo + rt * cx + Vector3.UP * 2.88 + n * .14, n, minf(.0040, (bw - .5) / (tx.length() * 62.0)), Color("1a1c1e") if dark else Color("f8f4e8"), part == "shop")
+					_box("fascia", oo, rt, n, Vector3(cx, 2.88, .07), Vector3(bw - .1, .58, .12), fas); _box("steel", oo, rt, n, Vector3(cx, 2.58, .09), Vector3(bw - .06, .03, .16)); var tx: String = SHOPS[rng.randi() % SHOPS.size()] if st == "com" else "TIENDA"; var dark := fas.get_luminance() > .45; _label(tx, oo + rt * cx + Vector3.UP * 2.88 + n * .14, n, minf(.0040, (bw - .5) / (tx.length() * 62.0)), Color("1a1c1e") if dark else Color("f8f4e8"), part == "shop")
 					if part == "shop": var l := OmniLight3D.new(); l.position = p - rt * 1.5 + n * 1.1 + Vector3.UP * 2.2; l.light_color = Color("fff0d2"); l.light_energy = 1.5; l.omni_range = 5.5; l.shadow_enabled = false; l.distance_fade_enabled = true; l.distance_fade_begin = 45; l.distance_fade_length = 15; add_child(l); _reg(l, district(p))
 		if j > 0: # losa a la vista y voladizo
 			_box("soffit", oo, rt, n, Vector3(L * .5, -.06, -.02 - ov * .5 if ov > 0.0 else .0), Vector3(L, .22, .12 + ov), Color.WHITE if not rep else Color("f2ecdc"))
@@ -304,76 +376,23 @@ func _gable(v: PackedVector2Array, i: int, y: float, k: String, gk: String, gc: 
 	for s in [[b, m0, c], [d, m1, a]]: var A: Vector3 = W.call(s[0], y); var B: Vector3 = W.call(s[1], y + ap); var C: Vector3 = W.call(s[2], y); _tri(geo(gk), A, B, C, gc)
 	geo(k).tube(W.call(m0, y + ap + .02), W.call(m1, y + ap + .02), .13, .13, 8)
 
-func _muro(a: Vector3, b: Vector3) -> void:
-	var d := b - a; var L := d.length(); var yaw := atan2(-d.z, d.x); var c := (a + b) * .5; _ck = "h%d_%d" % [int(c.x / 70.0), int(floor(c.z / 70.0))]; var k: String = ["w_brick", "w_dirty", "w_plaster"][rng.randi() % 3]; var tn := Color(str(PAINTS[rng.randi() % PAINTS.size()])) if k == "w_plaster" else Color.WHITE
-	geo(k).box(c + Vector3(0, 1.25, 0), Vector3(L, 2.5, .16), tn, 1.0, yaw); geo("soffit").box(c + Vector3(0, 2.54, 0), Vector3(L + .06, .08, .28), Color.WHITE, 1.0, yaw); _collide(c + Vector3(0, 1.4, 0), Vector3(L, 2.8, .3), yaw)
-	for i in int(L / 3.2) + 1: var p := a + d * (float(i) / maxf(1.0, float(int(L / 3.2)))); geo("soffit").box(p + Vector3(0, 1.27, 0), Vector3(.24, 2.54, .24), Color.WHITE, 1.0, yaw)
-
 # --- vías ------------------------------------------------------------------------------
 func _avenue() -> void:
-	var cuts: Array = crosses.duplicate(); cuts.append(-71.0); cuts.sort(); var z0 := -432.0
-	for q in cuts + [255.0]: # separador arborizado entre cruces
+	var cuts: Array = crosses.duplicate(); cuts.append(-71.0); cuts.sort(); var z0 := -600.0
+	for q in cuts + [330.0]: # separador arborizado entre cruces
 		var z1: float = q - 9.0
 		if z1 - z0 > 6.0:
 			var c := (z0 + z1) * .5; var l := z1 - z0; _ck = "c%d" % sector(c); geo("curb").box(Vector3(0, .1, c), Vector3(3.0, .2, l), Color.WHITE, 2.0); geo("grass").box(Vector3(0, .13, c), Vector3(2.7, .2, l - .3), Color.WHITE, 2.0); _collide(Vector3(0, .1, c), Vector3(3, .2, l))
 			for k in range(6, int(l) - 4, 13): _tree(Vector3(0, .2, z0 + k), rng.randf_range(3.6, 5.6))
 		z0 = q + 9.0
 	for z in crosses: if z > -425.0: _ck = "c%d" % sector(z); _signals(z)
-	for z in range(-420, 240, 30):
+	for z in range(-600, 320, 30):
 		_ck = "c%d" % sector(z); if crosses.any(func(q: float) -> bool: return absf(q - z) < 7.0): continue
 		_lamp_post(Vector3(-hw - .9, .16, z), Vector3(1, 0, 0)); _lamp_post(Vector3(hw + .7, .16, z + 15.0), Vector3(-1, 0, 0))
 
 func _lamp_post(p: Vector3, d: Vector3, light := true) -> void:
 	var me := geo("concrete"); me.tube(p, p + Vector3(0, 8.4, 0), .15, .10, 10); var s := geo("steel"); s.tube(p + Vector3(0, 7.5, 0), p + d * 1.6 + Vector3(0, 8.05, 0), .035, .03, 6); var h := p + d * 1.95 + Vector3(0, 8.05, 0); s.loft([_ring(-.36, .09, 0, .07), _ring(-.28, .14, -.02, .09), _ring(.2, .14, -.02, .10), _ring(.36, .05, .02, .08)], Color.WHITE, Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)), h))
 	geo("lamp_%d" % district(p)).box(h + Vector3(0, -.03, 0), Vector3(.2, .015, .2), Color.WHITE, 1.0, 0, true); _collide(p + Vector3(0, 1.5, 0), Vector3(.3, 3, .3)); if light: _lamp_light(h - Vector3(0, .08, 0), Color(str(spec.lamp)), 9.0)
-
-func _posts() -> void: # postes de concreto con tendido enredado, por el costado derecho de cada vía
-	for r in road_net:
-		var v: PackedVector2Array = r.p; var acc := 9.0; var last := Vector3.INF; var k := 0; var w: float = r.w + .75
-		for i in v.size() - 1:
-			var a := v[i]; var b := v[i + 1]; var L := a.distance_to(b); var t := (b - a) / L; var s := Vector2(-t.y, t.x)
-			while acc < L:
-				var q := a + t * acc + s * w; acc += 27.0; if absf(q.x) < hw + 1.2 or q.x < 0.0 or not in_block(q) or in_house(q, .25): continue
-				var p := Vector3(q.x, .16, q.y); _ck = "d%d_%d" % [int(q.x / 60.0), int(floor(q.y / 60.0))]; var d3 := Vector3(-s.x, 0, -s.y); var tt := Vector3(t.x, 0, t.y)
-				if k % 2 == 0: _lamp_post(p, d3, q.distance_to(Vector2(120, -100)) < 175.0)
-				else: geo("concrete").tube(p, p + Vector3(0, 8.8, 0), .16, .11, 10); _collide(p + Vector3(0, 1.5, 0), Vector3(.3, 3, .3))
-				geo("steel").box(p + Vector3(0, 7.9, 0), Vector3(1.7, .09, .09), Color.WHITE, 1.0, atan2(-d3.z, d3.x), true); for e in [-.75, -.25, .25, .75]: geo("whitepaint").tube(p + d3 * e + Vector3(0, 7.94, 0), p + d3 * e + Vector3(0, 8.1, 0), .04, .03, 6)
-				if k % 3 == 1: geo("steel").tube(p + d3 * .42 + Vector3(0, 6.1, 0), p + d3 * .42 + Vector3(0, 7.1, 0), .25, .25, 14); geo("steel").tube(p + d3 * .42 + Vector3(0, 7.1, 0), p + d3 * .42 + Vector3(0, 7.16, 0), .25, .05, 14)
-				if last.is_finite() and last.distance_to(p) < 60.0:
-					for c in 8:
-						var ox := -.75 + (c % 4) * .5 if c < 4 else .12; var y := 8.1 if c < 4 else 6.7 - (c - 4) * .22; var sag := .35 + rng.randf() * .55; var A := last + d3 * ox + Vector3(0, y, 0); var B := p + d3 * ox + Vector3(0, y, 0)
-						for u in 6: var f0 := u / 6.0; var f1 := (u + 1) / 6.0; geo("wire").tube(A.lerp(B, f0) - Vector3(0, sag * 4 * f0 * (1 - f0), 0), A.lerp(B, f1) - Vector3(0, sag * 4 * f1 * (1 - f1), 0), .013, .013, 3)
-					for u in 2: var H := p - d3 * 2.2 + tt * (5.0 - u * 11.0) + Vector3(0, 4.6, 0); geo("wire").tube(p + Vector3(0, 6.3, 0), H, .009, .009, 3)
-				last = p; k += 1
-			acc -= L
-
-func _plates() -> void: # nomenclatura en las esquinas
-	_ck = "dplaca"
-	for i in road_net.size():
-		for j in range(i + 1, road_net.size()):
-			var A: Dictionary = road_net[i]; var B: Dictionary = road_net[j]; if A.n == B.n: continue
-			for a in A.p.size() - 1:
-				for b in B.p.size() - 1:
-					var x: Variant = Geometry2D.segment_intersects_segment(A.p[a], A.p[a + 1] + (A.p[a + 1] - A.p[a]).normalized() * .5, B.p[b], B.p[b + 1] + (B.p[b + 1] - B.p[b]).normalized() * .5); if x == null: continue
-					var ta: Vector2 = (A.p[a + 1] - A.p[a]).normalized(); var tb: Vector2 = (B.p[b + 1] - B.p[b]).normalized(); var done := 0
-					for s in [Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1)]:
-						var q: Vector2 = x + ta * s.x * (float(B.w) + 1.3) + tb * s.y * (float(A.w) + 1.3); if done > 1 or not in_block(q) or in_house(q, .2) or q.x < 5.0: continue
-						done += 1; var p := Vector3(q.x, .16, q.y); geo("steel").tube(p, p + Vector3(0, 2.75, 0), .035, .035, 8)
-						for e in [[ta, A.n, 2.6], [tb, B.n, 2.3]]:
-							var t: Vector2 = e[0]; var n := Vector3(-t.y, 0, t.x); geo("plate").box(p + Vector3(0, e[2], 0), Vector3(1.05, .27, .02), Color.WHITE, 1.0, atan2(-t.y, t.x), true); for f in [-1, 1]: _label(str(e[1]).to_upper(), p + Vector3(0, e[2], 0) + n * .014 * f, n * f, .00165, Color("f4f6f2"), false)
-
-func _parking() -> void:
-	var cars := ["car_hatchback", "car_sedan", "car_suv", "car_pickup", "car_minivan", "car_hatchback", "car_sedan"]
-	for r in road_net:
-		var v: PackedVector2Array = r.p; if str(r.n) in ["Calle 7 Sur"]: continue
-		for i in v.size() - 1:
-			var a := v[i]; var b := v[i + 1]; var L := a.distance_to(b); var t := (b - a) / L; var s := Vector2(t.y, -t.x); var x := 14.0
-			while x < L - 14.0:
-				var q := a + t * x + s * (float(r.w) - 1.05); x += rng.randf_range(5.6, 13.0); if rng.randf() < .5 or q.x < 26.0 or in_block(q): continue
-				var near := false
-				for o in road_net: if o != r: for k in o.p.size() - 1: if Geometry2D.get_closest_point_to_segment(q, o.p[k], o.p[k + 1]).distance_to(q) < 9.0: near = true
-				if near: continue
-				_ck = "c%d" % sector(q.y); parked(Vector3(q.x, 0, q.y), atan2(-t.x, -t.y), cars[rng.randi() % cars.size()])
 
 # --- plaza ------------------------------------------------------------------------------
 func _flag(p: Vector3, n: Vector3, k: int) -> void:
@@ -480,36 +499,13 @@ func _cathedral(v: PackedVector2Array) -> void:
 	for s in [-1, 1]: var l := SpotLight3D.new(); l.position = o + rt * (W * .5 + s * 9.0) + n * 9.0 + u * .4; l.look_at_from_position(l.position, o + rt * (W * .5 + s * 5.0) + u * 10.0, Vector3.UP); l.light_color = Color("ffcf94"); l.light_energy = 7.0; l.spot_range = 30.0; l.spot_angle = 46.0; l.shadow_enabled = Story.quality == 2; add_child(l); _reg(l, district(l.position)); geo("steel").box(l.position - u * .15, Vector3(.4, .25, .3))
 
 # --- estación y vía férrea ------------------------------------------------------------------
-func _rail() -> void:
-	for tr in [-22.0, -26.4]:
-		for z in range(-430, 246, 40): _ck = "r%d" % sector(z); geo("ballast").box(Vector3(tr, .1, z + 20.0), Vector3(3.6, .18, 40.0), Color.WHITE, 1.0); for s in [-.5, .5]: geo("rail").box(Vector3(tr + s * .914, .38, z + 20.0), Vector3(.065, .15, 40.0), Color.WHITE, 1.0); geo("rail").box(Vector3(tr + s * .914, .30, z + 20.0), Vector3(.13, .03, 40.0), Color.WHITE, 1.0)
-		for i in 940:
-			var z := -430.0 + i * .72; if absf(z + 292.2) < 6.0: continue
-			_ck = "r%d" % sector(z); kit.put("co", "sleeper", Transform3D(Basis(Vector3.UP, rng.randf_range(-.02, .02)), Vector3(tr, .15, z)), _ck, Color.WHITE * rng.randf_range(.5, .8), Color(0, 0, 0, 0), null, 130.0)
-	_ck = "estacion"; geo("yard").box(Vector3(-24.2, .24, -292.2), Vector3(11.0, .19, 11.4), Color.WHITE, 4.0); _ramp(); _collide(Vector3(-24.2, .19, -78), Vector3(8, .4, 420)); _collide(Vector3(-24.2, .19, -362), Vector3(8, .4, 134))
-	# andén con cubierta y edificio de la estación
-	geo("floor").box(Vector3(-30.6, .55, -2), Vector3(4.2, .8, 92), Color.WHITE, 2.0); _collide(Vector3(-30.6, .55, -2), Vector3(4.2, .8, 92)); geo("paint").box(Vector3(-28.75, .956, -2), Vector3(.12, .012, 92), Color("e3b62c"))
-	for i in 12: var p := Vector3(-31.6, .95, -46 + i * 8.0); geo("steel").tube(p, p + Vector3(0, 3.3, 0), .09, .07, 10); geo("steel").tube(p + Vector3(0, 2.5, 0), p + Vector3(1.6, 3.3, 0), .05, .05, 6); geo("steel").tube(p + Vector3(0, 2.5, 0), p + Vector3(-1.2, 3.3, 0), .05, .05, 6); if i % 3 == 1: _bench(p + Vector3(-.6, 0, 3.0), -PI * .5)
-	geo("zinc").quad(Vector3(-33.6, 4.35, -50), Vector3(-33.6, 4.35, 46), Vector3(-28.4, 4.75, 46), Vector3(-28.4, 4.75, -50), Vector2.ZERO, Vector2(40, 2)); geo("zinc").quad(Vector3(-33.6, 4.33, 46), Vector3(-33.6, 4.33, -50), Vector3(-28.4, 4.73, -50), Vector3(-28.4, 4.73, 46), Vector2.ZERO, Vector2(40, 2)); geo("steel").box(Vector3(-28.4, 4.68, -2), Vector3(.08, .24, 96), Color.WHITE, 1.0, 0, true)
-	_house_co({"v": PackedVector2Array([Vector2(-33.6, -16), Vector2(-33.6, 14), Vector2(-43, 14), Vector2(-43, -16)]) if false else PackedVector2Array([Vector2(-43, -16), Vector2(-33.6, -16), Vector2(-33.6, 14), Vector2(-43, 14)]), "p": [0, 0, 0, 0], "e": [2, 2, 2, 1], "f": 1, "s": "rep", "n": ""}, 9001)
-	_ck = "estacion"; _label("ESTACIÓN FACATATIVÁ", Vector3(-33.4, 3.55, -1), Vector3(1, 0, 0), .0045, Color("2b2118"), false)
-	for i in 4: var p := Vector3(-30.4, 4.2, -38 + i * 24.0); _lamp_light(p, Color("ffe2b4"), 5.0); geo("lamp_0").box(p + Vector3(0, .15, 0), Vector3(.2, .06, 1.2), Color.WHITE, 1.0, 0, true)
-	for i in 46: _tree(Vector3(rng.randf_range(-60, -46), .16, rng.randf_range(-280, 240)), rng.randf_range(4.0, 8.0)) if rng.randf() < .8 else _grassy(Vector3(rng.randf_range(-58, -38), .16, rng.randf_range(-280, 240)), Vector2(8, 10), 14)
+## Estación férrea: letrero, andén cubierto y luces junto al edificio real, que viene del catastro.
+func _station() -> void:
+	_ck = "estacion"; geo("floor").box(Vector3(-28.0, .3, -119), Vector3(2.6, .36, 54), Color.WHITE, 2.0); _collide(Vector3(-28.0, .3, -119), Vector3(2.6, .36, 54)); geo("paint").box(Vector3(-29.2, .486, -119), Vector3(.12, .012, 54), Color("e3b62c"))
+	for i in 7: var p := Vector3(-28.9, .48, -143 + i * 8.0); geo("steel").tube(p, p + Vector3(0, 3.3, 0), .09, .07, 10); geo("steel").tube(p + Vector3(0, 2.5, 0), p + Vector3(1.6, 3.3, 0), .05, .05, 6); if i % 3 == 1: _bench(p + Vector3(1.6, 0, 3.0), -PI * .5)
+	geo("zinc").quad(Vector3(-29.9, 3.75, -146), Vector3(-29.9, 3.75, -92), Vector3(-25.8, 4.15, -92), Vector3(-25.8, 4.15, -146), Vector2.ZERO, Vector2(24, 2)); geo("zinc").quad(Vector3(-29.9, 3.73, -92), Vector3(-29.9, 3.73, -146), Vector3(-25.8, 4.13, -146), Vector3(-25.8, 4.13, -92), Vector2.ZERO, Vector2(24, 2))
+	for i in 3: var p := Vector3(-28.0, 3.6, -138 + i * 18.0); _lamp_light(p, Color("ffe2b4"), 5.0); geo("lamp_0").box(p + Vector3(0, .15, 0), Vector3(.2, .06, 1.2), Color.WHITE, 1.0, 0, true)
 
-## Paso a nivel de la calle 7: calzada elevada con rampas a ambos lados de la carrilera.
-func _ramp() -> void:
-	var z0 := -298.0; var z1 := -286.5; var pr: Array = [Vector2(-34.0, 0.0), Vector2(-29.7, .34), Vector2(-18.7, .34), Vector2(-14.4, 0.0)]; var body := _body("PasoNivel") if colliders else null
-	for i in 3:
-		var a: Vector2 = pr[i]; var b: Vector2 = pr[i + 1]; geo("yard").quad(Vector3(a.x, a.y + .012, z0), Vector3(b.x, b.y + .012, z0), Vector3(b.x, b.y + .012, z1), Vector3(a.x, a.y + .012, z1), Vector2.ZERO, Vector2(2, 2))
-		if body: var s := ConvexPolygonShape3D.new(); s.points = _wedge(a, b, z0, z1); var c := CollisionShape3D.new(); c.shape = s; body.add_child(c)
-	for k in 4: # cruz de San Andrés
-		var x: float = [-31.5, -17.2][k % 2]; var s := -1 if k < 2 else 1; var p := Vector3(x, .1, -291.5 + s * 4.4); geo("steel").tube(p, p + Vector3(0, 2.6, 0), .04, .04, 8)
-		for e in [-1, 1]: var d := Vector3(0, .42, .42 * e); geo("whitepaint").tube(p + Vector3(0, 2.3, 0) - d, p + Vector3(0, 2.3, 0) + d, .06, .06, 4)
+func _relay_co() -> void: # repetidor cercado, en el patio de maniobras del ferrocarril
+	_ck = "relay"; var a := hw; var b := fx; hw += 31.0; fx += 31.0; _lot_relay(-1, -266.0, Vector3(-63, .16, -242)); hw = a; fx = b
 
-func _wedge(a: Vector2, b: Vector2, z0: float, z1: float) -> PackedVector3Array:
-	var v := PackedVector3Array()
-	for z in [z0, z1]: for q in [a, b, Vector2(b.x, -.4), Vector2(a.x, -.4)]: v.append(Vector3(q.x, q.y, z))
-	return v
-
-func _relay_co() -> void: # repetidor cercado, al otro lado de la carrilera
-	_ck = "relay"; var a := hw; var b := fx; hw += 14.0; fx += 14.0; _lot_relay(-1, -340.0, Vector3(-48, .16, -316)); hw = a; fx = b

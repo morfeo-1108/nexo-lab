@@ -8,7 +8,7 @@ def m(id, name, brief, objs, ev, reward="", flags=(), contract=""): return dict(
 R = []
 # ------------------------------------------------------------------ FACATATIVÁ
 R.append(dict(id="facatativa", name="Facatativá", act="Prólogo", place="Centro de Facatativá, entre la carrilera y el Parque Principal. Neblina, teja de barro y cable de poste a poste.", lonlat=[-74.355, 4.810], base="Taller Talero", base_at=[1, 4.0, -132.5], lots=[],
- spec=dict(seed=1537, hw=11.2, h=[6, 12], kit=[["apt", .5], ["fac", .2], ["plain", .3]], walls=["painted_plaster_wall", "plastered_wall_02", "brick", "red_brick_03"], tints=["e9dfca", "cfd8d2", "d9b98f", "b9c7cf", "e2c9a6", "ffffff"], photo=[], lit=.34, hor="5b5c60", top="10161f", fog="4a5358", dens=.0016, vol=.0062, rain=False, weather="niebla", lamp="ffb46a", hdri="altiplano_night/clarens_night_02", temp=8, trees=["tree_small_02"], palms=False, colonial=.25, ground="asphalt_02", walk="concrete_pavement_02", hour=5.75),
+ spec=dict(seed=1537, hw=11.2, h=[6, 12], kit=[["apt", .5], ["fac", .2], ["plain", .3]], walls=["painted_plaster_wall", "plastered_wall_02", "brick", "red_brick_03"], tints=["e9dfca", "cfd8d2", "d9b98f", "b9c7cf", "e2c9a6", "ffffff"], photo=[], lit=.34, hor="5b5c60", top="10161f", fog="4a5358", day_fog=.14, dens=.0016, vol=.0062, rain=False, weather="niebla", lamp="ffb46a", hdri="altiplano_night/clarens_night_02", temp=8, trees=["tree_small_02"], palms=False, colonial=.25, ground="asphalt_02", walk="concrete_pavement_02", hour=5.75),
  missions=[
   m("f1", "Ruido en la línea", "El radio del banco lleva tres noches recibiendo una portadora que no debería existir. Encuentra de dónde sale.", [
     o("tune", "Sintoniza la portadora en el banco del taller", spot="banco", scene="base", level=1),
@@ -17,9 +17,9 @@ R.append(dict(id="facatativa", name="Facatativá", act="Prólogo", place="Centro
     o("interact", "Copia el firmware de la caja", [1, 101.8, -79], prop="power_box", anim="use_machine_01", time=3.0)],
     ("Firmware sin firma", "La caja del poste corre una imagen que ningún operador publicó. En la cabecera se lee NODO 0."), contract="surveillance"),
   m("f2", "El disco del repetidor", "El repetidor de la cerca guarda un disco con la llave. Dos hombres lo cuidan y ninguno es de la empresa de energía.", [
-    o("goto", "Cruza la carrilera por la calle 7 y llega al repetidor", [-1, 19.0, -306], r=7),
-    o("cut", "Abre el gabinete sin que te vean", [-1, 40.0, -320], prop="utility_box_02", stealth=1, guards=[[[-1, 24, -304], [-1, 24, -330], [-1, 32, -330]], [[-1, 46, -310], [-1, 34, -310], [-1, 34, -328]]], level=1),
-    o("interact", "Saca el disco cifrado", [-1, 40.0, -320], prop="utility_box_02", anim="use_machine_01", time=2.5, stealth=1, keep_guards=1),
+    o("goto", "Cruza la carrilera por la calle 7 y llega al repetidor", [-1, 36.0, -232], r=7),
+    o("cut", "Abre el gabinete sin que te vean", [-1, 57.0, -246], prop="utility_box_02", stealth=1, guards=[[[-1, 41, -230], [-1, 41, -256], [-1, 49, -256]], [[-1, 63, -236], [-1, 51, -236], [-1, 51, -254]]], level=1),
+    o("interact", "Saca el disco cifrado", [-1, 57.0, -246], prop="utility_box_02", anim="use_machine_01", time=2.5, stealth=1, keep_guards=1),
     o("evade", "Aléjate hasta perderlos", dist=48),
     o("base", "Lleva el disco al taller")],
     ("Disco del repetidor", "Un volumen cifrado y una etiqueta escrita a mano: J. M. Alguien lo escondió ahí para que lo encontraran."), contract="skeleton_key"),

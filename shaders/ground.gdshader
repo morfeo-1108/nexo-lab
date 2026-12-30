@@ -15,6 +15,7 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform bool lanes = false;
 uniform float hw = 8.0; // media calzada
 uniform float median = 0.0;
+uniform vec2 lane_z = vec2(-1e6, 1e6); // tramo recto pintado
 uniform int ncross = 0; // cruces en posiciones reales; 0 = retícula de 62 m
 uniform float crosses[8];
 uniform vec3 paint : source_color = vec3(0.62, 0.6, 0.52);
@@ -53,7 +54,7 @@ void fragment() {
 		float cz = abs(fract((wp.z + 7.0) / 62.0) * 62.0 - 7.0); if (ncross > 0) { cz = 1e5; for (int i = 0; i < ncross; i++) cz = min(cz, abs(wp.z - crosses[i])); }
 		float zebra = step(7.6, cz) * step(cz, 10.6) * step(abs(wp.x), hw - 1.0) * step(fract(wp.x / 1.1), 0.5);
 		float worn = 0.45 + 0.55 * texture(tex_puddle, wp.xz / 3.1).r;
-		a = mix(a, paint, clamp(dash + edge + zebra, 0.0, 1.0) * worn * (1.0 - water) * 0.75);
+		a = mix(a, paint, step(lane_z.x, wp.z) * step(wp.z, lane_z.y) * clamp(dash + edge + zebra, 0.0, 1.0) * worn * (1.0 - water) * 0.75);
 	}
 	ALBEDO = mix(a * mix(1.0, 0.45, nx_wet), vec3(0.006, 0.014, 0.018), water);
 	float ro = mix(orm.g * mix(1.0, 0.45, nx_wet), 0.05, max(pud * 0.68, water));
