@@ -10,6 +10,12 @@ var traffic: NxTraffic
 var car: NxVehicle
 var rides: Array[NxVehicle] = [] ## lo que se puede conducir: carro y moto
 var jobs: NxJobs
+var ofi: NxOficios
+var mhint2 := "" ## sugerencia de oficio, cede ante la de misión
+var _vq: Array = [] ## voces en cola
+var _vt := 0.0
+var _vline := ""
+var _vp: Node
 var driving := false
 var env: Environment
 var refl: NxPlanarReflector
@@ -145,7 +151,7 @@ func _city() -> void:
 	var b: Array = city.spec.base_at; atm = NxAtmosphere.new(); atm.setup(city, env, refl, str(city.spec.weather), Story.hour); add_child(atm); traffic = NxTraffic.new(city, pl); add_child(traffic); var md: String = {"facatativa": "car_pickup", "bogota": "car_hatchback", "medellin": "car_suv", "cali": "car_sedan", "cartagena": "car_hatchback", "santa_marta": "car_pickup"}[id]; car = NxVehicle.new(city, md, Color("70787a") if id == "facatativa" else Color("8a9396")); add_child(car); car.position = Vector3(float(b[0]) * (city.hw - 1.9), .5, float(b[2]) - 8.5); rides = [car]; _props(); var t := term_pos(); _terminal(t); _thing(t + Vector3(.7, 0, 0), 1.6, "Abrir contratos", _open_term)
 	_thing(door_pos() + Vector3(-float(b[0]) * .4, 0, 0), 2.4 if id == "bogota" else 1.9, "Entrar a %s" % str(city.spec.base) if id != "bogota" else "Entrar al cuartel", _enter_hq)
 	if id == "bogota": _wind()
-	if city is NxFaca: var mt := NxVehicle.new(city, "moto_trabajo", Color("a81d18")); add_child(mt); mt.position = car.position + Vector3(float(b[0]) * .4, 0, -5.4); rides.append(mt); jobs = NxJobs.new(self); add_child(jobs)
+	if city is NxFaca: var mt := NxVehicle.new(city, "moto_trabajo", Color("a81d18")); add_child(mt); mt.position = car.position + Vector3(float(b[0]) * .4, 0, -5.4); rides.append(mt); jobs = NxJobs.new(self); add_child(jobs); ofi = NxOficios.new(self); add_child(ofi)
 
 func term_pos() -> Vector3: var b: Array = city.spec.base_at; return city.at([b[0], 1.7, float(b[2]) + 9.0])
 
@@ -154,6 +160,18 @@ func apply_dark(show: bool) -> void:
 	var m := Vector4.ONE
 	for d in Campaign.dark.get(id, []): m[int(d)] = 0.0
 	city.mask = m; if show: banner("Sector sin energía", "Las luces y las cámaras de esa zona quedan fuera.")
+
+## Encola voces de la historia con su subtítulo.
+func speak(ids: Array) -> void: _vq += ids
+
+func _voices(d: float) -> void:
+	_vt -= d
+	if _vt > 0.0 or not _dlg.is_empty() or _who != null or _mini != null or pause.visible: return
+	if _vline != "" and say.text == _vline: say.text = ""; say_name.text = ""
+	_vline = ""
+	if _vq.is_empty(): return
+	var id: String = _vq.pop_front(); var v := NxVoz.line(id); if v.text == "": return
+	NxVoz.play(self, id); _vt = float(v.dur) + .45; _vline = v.text; say.text = v.text; say_name.text = NxVoz.NAMES.get(v.who, "")
 
 ## Destino vigente: el del trabajo en curso o el de la misión.
 func aim() -> Vector3: return jobs.goal if jobs and jobs.on else mis.goal
@@ -205,12 +223,12 @@ func _process(d: float) -> void:
 	if not _busy and not driving and not pause.visible and not mapbox.visible:
 		for t in things: var v: Vector3 = t.pos - pl.global_position; v.y = 0; var q := v.length() * (.2 if t.has("m") else 1.0); if v.length() < t.r and (near.is_empty() or q < near.dist): near = {"dist": q, "t": t}
 		var cv := _nearest() if car else null; var cd := pl.global_position.distance_to(cv.global_position) if cv else 99.0; if near.is_empty() and jobs: _shop()
-		hint.text = mhint if mhint != "" else (("E: " + str(near.t.text)) if not near.is_empty() else (("F: subir a la moto" if cv.car.two() else "F: subir al carro") if cd < 3.3 else ""))
+		hint.text = mhint if mhint != "" else (mhint2 if mhint2 != "" else (("E: " + str(near.t.text)) if not near.is_empty() else (("F: subir a la moto" if cv.car.two() else "F: subir al carro") if cd < 3.3 else "")))
 	if driving:
 		hint.text = mhint if mhint != "" or jobs == null or jobs.on or car.kmh() > 25.0 or mis.goal.is_finite() and mis.ob.get("kind", "") == "drive" else "K: trabajar (%s)" % ("domicilios" if car.car.two() else "carreras"); car.night = atm.night; var b := car.global_basis; var back := (b.z * Vector3(1, 0, 1)).normalized(); var k := clampf(car.kmh() / 90.0, 0, 1); pl.focus = {"pos": car.global_position + back.rotated(Vector3.UP, pl.yaw * .0) * ((5.4 if not car.car.two() else 3.7) + k * 1.6) + Vector3(0, 2.0, 0), "look": car.global_position + Vector3(0, 1.0, 0) - back * 3.0}; pl._w = 1.0
 	if atm: atm.time_scale = 1.0; traffic.night = atm.night; info.text = "%s    %s" % [atm.clock(), atm.weather]
 	else: var n := Time.get_time_dict_from_system(); info.text = "%02d:%02d" % [n.hour, n.minute]
-	mhint = ""; bar.visible = progress > .01; bar.value = progress * 100.0; var jb := jobs != null and jobs.on; goal_lbl.text = jobs.text if jb else mis.text; sub_lbl.text = jobs.sub if jb else mis.sub
+	_voices(d); mhint = ""; mhint2 = ""; bar.visible = progress > .01; bar.value = progress * 100.0; var jb := jobs != null and jobs.on; goal_lbl.text = jobs.text if jb else mis.text; sub_lbl.text = jobs.sub if jb else mis.sub
 	if radar: radar.speed = car.kmh() if driving else -1.0; radar.sense = mis.sense; radar.goal = aim(); map.drive = driving; big.drive = driving; map.route_to = aim(); big.route_to = aim(); map.zoom = lerpf(map.zoom, 1.15 if driving else 1.75, minf(d * 2, 1)); var mk: Array = _marks(); map.marks = mk; big.marks = mk
 	_pin_goal()
 	help.modulate.a = clampf(14.0 - _age, 0, 1); if blur: blur.amount = Story.blur
@@ -259,7 +277,7 @@ func _ui() -> void:
 	var l := _shadow(Story.label(hud, nm, 24, Color("eef4f3"), "Sora")); l.position = Vector2(40, 28); info = _shadow(Story.label(hud, "", 17, Color("d5e0e2"))); info.position = Vector2(40, 62)
 	hint = _shadow(Story.label(hud, "", 19, Color("ffffff"))); hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); hint.offset_left = 0; hint.offset_right = 0; hint.offset_top = -92; hint.offset_bottom = -60; hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; say_name = _shadow(Story.label(hud, "", 18, Story.CYAN)); say_name.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); say_name.offset_left = 0; say_name.offset_right = 0; say_name.offset_top = -192; say_name.offset_bottom = -166; say_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; say = _shadow(Story.label(hud, "", 23, Color("ffffff"))); say.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); say.offset_left = 240; say.offset_right = -240; say.offset_top = -164; say.offset_bottom = -100; say.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	speedo = _shadow(Story.label(hud, "", 34, Color("ffffff"), "Sora")); speedo.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); speedo.offset_left = -240; speedo.offset_top = -90; speedo.offset_bottom = -40; speedo.offset_right = -40; speedo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	help = _shadow(Story.label(hud, "WASD caminar    Mayús correr    Ctrl sprint    C agacharse    Espacio saltar\nE usar    F carro o moto    K trabajar    V primera persona    M mapa y viajes    Esc pausa", 16, Color("d5e0e2"))); help.set_anchors_preset(Control.PRESET_TOP_RIGHT); help.offset_left = -640; help.offset_right = -40; help.offset_top = 30; help.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	help = _shadow(Story.label(hud, "WASD caminar    Mayús correr    Ctrl sprint    C agacharse    Espacio saltar\nE usar    F carro o moto    K trabajar    T taxi    B bomberos    V primera persona    M mapa y viajes    Esc pausa", 16, Color("d5e0e2"))); help.set_anchors_preset(Control.PRESET_TOP_RIGHT); help.offset_left = -640; help.offset_right = -40; help.offset_top = 30; help.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	goal_lbl = NxUI.wrap(_shadow(Story.label(hud, "", 19, Color("f7f3ea"))), 420); goal_lbl.position = Vector2(40, 100); sub_lbl = _shadow(Story.label(hud, "", 16, Story.AMBER)); sub_lbl.position = Vector2(40, 152)
 	bar = ProgressBar.new(); bar.show_percentage = false; bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); bar.offset_left = -130; bar.offset_right = 130; bar.offset_top = -54; bar.offset_bottom = -46; bar.add_theme_stylebox_override("background", NxUI.box(Color(0, 0, 0, .6), Color(0, 0, 0, 0), 0)); bar.add_theme_stylebox_override("fill", NxUI.box(Story.CYAN, Color(0, 0, 0, 0), 0)); bar.visible = false; hud.add_child(bar)
 	ban = VBoxContainer.new(); ban.set_anchors_preset(Control.PRESET_TOP_WIDE); ban.offset_top = 190; ban.offset_left = 0; ban.offset_right = 0; ban.mouse_filter = Control.MOUSE_FILTER_IGNORE; ban.modulate.a = 0; hud.add_child(ban); ban_t = _shadow(Story.label(ban, "", 38, Color.WHITE, "Sora")); ban_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ban_s = _shadow(Story.label(ban, "", 20, Color("e9e2d2"))); ban_s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ban_s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -292,6 +310,7 @@ func _tab(national: bool) -> void:
 
 func _marks() -> Array:
 	var b: Array = city.spec.base_at; var m: Array = [[term_pos(), "Terminal de contratos", Story.CYAN], [city.at([b[0], 4, b[2]]), str(city.spec.base), Color("9fd8ff")]]
+	if ofi and ofi.patrol: m.append([ofi.patrol.global_position, "Policía", Color("6fb7ff")])
 	for v in rides: m.append([v.global_position, "Moto" if v.car.two() else "Carro", Color("d5dcde")])
 	if mis and aim().is_finite(): m.append([aim(), "Objetivo", Story.AMBER])
 	if mis: for p in mis.points: if not p[1]: m.append([p[0], "", Color("e0c28a")])
@@ -332,7 +351,8 @@ func _dlg_next() -> void:
 		var cb: Callable = _dlg.cb; if _dlg.h: (_dlg.h as NxHuman).talking = false
 		else: pl.human.stop_act()
 		_dlg = {}; say.text = ""; say_name.text = ""; hint.text = ""; pl.focus = null; pl.locked = driving; _busy = false; cb.call(); return
-	say_name.text = _dlg.who; say.text = _dlg.l[_dlg.i]
+	say_name.text = _dlg.who; say.text = _dlg.l[_dlg.i]; if is_instance_valid(_vp): _vp.queue_free()
+	var vi := NxVoz.find(say.text); if vi != "": _vp = NxVoz.play(self, vi)
 
 func minigame(k: String, lv: int, t: String) -> NxMinigame: _mini = NxMinigame.new(k, lv, t); _ui_root.add_child(_mini); pl.locked = true; _busy = true; hud.visible = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; return _mini
 
@@ -341,7 +361,8 @@ func end_minigame() -> void: _mini.queue_free(); _mini = null; pl.locked = false
 func caught() -> void:
 	_busy = true; pl.locked = true; if _mini: _mini.closed.emit(false)
 	banner("Te descubrieron", "Vuelves al último punto seguro."); var tw := create_tween(); tw.tween_property(fade, "color:a", 1.0, .5); tw.tween_callback(func() -> void:
-		var b: Array = city.spec.base_at; var z := clampf(pl.global_position.z + 34.0, -300.0, 70.0); pl.global_position = city.at([b[0], 1.9, z], .3); _busy = false; pl.locked = false; mis.start()); tw.tween_property(fade, "color:a", 0.0, .8)
+		var b: Array = city.spec.base_at; var z := clampf(pl.global_position.z + 34.0, -300.0, 70.0); pl.global_position = city.at([b[0], 1.9, z], .3); _busy = false; pl.locked = false; if ofi: ofi.reset()
+		mis.start()); tw.tween_property(fade, "color:a", 0.0, .8)
 
 func choice(cb: Callable) -> void:
 	_choice = Control.new(); _choice.set_anchors_preset(Control.PRESET_FULL_RECT); _ui_root.add_child(_choice); var bg := ColorRect.new(); bg.color = Color(.01, .025, .035, .9); bg.set_anchors_preset(Control.PRESET_FULL_RECT); _choice.add_child(bg); var v := VBoxContainer.new(); v.set_anchors_preset(Control.PRESET_CENTER); v.offset_left = -330; v.offset_top = -190; v.add_theme_constant_override("separation", 14); _choice.add_child(v); Story.label(v, "Expediente 47", 34, Color.WHITE, "Sora"); NxUI.wrap(Story.label(v, Story.data.truth, 18, Color("cdd9da")), 660); pl.locked = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -361,8 +382,15 @@ func _pause(r: Control, nm: String) -> void:
 		if atm: Story.hour = atm.hour
 		Story.save_settings(); Story.go(s)
 	NxUI.button(v, "Seguir", _toggle, 19); NxUI.button(v, "Mapa y viajes", func() -> void: _toggle(); _map(true); _tab(true), 19)
-	NxUI.button(v, "Menú principal", go.bind("menu"), 19); var o := VBoxContainer.new(); o.add_theme_constant_override("separation", 10); h.add_child(o); Story.label(o, "Ajustes", 28, Color("eef4f3"), "Sora"); _slider(o, "Sensibilidad", .2, 3, Story.sens, func(x: float) -> void: Story.sens = x); _slider(o, "Distancia de cámara", 1.4, 5.5, Story.cam_dist, func(x: float) -> void: Story.cam_dist = x); _slider(o, "Desenfoque de movimiento", 0, 1, Story.blur, func(x: float) -> void: Story.blur = x); _slider(o, "Escala de render (FSR 2)", .5, 1, Story.scale3d, func(x: float) -> void: Story.scale3d = x; Story.apply_scale())
+	NxUI.button(v, "Menú principal", go.bind("menu"), 19); var o := VBoxContainer.new(); o.add_theme_constant_override("separation", 10); h.add_child(o); Story.label(o, "Ajustes", 28, Color("eef4f3"), "Sora"); _slider(o, "Sensibilidad", .2, 3, Story.sens, func(x: float) -> void: Story.sens = x); _slider(o, "Distancia de cámara", 1.4, 5.5, Story.cam_dist, func(x: float) -> void: Story.cam_dist = x); _slider(o, "Voces", 0, 1, NxVoz.volume, func(x: float) -> void: NxVoz.volume = x); _slider(o, "Desenfoque de movimiento", 0, 1, Story.blur, func(x: float) -> void: Story.blur = x); _slider(o, "Escala de render (FSR 2)", .5, 1, Story.scale3d, func(x: float) -> void: Story.scale3d = x; Story.apply_scale())
 	var q := NxUI.button(o, "Calidad gráfica: " + ["baja", "media", "alta"][Story.quality], func() -> void: pass, 17); q.pressed.connect(func() -> void: Story.quality = (Story.quality + 1) % 3; q.text = "Calidad gráfica: " + ["baja", "media", "alta"][Story.quality]; Story.apply_quality(env, refl, atm.rain if atm else null))
+	if city is NxFaca:
+		var nb := VBoxContainer.new(); nb.custom_minimum_size.x = 330; nb.add_theme_constant_override("separation", 6); h.add_child(nb); h.offset_left = -590; pause.visibility_changed.connect(func() -> void:
+			if not pause.visible: return
+			for q2 in nb.get_children(): q2.queue_free()
+			Story.label(nb, "Cuaderno", 28, Color("eef4f3"), "Sora"); Story.label(nb, "Llevas %s" % NxJobs.pesos(jobs.cash), 17, Story.AMBER); var kn := NxOficios.known()
+			if kn.is_empty(): NxUI.wrap(Story.label(nb, "Nadie te ha contado nada todavía. Un domicilio o una carrera abre conversación.", 16, Color("b8c6c9")), 320)
+			for k2 in kn: NxUI.wrap(Story.label(nb, "«%s»" % NxVoz.line(k2).text, 15, Color("d5e0e2")), 320); NxUI.wrap(Story.label(nb, NxOficios.USE[k2], 14, Story.CYAN), 320))
 	if atm:
 		_slider(o, "Hora", 0, 23.95, atm.hour, func(x: float) -> void: atm.hour = x; atm._apply()); var w := HBoxContainer.new(); o.add_child(w)
 		for k in NxAtmosphere.WEATHER: NxUI.button(w, k.capitalize(), func() -> void: atm.set_weather(k), 14, false)

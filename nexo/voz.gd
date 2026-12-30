@@ -10,6 +10,11 @@ static func line(id: String) -> Dictionary:
 	if _d.is_empty(): _d = JSON.parse_string(FileAccess.get_file_as_string("res://data/voz.json"))
 	return _d.get(id, {"who": "", "text": "", "dur": 0.0})
 
+## Voz grabada de un texto de diálogo, si existe.
+static func find(text: String) -> String:
+	line("i01"); for k in _d: if _d[k].text == text: return k
+	return ""
+
 ## Reproduce una línea. Con `at` suena en el espacio desde ese personaje.
 static func play(host: Node, id: String, duck := true, at: Node3D = null) -> Node:
 	var s := load("res://audio/voz/%s.ogg" % id) as AudioStream

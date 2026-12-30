@@ -165,7 +165,7 @@ func s_rebusque() -> void: # domicilio en moto y carrera en carro, sin teletrans
 		if not r1: await tap("nx_job"); await tap("nx_car"); continue
 		if k == 0: ok(v.car._box != null and v.car._box.visible, "la caja va en la parrilla")
 		else: ok(is_instance_valid(w.jobs.pax) and w.jobs.pax.get_parent() == v, "el pasajero va sentado")
-		var r2: bool = await _pilot(w.jobs.goal, 600.0); var cz: float = w.jobs.care; await wait(5.0); ok(r2 and w.jobs.cash > a0, "cobró %s (cuidado %d %%)" % [NxJobs.pesos(int(w.jobs.cash) - a0), roundi(cz * 100)]); await tap("nx_job"); ok(not w.jobs.on, "termina el turno"); await tap("nx_car"); await wait(.3); ok(not w.driving and w.pl.human.mount.is_empty(), "se baja")
+		var r2: bool = await _pilot(w.jobs.goal, 600.0); var cz: float = w.jobs.care; await wait(5.0); ok(r2 and w.jobs.cash > a0, "cobró %s (cuidado %d %%)" % [NxJobs.pesos(int(w.jobs.cash) - a0), roundi(cz * 100)]); await tap("nx_job"); await wait(7.0); ok(not NxOficios.known().is_empty() and NxOficios.pending(k == 1) != ("t2" if k == 1 else "t1"), "testimonio en el cuaderno: %s" % [NxOficios.known()]); ok(not w.jobs.on, "termina el turno"); await tap("nx_car"); await wait(.3); ok(not w.driving and w.pl.human.mount.is_empty(), "se baja")
 
 func _cam(pos: Vector3, look: Vector3) -> void: w.pl.focus = {"pos": pos, "look": look}; w.pl._w = 1.0
 
@@ -199,3 +199,37 @@ func s_fuga() -> void: # memoria con partes apagadas: quita=perros,vendedores,mo
 			var f := FileAccess.open("/proc/self/statm", FileAccess.READ); print("PASS dibujado ", i * 5, " cuadros, RSS ", int(f.get_line().split(" ")[1]) / 256, " MB, t ", Time.get_ticks_msec() / 1000)
 		return
 	for i in 9: await wait(2.0); print("PASS mem ", OS.get_static_memory_usage() / 1048576, " vram ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576, " tex ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576, " t ", Time.get_ticks_msec() / 1000)
+
+func _walk(g: Vector3, secs: float) -> float: # camina con las teclas hacia un punto
+	var p: NxPlayer = w.pl; Input.action_press("nx_fwd")
+	for i in int(secs * 60.0): p.yaw = atan2(-(g.x - p.global_position.x), -(g.z - p.global_position.z)); await get_tree().physics_frame; if NxMission._flat(p.global_position, g) < 1.6: break
+	Input.action_release("nx_fwd"); return NxMission._flat(p.global_position, g)
+
+func s_oficios() -> void: # mision=f2:1
+	var p: NxPlayer = w.pl; var m: NxMission = w.mis; var o: NxOficios = w.ofi; await wait(2.0); ok(w._vline != "" or not w._vq.is_empty(), "suena la voz del objetivo: " + w._vline); ok(m.guards.size() == 2, "dos vigilantes sin testimonios"); var cab: Vector3 = m.goal
+	await near_(Vector3(-17, .3, -262)); await wait(.5); ok(w.mhint2.begins_with("B:") or w.hint.text.begins_with("B:"), "ofrece llamar a los bomberos: " + w.hint.text); await tap("nx_call"); await wait(1.0); ok(o._call == 1 and is_instance_valid(o.truck), "el camión sale")
+	p.global_position = Vector3(-76, .3, -266.5); p.crouched = true
+	for i in 60 * 40:
+		if o._call == 2: break
+		await get_tree().physics_frame
+	ok(o._call == 2, "el camión llega a %s con %d bomberos" % [o.truck.global_position.snappedf(.1), o.crew.size()])
+	for i in 60 * 34:
+		if m.guards.all(func(g: NxGuard) -> bool: return g.global_position.distance_to(cab) > 32.0): break
+		await get_tree().physics_frame
+	var ds := m.guards.map(func(g: NxGuard) -> int: return int(g.global_position.distance_to(cab))); ok(ds.all(func(q: int) -> bool: return q > 30), "los hombres se alejan del gabinete: %s m, quedan %d s" % [ds, int(o._left)])
+	for i in 60 * 75:
+		if m.guards.all(func(g: NxGuard) -> bool: return g.state == NxGuard.PATROL): break
+		await get_tree().physics_frame
+	ok(m.guards.all(func(g: NxGuard) -> bool: return g.state == NxGuard.PATROL and g.global_position.distance_to(cab) < 40.0), "vuelven a su ronda: %s" % [m.guards.map(func(g: NxGuard) -> int: return int(g.global_position.distance_to(cab)))])
+	Campaign.flags.append("testimonio:t1"); Campaign.flags.append("testimonio:t2"); m.start(); m._clear(); m.start(); await wait(1.0); ok(m.guards.size() == 1, "con el testimonio del turno queda %d vigilante" % m.guards.size())
+	await near_(NxOficios.BACK[0]); await wait(.6); ok(w.near.has("t") and "reja" in str(w.near.t.text), "la reja de atrás responde"); await tap("nx_use"); await wait(5.0); ok(NxMission._flat(p.global_position, NxOficios.BACK[1]) < 2.0, "entra por atrás"); for g in m.guards: g.set_physics_process(false)
+	var q := await _walk(cab, 14.0); ok(q < 2.4, "llega caminando al gabinete desde atrás: a %.1f m" % q); for g in m.guards: g.set_physics_process(true)
+	await near_(o.patrol.global_position + Vector3(-3.4, .4, 2)); var g0: NxGuard = m.guards[0]; g0.global_position = p.global_position + Vector3(-5, .2, 9); g0.state = NxGuard.CHASE; g0.sense = 1.0; g0._last = p.global_position; await wait(.5); ok(g0.state == NxGuard.RETREAT, "junto a la patrulla desisten")
+	g0.queue_free(); m.guards.clear(); w.jobs.cash = 60000; var c: Dictionary = {}; await wait(6.0)
+	for x in w.traffic.cars: if x.vis.model == "taxi_base" and x.node.global_position.y > -1.0: c = x
+	ok(not c.is_empty(), "circula un taxi")
+	if not c.is_empty():
+		for i in 5:
+			if w.hint.text.begins_with("T:"): break
+		await tap("nx_taxi"); await wait(3.0); ok(not o._cab.is_empty(), "el taxi para"); p.global_position = c.node.global_position + c.node.global_basis.x * 2.6 + Vector3(0, .4, 0); await wait(.4); var h: String = w.hint.text; await tap("nx_taxi"); await wait(5.0); ok(w.jobs.cash < 60000 and NxMission._flat(p.global_position, m.goal) < 95.0, "%s: queda a %d m del objetivo, paga %s" % [h, int(NxMission._flat(p.global_position, m.goal)), NxJobs.pesos(60000 - int(w.jobs.cash))])
+	w.jobs.cash = 20000; await near_(w.rides[0].global_position + Vector3(-2, .3, 0)); await tap("nx_car"); await wait(.5); w.car.global_position = o.patrol.global_position + Vector3(6, .4, 30); w.car.global_rotation = Vector3.ZERO; await wait(.6); o._v = Vector3(0, 0, -12); await wait(.2); ok(int(w.jobs.cash) == 14000 or o._fine > 0.0, "choque junto a la patrulla: comparendo, quedan " + NxJobs.pesos(w.jobs.cash))

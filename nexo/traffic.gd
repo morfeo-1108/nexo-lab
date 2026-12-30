@@ -87,11 +87,19 @@ func _fits(c: Dictionary, q: Array) -> bool: return int(q[4]) >= int(c.need[1]) 
 
 func _eye() -> Vector2: var p := player.global_position if is_instance_valid(player) and player.is_inside_tree() else faca.focus; return Vector2(p.x, p.z)
 
+var _local: Array = [] ## tramos a menos de 200 m del jugador
+var _local_at := Vector2(INF, INF)
+
+func _streets(e: Vector2) -> Array:
+	if _local_at.distance_to(e) > 30.0:
+		_local_at = e; _local = free_.filter(func(i: int) -> bool: var v: PackedVector2Array = net.edges[i][6]; return (net.edges[i][8] as Rect2).grow(200.0).has_point(e) and v[v.size() / 2].distance_to(e) < 215.0)
+	return _local
+
 ## Pone un carro en una calle real cercana, lejos de la vista directa.
 func _respawn(c: Dictionary, lo: float) -> void:
-	var e := _eye()
-	for k in 60:
-		var i: int = free_[rng.randi() % free_.size()]; var q: Array = net.edges[i]; if not _fits(c, q): continue
+	var e := _eye(); var near := _streets(e)
+	for k in (90 if not near.is_empty() else 0):
+		var i: int = near[rng.randi() % near.size()]; var q: Array = net.edges[i]; if not _fits(c, q): continue
 		var m: Vector2 = q[6][q[6].size() / 2]; var ds := m.distance_to(e); if ds < lo or ds > 190.0: continue
 		if cars.any(func(o: Dictionary) -> bool: return o != c and is_instance_valid(o.node) and Vector2(o.node.position.x, o.node.position.z).distance_to(m) < 22.0): continue
 		c.pts = PackedVector2Array(); c["edge"] = i; c["way"] = 1 if int(q[2]) == 1 or rng.randf() < .5 else -1; c["s"] = 0.0; _extend(c); _extend(c); c.s = maxf(3.0, float(c.sp.wr) + 1.5); c.v = 3.0; c.node.visible = true; _on_path(c); return

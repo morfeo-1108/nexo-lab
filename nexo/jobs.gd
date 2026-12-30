@@ -101,7 +101,9 @@ func _physics_process(d: float) -> void:
 	if stage == 0 or busy: return
 	var c: NxVehicle = w.car; var vel := c.linear_velocity * Vector3(1, 0, 1); var dv := (vel - _v).length(); _v = _v.lerp(vel, minf(1.0, d * 9.0)); _cool -= d # diferencia contra la velocidad de hace ~0,1 s
 	if stage == 2:
-		if not moto() and _heard <= done and left < total * .55: _heard = done + 1; _say("Pasajero", RUMOR[done % RUMOR.size()], 7.0)
+		if not moto() and _heard <= done and left < total * .6:
+			_heard = done + 1; var p := NxOficios.pending(true); if p != "": w.ofi.learn(p)
+			else: _say("Pasajero", RUMOR[done % RUMOR.size()], 7.0)
 		left -= d; if _cool <= 0.0 and dv > 1.15: care = maxf(0.0, care - (.03 if dv < 2.6 else .12)); _cool = 1.0 # frenazo o golpe
 		sub = "%s   %d:%02d   Cuidado %d %%" % [pesos(fare), int(maxf(0, left)) / 60, int(maxf(0, left)) % 60, roundi(care * 100)]
 	if Vector2(c.global_position.x - goal.x, c.global_position.z - goal.z).length() < 9.0 and c.kmh() < 4.0: _arrive()
@@ -120,7 +122,10 @@ func _arrive() -> void:
 
 func _settle() -> void:
 	streak += 1; var late := left < 0.0; var k := lerpf(.55, 1.0, care) * (.75 if late else 1.0); var tip := roundi(float(fare) * (.12 * care + .04 * minf(streak - 1, 5)) / 100.0) * 100 if care > .7 and not late else 0; var got := roundi(float(fare) * k / 100.0) * 100 + tip; cash += got; done += 1; save()
-	_say("Cliente", RUMOR[done % RUMOR.size()], 7.0) if moto() and care > .7 else _say("Cliente" if moto() else "Pasajero", (THANKS if care > .7 else MEH)[rng.randi() % (3 if care > .7 else 2)]); w.banner("+ " + pesos(got), ("Propina de %s. " % pesos(tip) if tip > 0 else ("Llegaste tarde. " if late else "")) + "Llevas %s." % pesos(cash), 3.0); w.ping(); stage = 0; goal = Vector3.INF; text = "Esperando el próximo servicio"; sub = "K para terminar el turno"; _next = 4.0
+	var tk := NxOficios.pending(false) if moto() else ""
+	if tk != "": get_tree().create_timer(3.2).timeout.connect(func() -> void: w.ofi.learn(tk))
+	else: _say("Cliente" if moto() else "Pasajero", (THANKS if care > .7 else MEH)[rng.randi() % (3 if care > .7 else 2)])
+	w.banner("+ " + pesos(got), ("Propina de %s. " % pesos(tip) if tip > 0 else ("Llegaste tarde. " if late else "")) + "Llevas %s." % pesos(cash), 3.0); w.ping(); stage = 0; goal = Vector3.INF; text = "Esperando el próximo servicio"; sub = "K para terminar el turno"; _next = 4.0
 
 ## El pasajero camina hasta la puerta derecha y se sienta.
 func _board(c: NxVehicle) -> void:

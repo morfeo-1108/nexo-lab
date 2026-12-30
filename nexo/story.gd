@@ -23,12 +23,12 @@ func _enter_tree() -> void:
 	for c in data.campaigns:
 		for i in c.missions.size(): by_mission[c.missions[i].id] = {"campaign": c, "mission": c.missions[i], "index": i}
 	var cfg := ConfigFile.new()
-	if cfg.load(SETTINGS) == OK: quality = clampi(int(cfg.get_value("video", "quality", 1)), 0, 2); intro_seen = bool(cfg.get_value("story", "intro_seen", false)); sens = cfg.get_value("play", "sens", 1.0); cam_dist = cfg.get_value("play", "cam", 2.7); blur = cfg.get_value("video", "blur", .35); dof = cfg.get_value("video", "dof", false); scale3d = cfg.get_value("video", "scale", 1.0)
+	if cfg.load(SETTINGS) == OK: quality = clampi(int(cfg.get_value("video", "quality", 1)), 0, 2); intro_seen = bool(cfg.get_value("story", "intro_seen", false)); sens = cfg.get_value("play", "sens", 1.0); cam_dist = cfg.get_value("play", "cam", 2.7); NxVoz.volume = cfg.get_value("play", "voces", 1.0); blur = cfg.get_value("video", "blur", .35); dof = cfg.get_value("video", "dof", false); scale3d = cfg.get_value("video", "scale", 1.0)
 	for a in OS.get_cmdline_user_args(): if a.begins_with("city="): city = a.substr(5) # para pruebas
 	for a in OS.get_cmdline_user_args(): if a.begins_with("hour="): hour = float(a.substr(5))
 
 func save_settings() -> void:
-	var cfg := ConfigFile.new(); cfg.set_value("video", "quality", quality); cfg.set_value("story", "intro_seen", intro_seen); cfg.set_value("play", "sens", sens); cfg.set_value("play", "cam", cam_dist); cfg.set_value("video", "blur", blur); cfg.set_value("video", "dof", dof); cfg.set_value("video", "scale", scale3d); cfg.save(SETTINGS)
+	var cfg := ConfigFile.new(); cfg.set_value("video", "quality", quality); cfg.set_value("story", "intro_seen", intro_seen); cfg.set_value("play", "sens", sens); cfg.set_value("play", "cam", cam_dist); cfg.set_value("play", "voces", NxVoz.volume); cfg.set_value("video", "blur", blur); cfg.set_value("video", "dof", dof); cfg.set_value("video", "scale", scale3d); cfg.save(SETTINGS)
 
 func completed() -> Array:
 	var cfg := ConfigFile.new()

@@ -53,14 +53,23 @@ func start() -> void:
 		return
 	if need_base and in_city(): goal = w.door_pos(); sub = "Entra a %s" % rg.base; return
 	if not need_base and in_base(): goal = w.hq.exit; sub = "Sal a la calle"; return
-	active = true; call("_set_" + str(ob.kind))
+	_voices(); active = true; call("_set_" + str(ob.kind))
 	if ob.has("guards") and guards.is_empty(): _guards(ob.guards)
+
+## Lo que se oye al llegar a cada punto de la historia; suena una vez por partida abierta.
+const VOX := {"f1:0": ["f1a"], "f1:2": ["f1b", "f1c"], "f2:0": ["f1d", "f1e", "f2a"], "f2:1": ["f2b"], "f2:3": ["f2c", "f2d"], "f3:0": ["f2e", "f3a"], "f3:2": ["f3b"], "b1:0": ["f3g"]}
+static var _said: Dictionary = {}
+
+func _voices() -> void:
+	var k := "%s:%d" % [Campaign.mission().id, Campaign.oi]
+	if VOX.has(k) and not _said.has(k): _said[k] = true; w.speak(VOX[k])
 
 func _p(a: Array, y := .16) -> Vector3: return w.city.at(a, y)
 
 func _thing(p: Vector3, r: float, t: String, cb: Callable) -> void: w.things.append({"pos": p, "r": r, "text": t, "cb": cb, "m": 1})
 
 func _guards(list: Array) -> void:
+	if Campaign.mission().id == "f2" and NxOficios.has("t1"): list = list.slice(0, 1) # el alto salió por un tinto
 	var cast := ["male_adult_01", "male_adult_08", "male_adult_14", "male_adult_12"]; var i := 0
 	for path in list:
 		var pts: Array[Vector3] = []
