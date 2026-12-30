@@ -9,6 +9,7 @@ TEX = [ # (categoría, repo, id)
  ("asphalt", PT+"asphalt-and-bitumen", "asphalt_02"), ("asphalt", PT+"asphalt-and-bitumen", "worn_asphalt"),
  ("sidewalk", PT+"brick-and-block-2", "concrete_pavers_02"), ("sidewalk", PT+"brick-and-block", "brick_pavement_02"), ("sidewalk", PT+"brick-and-block-2", "concrete_pavement_02"),
  ("brick", PT+"brick-and-block-3", "red_brick_03"), ("brick", PT+"brick-and-block-2", "large_red_bricks"), ("brick", PT+"concrete-3", "rough_plaster_brick_02"),
+ ("brick", PT+"brick-and-block", "brick_wall_006"), ("stone", PT+"brick-and-block-3", "large_sandstone_blocks_01"), ("metal", PT+"metal", "painted_metal_shutter"),
  ("plaster", PT+"concrete-2", "painted_plaster_wall"), ("plaster", PT+"concrete", "blue_plaster_weathered"), ("plaster", PT+"concrete-3", "plastered_wall_02"), ("plaster", PT+"concrete-3", "white_stucco"),
  ("concrete", PT+"concrete", "concrete_wall_008"), ("concrete", PT+"concrete", "concrete_floor_worn_001"), ("concrete", PT+"concrete", "concrete_wall_003"),
  ("stone", PT+"concrete", "coral_fort_wall_01"), ("stone", PT+"stone", "coral_stone_wall"), ("stone", PT+"stone", "cobblestone_floor_04"), ("stone", PT+"stone-4", "stone_pavers"),
@@ -72,6 +73,10 @@ for g, r, ids in MOD:
 # el contenedor se tiñe por instancia: su albedo pasa a gris
 from PIL import Image, ImageOps
 q = os.path.join(ROOT, 'assets/pbr/metal/container_side_a.jpg')
+if not ONLY: # sillar de la catedral: se quitan las manchas de baja frecuencia (musgo) y queda la junta y el grano
+    from PIL import ImageFilter, ImageChops
+    f = os.path.join(ROOT, 'assets/pbr/stone/large_sandstone_blocks_01_a.jpg'); im = Image.open(f).convert('L'); w = Image.new('L', (im.width * 3, im.height * 3)); [w.paste(im, (x * im.width, y * im.height)) for x in range(3) for y in range(3)]
+    bl = w.filter(ImageFilter.GaussianBlur(90)).crop((im.width, im.height, im.width * 2, im.height * 2)); g = [max(0, min(255, int(148 + (a - b) * .75))) for a, b in zip(im.tobytes(), bl.tobytes())]; g = Image.frombytes('L', im.size, bytes(g)); Image.merge('RGB', (g.point(lambda v: min(255, int(v * 1.12))), g, g.point(lambda v: int(v * .80)))).save(f, quality=93)
 if not ONLY: ImageOps.autocontrast(Image.open(q).convert('L'), cutoff=1).point(lambda v: 90 + v * .62).convert('RGB').save(q, quality=93)
 # Autos: cinco carrocerías Innerscene CC0, redistribuidas por github.com/Wenhuaren5/car-dna (procedencia y tamaño declarados en src/components/glbCarModel.js)
 d = os.path.join(CACHE, "car-dna")
@@ -84,6 +89,7 @@ for k, n in SIZE.items():
     if ok: open(os.path.join(ROOT, f".asset_cache/cars/{k}.glb"), "wb").write(b)
     rows.append((f"props/vehicles/car_{k}.glb", "https://www.innerscene.com/tools/library/3d-parts" + ("/" + URL[k] if URL[k] else ""), "CC0-1.0", "No exige", "verificado" if ok else "falta"))
 extra = [("res://chars/* (personajes y animaciones)", "https://github.com/microsoft/Microsoft-Rocketbox", "MIT", "Conservar chars/ROCKETBOX-LICENSE.txt", "verificado"), ("res://fonts/ Figtree, Sora, JetBrains Mono", "https://openfontlicense.org", "OFL-1.1", "Conservar la licencia", "verificado"), ("res://data/colombia.json", "https://www.naturalearthdata.com", "Dominio público", "No exige", "verificado"), ("res://tex/, res://audio/, res://shaders/", "Generado para NEXO//LAB", "Propio", "—", "verificado")]
+rows.append(("../data/facatativa.json, ../data/src/facatativa_osm.json", "https://www.openstreetmap.org/copyright", "ODbL-1.0", "Exige: © colaboradores de OpenStreetMap; los datos derivados se comparten con la misma licencia", "verificado"))
 with open(os.path.join(ROOT, "assets/LICENSES.md"), "w") as f:
     f.write("# Recursos y licencias\n\nLos archivos de Poly Haven y ambientCG se tomaron de los espejos públicos `github.com/zuujis-cc0` y se compararon con el SHA-256 de su `MANIFEST.tsv`.\n\n| Archivo (res://assets/) | Fuente | Licencia | Atribución | Estado |\n|---|---|---|---|---|\n")
     for r in rows + extra: f.write("| " + " | ".join(r) + " |\n")

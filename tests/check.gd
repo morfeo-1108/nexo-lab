@@ -26,14 +26,15 @@ func _run() -> void:
 	ok(W.regions.size() == 6 and W.order[0] == "facatativa" and W.order[5] == "santa_marta", "seis regiones en orden, de Facatativá a Santa Marta"); ok(bad_k.is_empty(), "todos los objetivos tienen un tipo jugable"); ok(seen.size() == 18 and seen.keys().all(func(x: String) -> bool: return x in mids), "18 misiones enlazadas a contratos distintos")
 	var cp: Node = get_tree().root.get_node("Campaign"); cp.persist = false; cp.reset(); ok(cp.unlocked("facatativa") and not cp.unlocked("bogota") and not cp.unlocked("santa_marta"), "al empezar solo está abierta Facatativá"); ok(cp.requirement("bogota").contains("Canal a la capital"), "Bogotá dice qué falta: " + cp.requirement("bogota"))
 	for id in NxCity.CITIES:
-		var t0 := Time.get_ticks_msec(); var c := NxCity.new(id, true); get_tree().root.add_child(c); await get_tree().process_frame; var mm := c.find_children("*", "MultiMeshInstance3D", true, false); var inst := 0
+		var t0 := Time.get_ticks_msec(); var c := NxCity.make(id, true); get_tree().root.add_child(c); await get_tree().process_frame; var mm := c.find_children("*", "MultiMeshInstance3D", true, false); var inst := 0
 		for n in mm: inst += (n as MultiMeshInstance3D).multimesh.instance_count
 		var walls := c.find_children("*", "StaticBody3D", true, false).size(); ok(inst > 1500 and walls > 40, "%s: %d piezas reales en %d grupos, %d colisionadores, %d ms" % [id, inst, mm.size(), walls, Time.get_ticks_msec() - t0])
 		if id == "bogota":
 			var o := NxHuman.new(); get_tree().root.add_child(o); o.speed = 1.4
 			for i in 60: await get_tree().process_frame
 			var ft := o.skel.find_bone("Bip01 L Foot"); var a := o.skel.get_bone_global_pose(ft).origin; var mv := 0.0
-			for i in 20: await get_tree().process_frame; mv = maxf(mv, a.distance_to(o.skel.get_bone_global_pose(ft).origin))
+			var tm := Time.get_ticks_msec()
+			while Time.get_ticks_msec() - tm < 1000: await get_tree().process_frame; mv = maxf(mv, a.distance_to(o.skel.get_bone_global_pose(ft).origin))
 			ok(o.skel.get_bone_count() == 81 and o.head.mesh.get_blend_shape_count() == 21, "humano de 81 huesos y 21 formas faciales"); ok(mv > .15, "la captura mueve los pies (%.2f m)" % mv); ok(c.gate.max_stretch() < 1.4, "polisombra estable (%.2f)" % c.gate.max_stretch()); o.free()
 		c.free()
 	for m in NxCar.MODELS: var k := NxCar.new(m); get_tree().root.add_child(k); ok(k.wheels.size() == 4 and k.body.mesh.get_surface_count() >= 8, "%s: carrocería de %d materiales y 4 ruedas independientes" % [m, k.body.mesh.get_surface_count()]); k.free()

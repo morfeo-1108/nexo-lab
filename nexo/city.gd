@@ -29,6 +29,7 @@ var buoys: Array[Node3D] = []
 var trains: Array[Node3D] = [] ## solo si existe vehicles/metro_train.glb
 var _light_base: Dictionary = {}
 var _t := 0.0
+var crosses: Array = [] ## z de los cruces de la avenida; vacío = retícula regular
 var _ck := "base"
 var _power := Vector4(-1, -1, -1, -1)
 var mask := Vector4.ONE ## sectores apagados por el jugador
@@ -44,6 +45,9 @@ static func _cities() -> Dictionary:
 static func region(cid: String) -> Dictionary:
 	for r in WORLD.regions: if r.id == cid: return r
 	return {}
+
+## La ciudad correcta para cada id: Facatativá usa su plano real.
+static func make(cid: String, col := false) -> NxCity: return NxFaca.new(cid, col) if cid == "facatativa" else NxCity.new(cid, col)
 
 func _init(city_id := "bogota", with_colliders := false) -> void:
 	id = city_id; spec = CITIES[city_id]; name = "City_" + city_id; colliders = with_colliders; hw = spec.hw; fx = hw + 4.0
@@ -104,7 +108,7 @@ static func _pick(s: Dictionary, r: RandomNumberGenerator) -> String:
 	return s.kit[0][0]
 
 ## Plantas de los edificios (x, z) para los mapas.
-static func plan(cid: String) -> Array: return layout(cid).map(func(b: Dictionary) -> Rect2: return b.r)
+static func plan(cid: String) -> Array: return NxFaca.rects() if cid == "facatativa" else layout(cid).map(func(b: Dictionary) -> Rect2: return b.r)
 
 # --- construcción -------------------------------------------------------------
 func _ready() -> void:
@@ -116,11 +120,17 @@ func _ready() -> void:
 
 func _ground() -> void:
 	var m := MeshInstance3D.new(); m.name = "ReflectiveGround"; var p := PlaneMesh.new(); p.size = Vector2(1400, 1400); m.mesh = p; m.layers = NxPlanarReflector.GROUND_LAYER; m.position = Vector3(0, 0, -200); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ground = NxMats.ground(("stone/" if str(spec.ground).begins_with("cobble") else "asphalt/") + str(spec.ground), 3.0 if id == "cartagena" else 7.0, .55 if spec.rain else .32); ground.set_shader_parameter("rain", 1.0 if spec.rain else 0.0); ground.set_shader_parameter("lanes", id != "cartagena"); ground.set_shader_parameter("hw", hw); ground.set_shader_parameter("paint", Color("c9a23c") if id in ["facatativa", "medellin"] else Color("cfcabb"))
+	ground = NxMats.ground(("stone/" if str(spec.ground).begins_with("cobble") else "asphalt/") + str(spec.ground), 3.0 if id == "cartagena" else 7.0, .55 if spec.rain else .32); ground.set_shader_parameter("rain", 1.0 if spec.rain else 0.0); ground.set_shader_parameter("lanes", id != "cartagena"); ground.set_shader_parameter("hw", hw); _set_cross(); ground.set_shader_parameter("paint", Color("c9a23c") if id in ["facatativa", "medellin"] else Color("cfcabb"))
 	if hw > 11.0: ground.set_shader_parameter("median", 1.6)
 	if _water(): ground.set_shader_parameter("water_rect", Vector4(_wx(), -900, 900, 600))
 	m.material_override = ground; add_child(m); _collide(Vector3(0, -.5, -200), Vector3(1400, 1, 1400))
 	if _water() and colliders: _collide(Vector3(_wx() + 1.0, 2, -500 + 118), Vector3(1, 4, 584)); _collide(Vector3(_wx() + 1.0, 2, 160), Vector3(1, 4, 480))
+
+func _set_cross() -> void:
+	if crosses.is_empty(): return
+	var a := PackedFloat32Array(); for q in crosses: a.append(q)
+	ground.set_shader_parameter("ncross", a.size()); while a.size() < 8: a.append(9e5)
+	ground.set_shader_parameter("crosses", a)
 
 func _collide(c: Vector3, s: Vector3, yaw := 0.0) -> void:
 	if not colliders: return
@@ -353,12 +363,15 @@ func _furniture() -> void:
 	for cz in range(-5, 2):
 		var z := cz * PITCH - 7.0; _ck = "c%d" % sector(z); kit.put("city/water_manhole_cover", NxKit.names("city/water_manhole_cover")[0], Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * 1.1), Vector3(rng.randf_range(-2, 2), .005, z + rng.randf_range(-14, 20))), _ck, Color.WHITE, Color(0, 0, 0, 0), null, 60.0)
 		if id == "cartagena": continue
-		for side in [-1, 1]:
-			var pz: float = z + side * 9.0; var x: float = side * (hw + .95); var me := geo("steel"); me.tube(Vector3(x, 0, pz), Vector3(x, .4, pz), .13, .11, 10); me.tube(Vector3(x, .4, pz), Vector3(x, 5.6, pz), .09, .07, 10); me.tube(Vector3(x, 5.4, pz), Vector3(side * (hw - 3.4), 5.7, pz), .06, .05, 8)
-			for hx in [side * (hw - 3.2), x - side * .28]: # cabeza con viseras
-				var hy := 5.25 if absf(hx) < hw else 2.9; var tb := geo("lens"); tb.box(Vector3(hx, hy, pz), Vector3(.32, .92, .22), Color.WHITE, 1.0, 0, true)
-				for q in 3: for f in [-1, 1]: tb.tube(Vector3(hx, hy + .29 - q * .29, pz + f * .10), Vector3(hx, hy + .29 - q * .29, pz + f * .24), .118, .118, 12)
-				for f in [-1, 1]: geo("tl_%d" % district(Vector3(side, 0, pz))).tube(Vector3(hx, hy + .29, pz + f * .11), Vector3(hx, hy + .29, pz + f * .125), .10, .10, 14)
+		_signals(z)
+
+func _signals(z: float) -> void:
+	for side in [-1, 1]:
+		var pz: float = z + side * 9.0; var x: float = side * (hw + .95); var me := geo("steel"); me.tube(Vector3(x, 0, pz), Vector3(x, .4, pz), .13, .11, 10); me.tube(Vector3(x, .4, pz), Vector3(x, 5.6, pz), .09, .07, 10); me.tube(Vector3(x, 5.4, pz), Vector3(side * (hw - 3.4), 5.7, pz), .06, .05, 8)
+		for hx in [side * (hw - 3.2), x - side * .28]: # cabeza con viseras
+			var hy := 5.25 if absf(hx) < hw else 2.9; var tb := geo("lens"); tb.box(Vector3(hx, hy, pz), Vector3(.32, .92, .22), Color.WHITE, 1.0, 0, true)
+			for q in 3: for f in [-1, 1]: tb.tube(Vector3(hx, hy + .29 - q * .29, pz + f * .10), Vector3(hx, hy + .29 - q * .29, pz + f * .24), .118, .118, 12)
+			for f in [-1, 1]: geo("tl_%d" % district(Vector3(side, 0, pz))).tube(Vector3(hx, hy + .29, pz + f * .11), Vector3(hx, hy + .29, pz + f * .125), .10, .10, 14)
 
 func _lamp_light(p: Vector3, c: Color, tall := 9.0) -> void:
 	var hi := tall > 7.0

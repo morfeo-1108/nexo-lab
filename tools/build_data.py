@@ -7,27 +7,27 @@ def o(kind, text, at=None, **k): d = dict(kind=kind, text=text, **k); d.update(a
 def m(id, name, brief, objs, ev, reward="", flags=(), contract=""): return dict(id=id, name=name, brief=brief, objectives=objs, evidence=dict(title=ev[0], text=ev[1]), reward=reward, flags=list(flags), contract=contract)
 R = []
 # ------------------------------------------------------------------ FACATATIVÁ
-R.append(dict(id="facatativa", name="Facatativá", act="Prólogo", place="Sabana de Occidente. Neblina, ladrillo y cable de poste a poste.", lonlat=[-74.355, 4.814], base="Taller Talero", base_at=[-1, 4.0, -22], lots=[[1, -1, "plaza"], [-1, -3, "relay"], [1, -5, "patio"]],
- spec=dict(seed=1537, hw=6.0, h=[6, 12], kit=[["apt", .5], ["fac", .2], ["plain", .3]], walls=["painted_plaster_wall", "plastered_wall_02", "brick", "red_brick_03"], tints=["e9dfca", "cfd8d2", "d9b98f", "b9c7cf", "e2c9a6", "ffffff"], photo=[], lit=.34, hor="5b5c60", top="10161f", fog="4a5358", dens=.0016, vol=.0062, rain=False, weather="niebla", lamp="ffb46a", hdri="altiplano_night/clarens_night_02", temp=8, trees=["tree_small_02"], palms=False, colonial=.25, ground="worn_asphalt", walk="concrete_pavement_02", hour=5.75),
+R.append(dict(id="facatativa", name="Facatativá", act="Prólogo", place="Centro de Facatativá, entre la carrilera y el Parque Principal. Neblina, teja de barro y cable de poste a poste.", lonlat=[-74.355, 4.810], base="Taller Talero", base_at=[1, 4.0, -132.5], lots=[],
+ spec=dict(seed=1537, hw=11.2, h=[6, 12], kit=[["apt", .5], ["fac", .2], ["plain", .3]], walls=["painted_plaster_wall", "plastered_wall_02", "brick", "red_brick_03"], tints=["e9dfca", "cfd8d2", "d9b98f", "b9c7cf", "e2c9a6", "ffffff"], photo=[], lit=.34, hor="5b5c60", top="10161f", fog="4a5358", dens=.0016, vol=.0062, rain=False, weather="niebla", lamp="ffb46a", hdri="altiplano_night/clarens_night_02", temp=8, trees=["tree_small_02"], palms=False, colonial=.25, ground="asphalt_02", walk="concrete_pavement_02", hour=5.75),
  missions=[
   m("f1", "Ruido en la línea", "El radio del banco lleva tres noches recibiendo una portadora que no debería existir. Encuentra de dónde sale.", [
     o("tune", "Sintoniza la portadora en el banco del taller", spot="banco", scene="base", level=1),
     o("leave", "Sal a la calle"),
-    o("scan", "Lee la caja del poste con el analizador", [-1, 1.6, -64], prop="power_box", time=2.5),
-    o("interact", "Copia el firmware de la caja", [-1, 1.6, -64], prop="power_box", anim="use_machine_01", time=3.0)],
+    o("scan", "Lee la caja del Parque Principal con el analizador", [1, 101.8, -79], prop="power_box", time=2.5),
+    o("interact", "Copia el firmware de la caja", [1, 101.8, -79], prop="power_box", anim="use_machine_01", time=3.0)],
     ("Firmware sin firma", "La caja del poste corre una imagen que ningún operador publicó. En la cabecera se lee NODO 0."), contract="surveillance"),
   m("f2", "El disco del repetidor", "El repetidor de la cerca guarda un disco con la llave. Dos hombres lo cuidan y ninguno es de la empresa de energía.", [
-    o("goto", "Llega al lote del repetidor", [-1, 5.0, -152], r=7),
-    o("cut", "Abre el gabinete sin que te vean", [-1, 26.0, -166], prop="utility_box_02", stealth=1, guards=[[[-1, 10, -150], [-1, 10, -176], [-1, 18, -176]], [[-1, 32, -156], [-1, 20, -156], [-1, 20, -174]]], level=1),
-    o("interact", "Saca el disco cifrado", [-1, 26.0, -166], prop="utility_box_02", anim="use_machine_01", time=2.5, stealth=1, keep_guards=1),
+    o("goto", "Cruza la carrilera por la calle 7 y llega al repetidor", [-1, 19.0, -306], r=7),
+    o("cut", "Abre el gabinete sin que te vean", [-1, 40.0, -320], prop="utility_box_02", stealth=1, guards=[[[-1, 24, -304], [-1, 24, -330], [-1, 32, -330]], [[-1, 46, -310], [-1, 34, -310], [-1, 34, -328]]], level=1),
+    o("interact", "Saca el disco cifrado", [-1, 40.0, -320], prop="utility_box_02", anim="use_machine_01", time=2.5, stealth=1, keep_guards=1),
     o("evade", "Aléjate hasta perderlos", dist=48),
     o("base", "Lleva el disco al taller")],
     ("Disco del repetidor", "Un volumen cifrado y una etiqueta escrita a mano: J. M. Alguien lo escondió ahí para que lo encontraran."), contract="skeleton_key"),
-  m("f3", "Canal a la capital", "El disco pide un enlace que en Facatativá nadie puede dar. Desde el alto del norte sí se ve Bogotá.", [
+  m("f3", "Canal a la capital", "El disco pide un enlace que en Facatativá nadie puede dar. En la salida a Villeta la antena sí engancha con Bogotá.", [
     o("trace", "Arma la ruta del volumen en el equipo del taller", spot="equipo", scene="base", level=1),
     o("leave", "Sal a la calle"),
-    o("drive", "Conduce hasta el alto del norte", [1, 2.4, -286], r=12),
-    o("tune", "Apunta la antena a Bogotá", [1, 3.4, -290], prop="antena", level=2),
+    o("drive", "Conduce por la carrera 1 hasta la salida a Villeta", [1, 2.4, -404], r=12),
+    o("tune", "Apunta la antena a Bogotá", [1, 3.4, -408], prop="antena", level=2),
     o("talk", "Responde la llamada", who="Abril Santacruz", lines=["No cuelgues. Llevo cuatro meses buscando ese disco.", "Soy Abril Santacruz. Lo que encontraste es el primer eslabón, no el último.", "Hace cuatro meses Bogotá falló cuarenta y siete minutos. La orden salió de tu repetidor.", "Hay un cuartel bajo los cerros. Trae el disco y te doy una mesa."])],
     ("Llave del canal", "El volumen abre con la llave de Julia Moncada, Operadora 00. La primera orden de aquella noche salió de Facatativá a las 23:12."), reward="Bogotá", contract="hot_paper")]))
 # ------------------------------------------------------------------ BOGOTÁ

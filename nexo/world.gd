@@ -66,7 +66,7 @@ func _ready() -> void:
 		if id != "hq": env.volumetric_fog_density = .012; env.ambient_light_energy = .42
 		var amb := AudioStreamPlayer.new(); var s: AudioStreamOggVorbis = load("res://audio/hq_hum.ogg"); s.loop = true; amb.stream = s; amb.volume_db = -14 if id == "hq" else -20; add_child(amb); amb.play()
 	else:
-		city = NxCity.new(id, true); add_child(city); refl.add_material(city.ground); env = NxEnv.city(city.spec); add_child(pl); var b: Array = city.spec.base_at; pl.position = city.at([b[0], 1.6 if id != "bogota" else .9, float(b[2]) + 1.2], .2); pl.yaw = -.35 * float(b[0]); pl.human.rotation.y = pl.yaw; _city()
+		city = NxCity.make(id, true); add_child(city); refl.add_material(city.ground); env = NxEnv.city(city.spec); add_child(pl); var b: Array = city.spec.base_at; pl.position = city.at([b[0], 1.6 if id != "bogota" else .9, float(b[2]) + 1.2], .2); pl.yaw = -.35 * float(b[0]); pl.human.rotation.y = pl.yaw; _city()
 	var we := WorldEnvironment.new(); we.environment = env; add_child(we); Story.apply_quality(env, refl, atm.rain if atm else null); pl.cam.current = true
 	if NxEnv.forward() and not ("sin_msaa" in OS.get_cmdline_user_args()): blur = NxMotionBlur.new(); blur.amount = Story.blur; var co := Compositor.new(); co.compositor_effects = [blur]; pl.cam.compositor = co
 	_ui(); mis = NxMission.new(self); add_child(mis); if city: apply_dark(false)

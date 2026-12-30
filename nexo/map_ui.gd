@@ -25,16 +25,17 @@ func _draw() -> void:
 	var w: Array = who.call(); var pos := Vector2(w[0].x, w[0].z); var rot := 0.0
 	if mini: center = pos; rot = w[1]
 	draw_rect(Rect2(Vector2.ZERO, size), Color(.02, .05, .065, .82)); var rd := Color(.16, .22, .25, .9); var hw: float = NxCity.CITIES[cid].hw
+	if cid == "facatativa": _town(rot)
 	draw_colored_polygon(PackedVector2Array([_to(Vector2(-hw, -620), rot), _to(Vector2(hw, -620), rot), _to(Vector2(hw, 200), rot), _to(Vector2(-hw, 200), rot)]), rd)
-	for k in range(-9, 4): var z := k * NxCity.PITCH - 7.0; draw_colored_polygon(PackedVector2Array([_to(Vector2(-260, z - 6), rot), _to(Vector2(260, z - 6), rot), _to(Vector2(260, z + 6), rot), _to(Vector2(-260, z + 6), rot)]), rd)
+	if cid != "facatativa": for k in range(-9, 4): var z := k * NxCity.PITCH - 7.0; draw_colored_polygon(PackedVector2Array([_to(Vector2(-260, z - 6), rot), _to(Vector2(260, z - 6), rot), _to(Vector2(260, z + 6), rot), _to(Vector2(-260, z + 6), rot)]), rd)
 	if NxCity.CITIES[cid].get("water", false): var wx := hw + 34.0; draw_colored_polygon(PackedVector2Array([_to(Vector2(wx, -620), rot), _to(Vector2(500, -620), rot), _to(Vector2(500, 260), rot), _to(Vector2(wx, 260), rot)]), Color(.06, .19, .27, .95))
 	var far := size.length() / zoom
-	for r in plan:
+	for r in ([] if cid == "facatativa" else plan):
 		if (r.get_center() - center).length() > far: continue
 		draw_colored_polygon(PackedVector2Array([_to(r.position, rot), _to(Vector2(r.end.x, r.position.y), rot), _to(r.end, rot), _to(Vector2(r.position.x, r.end.y), rot)]), Color(.30, .39, .42, .75))
 	var dst := way if way.is_finite() else route_to
 	if dst.is_finite():
-		var pts := route(pos, Vector2(dst.x, dst.z), hw); var line := PackedVector2Array()
+		var pts: PackedVector2Array = NxFaca.route(pos, Vector2(dst.x, dst.z)) if cid == "facatativa" else route(pos, Vector2(dst.x, dst.z), hw); var line := PackedVector2Array()
 		for q in pts: line.append(_to(q, rot))
 		draw_polyline(line, Color(0, 0, 0, .55), 7.0, true); draw_polyline(line, Color("ff9fc4") if way.is_finite() else Color("f2b76b"), 4.0, true)
 	if guards.is_valid():
@@ -45,7 +46,25 @@ func _draw() -> void:
 		draw_circle(p, 6.5, Color(0, 0, 0, .6)); draw_circle(p, 5, m[2]); if not mini and m[1] != "": draw_string(_f, p + Vector2(11, 6), m[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("eef4f3"))
 	var c := _to(pos, rot); var a: float = (0.0 if mini else -float(w[1])) - PI * .5
 	draw_colored_polygon(PackedVector2Array([c + Vector2(10, 0).rotated(a), c + Vector2(-7, 6.5).rotated(a), c + Vector2(-4, 0).rotated(a), c + Vector2(-7, -6.5).rotated(a)]), Color.WHITE)
+	if not mini and cid == "facatativa": draw_string(_f, Vector2(size.x - 330, size.y - 14), "Plano: © colaboradores de OpenStreetMap (ODbL)", HORIZONTAL_ALIGNMENT_RIGHT, 316, 13, Color(.8, .86, .86, .8))
 	if not mini: draw_rect(Rect2(Vector2.ONE, size - Vector2.ONE * 2), Color(Story.CYAN, .35), false, 1.5)
+
+## Plano real de Facatativá: manzanas, predios, parque, carrilera y nombres de las vías.
+func _town(rot: float) -> void:
+	var d := NxFaca.data(); var far := size.length() / zoom * .6; var dr := func(v: PackedVector2Array, c: Color) -> void:
+		var o := PackedVector2Array(); for q in v: o.append(_to(q, rot))
+		if not Geometry2D.triangulate_polygon(o).is_empty(): draw_colored_polygon(o, c)
+	draw_colored_polygon(PackedVector2Array([_to(Vector2(-70, -440), rot), _to(Vector2(300, -440), rot), _to(Vector2(300, 252), rot), _to(Vector2(-70, 252), rot)]), Color(.16, .22, .25, .9))
+	for v in d.bv: dr.call(v, Color(.075, .115, .13, .96))
+	dr.call(NxFaca.pv(d.park), Color(.16, .34, .25, .95))
+	for b in d.buildings: if b.v[0].distance_to(center) < far + 40.0: dr.call(b.v, Color(.46, .52, .52, .85) if b.s == "rep" else Color(.30, .39, .42, .75))
+	dr.call(NxFaca.pv(d.church), Color(.78, .66, .44, .9)); for x in [-22.0, -26.4]: draw_line(_to(Vector2(x, -430), rot), _to(Vector2(x, 246), rot), Color(.55, .5, .45, .7), 1.5, true)
+	if mini or zoom < 1.2: return
+	var seen := {}
+	for r in d.roads + [{"n": "Avenida Carrera 1", "p": [[0, -120], [0, -20]]}, {"n": "Parque Principal", "p": [[154, -140], [154, -90]]}]:
+		if seen.has(r.n): continue
+		var v := NxFaca.pv(r.p); var k := 0; for i in v.size() - 1: if v[i].distance_to(v[i + 1]) > v[k].distance_to(v[k + 1]): k = i
+		seen[r.n] = 1; var a := v[k]; var b := v[k + 1]; var t := (b - a).angle(); t = t if absf(t) <= PI * .5 + .01 else t + PI; var c := _to((a + b) * .5, rot); var w := _f.get_string_size(r.n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x; draw_set_transform(c, t, Vector2.ONE); draw_string(_f, Vector2(-w * .5, 4.5), r.n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(.93, .95, .93, .92)); draw_set_transform(Vector2.ZERO)
 
 ## Ruta por la retícula: calle transversal más cercana, avenida y calle del destino.
 static func route(a: Vector2, b: Vector2, hw: float) -> PackedVector2Array:

@@ -71,7 +71,7 @@ func s_extra() -> void: # vistas de cada ciudad: extra=nombre;lado,desde_borde,z
 		var a := q.split(";"); var c := a[1].split_floats(","); await near_(w.city.at([c[0], c[1], c[2]], .3), float(a[2])); w.pl.pitch = float(a[3]); Story.cam_dist = 2.9; await wait(float(a[4]) if a.size() > 4 else .8); await shot(_arg("city") + "_" + a[0], 8)
 
 func s_sigilo() -> void:
-	var p: NxPlayer = w.pl; await near_(w.city.at([-1, 2.0, -146], .3), .5); p.crouched = true; await wait(2.0); ok(w.mis.guards.size() > 0, "%d vigilantes" % w.mis.guards.size()); await shot("20_repetidor_vigilado", 8); var g: NxGuard = w.mis.guards[0]; await near_(g.global_position + g.human.global_basis * Vector3(.4, .1, -6.0), g.human.rotation.y + PI); p.crouched = false; await wait(.7); ok(g.sense > .15, "el vigilante sospecha (%.2f)" % g.sense); await shot("21_vigilante", 6)
+	var p: NxPlayer = w.pl; await near_(Vector3(-27.5, .5, -298), PI * .5 + .45); p.crouched = true; await wait(2.0); ok(w.mis.guards.size() > 0, "%d vigilantes" % w.mis.guards.size()); await shot("20_repetidor_vigilado", 8); var g: NxGuard = w.mis.guards[0]; await near_(g.global_position + g.human.global_basis * Vector3(.4, .1, -6.0), g.human.rotation.y + PI); p.crouched = false; await wait(.7); ok(g.sense > .15, "el vigilante sospecha (%.2f)" % g.sense); await shot("21_vigilante", 6)
 
 func s_drive() -> void:
 	var p: NxPlayer = w.pl; p.global_position = w.car.global_position + Vector3(-1.9, .3, .4); p.yaw = -1.0; await wait(.8); await shot("30_carro", 6); await tap("nx_car"); ok(w.driving, "sube al carro"); w.car.global_position = Vector3(w.city.hw * .3, .5, w.car.global_position.z - 6.0); await wait(.6); var z: Vector3 = w.car.global_position; await hold(["nx_fwd"], 2.6); ok(w.car.kmh() > 15, "conduce a %d km/h" % int(w.car.kmh())); await shot("31_conduce", 6); free_(["nx_fwd"]); await hold(["nx_back"], 2.2); free_(["nx_back"]); ok(w.car.global_position.distance_to(z) > 6, "recorrió %.0f m" % w.car.global_position.distance_to(z)); await tap("nx_car"); await wait(.6); ok(not w.driving and not p.locked, "baja del carro"); await tap("nx_map"); await wait(.3); w._tab(false); await shot("33_mapa_ciudad", 3); await tap("nx_map")
@@ -91,3 +91,23 @@ func s_bogota() -> void:
 
 func s_alta() -> void: # calidad alta: SDFGI, MSAA y desenfoque activos
 	await wait(.6); await shot(_arg("n", "arranque") + "_" + _arg("city"), 6); var h: PhysicsDirectSpaceState3D = w.get_viewport().world_3d.direct_space_state; var q := PhysicsRayQueryParameters3D.create(w.pl.global_position + Vector3(0, 1.5, 0), w.pl.cam.global_position, 1); q.exclude = [w.pl.get_rid()]; ok(h.intersect_ray(q).is_empty(), "la cámara de arranque queda dentro del espacio (%.1f m)" % w.pl.global_position.distance_to(w.pl.cam.global_position))
+
+func s_ruta() -> void: # camina sin teletransportes por las vías reales; se ejecuta sin pantalla
+	var p: NxPlayer = w.pl; Input.action_press("nx_fwd"); Input.action_press("nx_sprint"); var laps: Array = w.traffic.cars.filter(func(c: Dictionary) -> bool: return c.has("s")).map(func(c: Dictionary) -> float: return c.s)
+	for t in [["la caja del Parque Principal", w.city.at([1, 101.8, -79])], ["la puerta de la catedral", Vector3(150.5, .3, -67.5)], ["la Alcaldía", Vector3(200, .3, -130)], ["el andén de la estación", Vector3(-17.5, .3, -60)], ["la reja del repetidor", w.city.at([-1, 17.0, -304.0])], ["el taller", w.city.at([1, 2.0, -130])]]:
+		var r := NxFaca.route(Vector2(p.global_position.x, p.global_position.z), Vector2(t[1].x, t[1].z)); var ok_ := true; var tot := 0.0; var fr := 0
+		for q in r:
+			var last := p.global_position; var stuck := 0; var g := 0
+			while Vector2(p.global_position.x, p.global_position.z).distance_to(q) > 1.6 and g < 6000:
+				p.yaw = atan2(-(q.x - p.global_position.x), -(q.y - p.global_position.z)) + (.9 if stuck > 40 and stuck < 90 else (-.9 if stuck >= 90 else 0.0)); await get_tree().physics_frame; g += 1; fr += 1
+				if g % 10 == 0: stuck = stuck + 10 if p.global_position.distance_to(last) < .25 else maxi(0, stuck - 10); tot += p.global_position.distance_to(last); last = p.global_position
+				if stuck > 260: break
+			if Vector2(p.global_position.x, p.global_position.z).distance_to(q) > 3.0: ok_ = false; print("  atascado en ", p.global_position, " hacia ", q); break
+		ok(ok_ and p.global_position.y > -.5, "llega caminando a %s: %d m en %d s" % [t[0], int(tot), fr / 60])
+		if not ok_: p.global_position = t[1] + Vector3(0, .4, 0)
+	free_(["nx_fwd", "nx_sprint"]); var i := 0; var mv := 0
+	for c in w.traffic.cars:
+		if not c.has("s"): continue
+		if float(c.v) > 1.0 or absf(float(c.s) - float(laps[i])) > 60.0: mv += 1
+		i += 1
+	ok(mv >= w.traffic.cars.filter(func(c: Dictionary) -> bool: return c.has("s")).size() - 1, "%d carros circulan por el centro" % mv)

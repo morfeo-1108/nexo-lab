@@ -12,6 +12,9 @@ Los archivos de Poly Haven y ambientCG se tomaron de los espejos públicos `gith
 | pbr/brick/red_brick_03_*.jpg | https://polyhaven.com/a/red_brick_03 | CC0-1.0 | No exige | verificado |
 | pbr/brick/large_red_bricks_*.jpg | https://polyhaven.com/a/large_red_bricks | CC0-1.0 | No exige | verificado |
 | pbr/brick/rough_plaster_brick_02_*.jpg | https://polyhaven.com/a/rough_plaster_brick_02 | CC0-1.0 | No exige | verificado |
+| pbr/brick/brick_wall_006_*.jpg | https://polyhaven.com/a/brick_wall_006 | CC0-1.0 | No exige | verificado |
+| pbr/stone/large_sandstone_blocks_01_*.jpg | https://polyhaven.com/a/large_sandstone_blocks_01 | CC0-1.0 | No exige | verificado |
+| pbr/metal/painted_metal_shutter_*.jpg | https://polyhaven.com/a/painted_metal_shutter | CC0-1.0 | No exige | verificado |
 | pbr/plaster/painted_plaster_wall_*.jpg | https://polyhaven.com/a/painted_plaster_wall | CC0-1.0 | No exige | verificado |
 | pbr/plaster/blue_plaster_weathered_*.jpg | https://polyhaven.com/a/blue_plaster_weathered | CC0-1.0 | No exige | verificado |
 | pbr/plaster/plastered_wall_02_*.jpg | https://polyhaven.com/a/plastered_wall_02 | CC0-1.0 | No exige | verificado |
@@ -117,6 +120,7 @@ Los archivos de Poly Haven y ambientCG se tomaron de los espejos públicos `gith
 | props/vehicles/car_suv.glb | https://www.innerscene.com/tools/library/3d-parts/charcoal-five-door-crossover-suv-a1996830 | CC0-1.0 | No exige | verificado |
 | props/vehicles/car_pickup.glb | https://www.innerscene.com/tools/library/3d-parts | CC0-1.0 | No exige | verificado |
 | props/vehicles/car_minivan.glb | https://www.innerscene.com/tools/library/3d-parts/passenger-van-with-side-windows-474dd4a2 | CC0-1.0 | No exige | verificado |
+| ../data/facatativa.json, ../data/src/facatativa_osm.json | https://www.openstreetmap.org/copyright | ODbL-1.0 | Exige: © colaboradores de OpenStreetMap; los datos derivados se comparten con la misma licencia | verificado |
 | res://chars/* (personajes y animaciones) | https://github.com/microsoft/Microsoft-Rocketbox | MIT | Conservar chars/ROCKETBOX-LICENSE.txt | verificado |
 | res://fonts/ Figtree, Sora, JetBrains Mono | https://openfontlicense.org | OFL-1.1 | Conservar la licencia | verificado |
 | res://data/colombia.json | https://www.naturalearthdata.com | Dominio público | No exige | verificado |

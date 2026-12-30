@@ -34,10 +34,10 @@ var _step_phase := 0.0
 
 # [inicio, pos0, mira0, fov0, pos1, mira1, fov1]
 const SHOTS := [
-	[0.0, Vector3(-3.0, 17, 74), Vector3(4, 4, -60), 52.0, Vector3(-2.0, 8.5, 38), Vector3(2, 4, -70), 48.0],
+	[0.0, Vector3(116, 19, -196), Vector3(152, 6, -64), 50.0, Vector3(130, 9.5, -160), Vector3(151, 8, -64), 46.0],
 	[14.0, Vector3(-26, 74, 92), Vector3(20, 10, -170), 56.0, Vector3(-20, 70, 66), Vector3(18, 12, -180), 52.0],
-	[30.0, Vector3(-3.4, .6, -30), Vector3(-8.2, 1.5, -48), 42.0, Vector3(-4.6, .85, -42), Vector3(-8.4, 1.6, -64), 44.0],
-	[42.0, Vector3(-4.9, 1.7, -60.6), Vector3(-7.7, 1.4, -64.1), 46.0, Vector3(-5.6, 1.62, -62.2), Vector3(-7.8, 1.42, -64.0), 38.0],
+	[30.0, Vector3(141.1, .8, -136), Vector3(148.6, 2.0, -118), 44.0, Vector3(142.3, .95, -124), Vector3(150.6, 3.6, -102), 50.0],
+	[42.0, Vector3(116.0, 1.75, -89.6), Vector3(113.0, 1.15, -91.7), 46.0, Vector3(115.3, 1.65, -90.0), Vector3(113.0, 1.2, -91.6), 40.0],
 	[52.0, Vector3(0, 60, 0), Vector3(0, 60, -10), 50.0, Vector3(0, 60, 0), Vector3(0, 60, -10), 50.0],
 	[63.4, Vector3(3004.6, 2.4, 3.9), Vector3(2998.2, 1.1, -3.6), 58.0, Vector3(3002.6, 1.95, 2.0), Vector3(2997.6, 1.15, -3.8), 52.0],
 	[76.0, Vector3(2997.9, 1.62, -1.2), Vector3(2996.2, 1.25, -3.6), 44.0, Vector3(2997.4, 1.56, -1.9), Vector3(2996.1, 1.3, -3.6), 40.0]]
@@ -45,7 +45,7 @@ var faca: NxCity
 var env_faca: Environment
 
 func _ready() -> void:
-	faca = NxCity.new("facatativa"); add_child(faca); city = NxCity.new("bogota"); add_child(city); city.visible = false; hq = NxBase.new("facatativa"); hq.position = HQ; add_child(hq); hq.visible = false
+	faca = NxCity.make("facatativa"); add_child(faca); city = NxCity.make("bogota"); add_child(city); city.visible = false; hq = NxBase.new("facatativa"); hq.position = HQ; add_child(hq); hq.visible = false
 	op = NxHuman.new(); op.idle = "idle_neutral_01"; add_child(op); 
 	cam = Camera3D.new(); cam.far = 1500; cam.near = .08; add_child(cam); cam.current = true
 	rain = NxRain.new(); add_child(rain); refl = NxPlanarReflector.new(); add_child(refl); refl.add_material(city.ground); refl.add_material(faca.ground); refl.add_material(hq.ground)
@@ -117,8 +117,8 @@ func _enter(i: int) -> void:
 	var inside := i >= 5; var bog := i == 1; var e := env_hq if inside else (env_city if bog else env_faca); we.environment = e; refl.set_env(e); RenderingServer.global_shader_parameter_set("nx_wet", .04 if inside else (1.0 if bog else .4)); hq.visible = inside; city.visible = bog; faca.visible = i in [0, 2, 3]; rain.visible = bog; refl.camera.current = true
 	if i in [0, 2, 3, 5]: RenderingServer.global_shader_parameter_set("nx_power", Vector4.ONE)
 	match i:
-		2: op.position = Vector3(-8.3, .16, -41.0); op.rotation.y = 0; op.speed = 1.4; _recoat(op)
-		3: op.position = Vector3(-7.1, .16, -62.9); op.rotation.y = .42; op.speed = 0; _recoat(op); op.act("work_mid", 0.0, 60.0)
+		2: op.position = Vector3(146, .18, -125.0); op.rotation.y = PI; op.speed = 1.4; _recoat(op)
+		3: op.position = Vector3(113.3, .18, -90.9); op.rotation.y = .42; op.speed = 0; _recoat(op); op.act("work_mid", 0.0, 60.0)
 		5: op.stop_act(); op.position = HQ + Vector3(-3.8, 0, -3.15); op.rotation.y = 0.0; op.speed = 0; _recoat(op); op.act("work_table", 0.0, 60.0)
 	op.visible = i in [2, 3, 5, 6]
 
@@ -138,7 +138,7 @@ func _power() -> void:
 
 func _actors(i: int, d: float) -> void:
 	if i == 2:
-		op.position.z -= op.speed * d; var s := floorf(op.phase / PI); if s != _step_phase: _step_phase = s; _sfx("step")
+		op.position.z -= op.speed * d * cos(op.rotation.y); var s := floorf(op.phase / PI); if s != _step_phase: _step_phase = s; _sfx("step")
 	if i == 3: op.look_yaw = .08 * sin(t * .6)
 	match i:
 		2: key_light.position = op.position + Vector3(1.8, 2.3, 1.2); key_light.light_energy = 1.3

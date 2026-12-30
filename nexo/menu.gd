@@ -1,7 +1,7 @@
 extends Node3D
 ## Menú principal y Archivo 47: campañas, ciudades y cadena de los 25 eslabones, con la ciudad elegida viva al fondo.
 
-const VIEWS := {"facatativa": [Vector3(-3, 6.5, 44), Vector3(6, 4, -60), 54.0], "bogota": [Vector3(-5, 9, 36), Vector3(5, 13, -70), 56.0], "medellin": [Vector3(-5, 11, -30), Vector3(12, 15, -160), 58.0], "cali": [Vector3(-7, 7, 30), Vector3(6, 8, -70), 56.0], "cartagena": [Vector3(6, 7.5, 0), Vector3(34, 5, -90), 58.0], "santa_marta": [Vector3(12, 7, 6), Vector3(58, 2, -96), 56.0], "hq": [Vector3(5.4, 1.75, 1.2), Vector3(-1.2, 1.95, -10), 54.0]}
+const VIEWS := {"facatativa": [Vector3(120, 17, -186), Vector3(170, 9, -64), 50.0], "bogota": [Vector3(-5, 9, 36), Vector3(5, 13, -70), 56.0], "medellin": [Vector3(-5, 11, -30), Vector3(12, 15, -160), 58.0], "cali": [Vector3(-7, 7, 30), Vector3(6, 8, -70), 56.0], "cartagena": [Vector3(6, 7.5, 0), Vector3(34, 5, -90), 58.0], "santa_marta": [Vector3(12, 7, 6), Vector3(58, 2, -96), 56.0], "hq": [Vector3(5.4, 1.75, 1.2), Vector3(-1.2, 1.95, -10), 54.0]}
 var stage: Node3D
 var cam: Camera3D
 var we: WorldEnvironment
@@ -30,7 +30,7 @@ func _load(id: String) -> void:
 	if id == "hq":
 		var h := NxHQ.new(); stage.add_child(h); refl.add_material(h.ground); e = NxEnv.hq(); RenderingServer.global_shader_parameter_set("nx_wet", .25); var o := NxHuman.new(); o.idle = "idle_neutral_01"; stage.add_child(o); o.position = Vector3(3.5, 0, -3.9); o.rotation.y = 2.5
 	else:
-		var c := NxCity.new(id); stage.add_child(c); refl.add_material(c.ground); e = NxEnv.city(c.spec); c.set_power(Vector4.ONE); RenderingServer.global_shader_parameter_set("nx_wet", 1.0 if c.spec.rain else .3)
+		var c := NxCity.make(id); stage.add_child(c); refl.add_material(c.ground); e = NxEnv.city(c.spec); c.set_power(Vector4.ONE); RenderingServer.global_shader_parameter_set("nx_wet", 1.0 if c.spec.rain else .3)
 		if c.spec.rain: rain = NxRain.new(3000); stage.add_child(rain)
 	we.environment = e; Story.apply_quality(e, refl, rain); refl.camera.current = true; cam.current = true; t = 0; _cam()
 
