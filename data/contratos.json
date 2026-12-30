@@ -29,7 +29,7 @@
      {"t": "Todo: quién dejó la tarjeta y por qué", "id": "todo", "lines": ["c3f"], "pay": 70000, "trust": 1, "note": "El coordinador perdió el puesto después de quince años."},
      {"t": "Solo que hay una copia y que cambie las tarjetas", "id": "callar", "lines": ["c3g"], "pay": 70000, "trust": 1, "note": "Cambió las tarjetas. El muchacho conserva la beca y tú la duda."}]}]},
  {"id": "c4", "name": "Dos veces la misma casa", "need": 2, "scene": "base", "intro": "Una notaría: la impresora guardó una escritura que nadie firmó.", "gadget": "Portátil de mantenimiento con cable de consola",
-  "npcs": [{"id": "elvira", "name": "doña Elvira", "model": "female_adult_09", "at": [-0.6, 2.2], "face": [-3.6, -1.0]}],
+  "npcs": [{"id": "elvira", "name": "doña Elvira", "model": "female_adult_09", "at": [-0.6, 2.2], "face": [3.0, 4.0]}],
   "steps": [
    {"k": "talk", "who": "elvira", "text": "Doña Elvira te espera en el taller", "lines": ["c4a", "c4b"]},
    {"k": "gadget", "gadget": "consola", "arg": 0, "at": [-3.6, -3.2], "text": "Abre la impresora en el banco del taller", "prompt": "Conectar la consola"},

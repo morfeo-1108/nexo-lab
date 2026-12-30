@@ -175,12 +175,14 @@ func _cam(pos: Vector3, look: Vector3) -> void: w.pl.focus = {"pos": pos, "look"
 
 func s_vida() -> void: # la ciudad viva: ventas, perros, tráfico, moto y domicilio
 	var c: NxFaca = w.city; var p: NxPlayer = w.pl; w.help.visible = false; p.locked = true; var best: Array = []; var bd := 1e9
-	await near_(Vector3(140, .4, -96)); c.prepare(p.global_position, 130.0); await wait(3.0)
+	await near_(Vector3(140, .4, -96)); c.prepare(p.global_position, 50.0); await wait(3.0)
 	for s in c.stands(): var d := (s[0] as Vector3).distance_to(p.global_position); if d < bd: bd = d; best = s
 	var o: Vector3 = best[0]; var b := Basis(Vector3.UP, float(best[1])); await near_(o + b * Vector3(.9, .25, 1.5)); p.human.rotation.y = float(best[1]) + .4; await wait(2.0); _cam(o + b * Vector3(3.6, 1.55, 3.4), o + b * Vector3(-.3, .9, 0)); await wait(.3); await shot("v_venta")
+	if _arg("parte") == "venta": return
 	var n := 0
-	for s in c.stands(): if n < 3 and s[0] != o and int(s[2]) != int(best[2]): n += 1; var q: Vector3 = s[0]; var e := Basis(Vector3.UP, float(s[1])); await near_(q + e * Vector3(5, .3, 1.2)); await wait(1.6); _cam(q + e * Vector3(3.2, 1.6, 3.6), q + Vector3(0, .9, 0)); await wait(.2); await shot("v_venta%d" % n)
+	for s in c.stands(): if n < (0 if _arg("parte") == "perro" else 3) and s[0] != o and int(s[2]) != int(best[2]): n += 1; var q: Vector3 = s[0]; var e := Basis(Vector3.UP, float(s[1])); await near_(q + e * Vector3(5, .3, 1.2)); await wait(1.6); _cam(q + e * Vector3(3.2, 1.6, 3.6), q + Vector3(0, .9, 0)); await wait(.2); await shot("v_venta%d" % n)
 	var g: NxDog = w.traffic.dogs[0].op; g.position = p.global_position + Vector3(2, -.1, 1); await wait(3.0); _cam(g.global_position + Vector3(1.8, .9, 1.9), g.global_position + Vector3(0, .35, 0)); await shot("v_perro")
+	if _arg("parte") == "perro": return
 	for m in ["moto_trabajo", "buseta", "intermunicipal", "bicicleta", "taxi_base", "camion_reparto"]:
 		var t: Dictionary = {}; for q in w.traffic.cars: if (q.vis as NxCar).model == m and q.node.visible: t = q
 		if t.is_empty(): print("sin ", m); continue
@@ -263,7 +265,8 @@ func _contract(id: String, pick: int) -> void:
 		if w.city: (w.city as NxFaca).prepare(p, 60.0)
 		await near_(p + Vector3(.2, .5, 1.5 if w.city == null or id == "c3" else 1.4)); if s.has("who"): ok(await _until(func() -> bool: return w.ctr.npcs.has(s.who), 25.0), "%s paso %d: %s está" % [id, n, s.who])
 		p = w.ctr._pos(c, s); await near_(p + (Vector3(1.3, .4, .3) if s.has("who") else Vector3(.3, .4, .6))); await wait(.6); var d := NxMission._flat(w.me(), p); ok(not w.near.is_empty() and w.hint.text.begins_with("E: "), "%s paso %d: se puede usar a %.1f m, «%s»" % [id, n, d, w.hint.text])
-		if _arg("foto") == "%s%d" % [id, n]: await shot("contrato_%s_%d" % [id, n]); return
+		if _arg("foto") == "%s%d" % [id, n]:
+			var fv := _arg("cam", "3.4;1.7;5.5;0;1.1;0").split_floats(";"); p = w.ctr._pos(c, s); _cam(p + Vector3(fv[0], fv[1], fv[2]), p + Vector3(fv[3], fv[4], fv[5])); await wait(1.6); await shot("contrato_%s_%d" % [id, n]); return
 		await tap("nx_use"); await wait(.2)
 		match str(s.k):
 			"talk": ok(not w._dlg.is_empty() and w.say.text != "", "%s paso %d: diálogo «%s: %s»" % [id, n, w.say_name.text, w.say.text.left(40)]); await _talk_all()

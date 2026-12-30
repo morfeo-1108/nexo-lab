@@ -83,7 +83,7 @@ func _ui() -> void:
 
 func _doc(root: Control) -> void: # registro de la noche: los tres primeros renglones están vacíos
 	doc = Control.new(); doc.set_anchors_preset(Control.PRESET_CENTER); doc.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(doc); var h := Story.label(doc, "NODO 0  /  GRABACIONES DE LA NOCHE", 21, Color("eef4f3"), "jetbrains-mono-latin-700-normal"); h.position = Vector2(-380, -262); var ln := ColorRect.new(); ln.color = Color(Story.CYAN, .35); ln.position = Vector2(-380, -220); ln.size = Vector2(760, 1); doc.add_child(ln)
-	doc_scope = RichTextLabel.new(); doc_scope.bbcode_enabled = true; doc_scope.scroll_active = false; doc_scope.autowrap_mode = TextServer.AUTOWRAP_OFF; doc_scope.add_theme_font_override("normal_font", load("res://fonts/jetbrains-mono-latin-400-normal.woff2")); doc_scope.add_theme_font_size_override("normal_font_size", 20); doc_scope.add_theme_constant_override("line_separation", 8); doc_scope.position = Vector2(-380, -204); doc_scope.size = Vector2(780, 420); doc.add_child(doc_scope); doc.visible = false
+	doc_scope = RichTextLabel.new(); doc_scope.bbcode_enabled = true; doc_scope.scroll_active = false; doc_scope.autowrap_mode = TextServer.AUTOWRAP_OFF; doc_scope.add_theme_font_override("normal_font", load("res://fonts/jetbrains-mono-latin-400-normal.woff2")); doc_scope.add_theme_font_size_override("normal_font_size", 20); doc_scope.add_theme_constant_override("line_separation", 8); doc_scope.position = Vector2(-380, -204); doc_scope.size = Vector2(780, 470); doc.add_child(doc_scope); doc.visible = false
 
 func _logo(root: Control) -> void:
 	logo = Control.new(); logo.set_anchors_preset(Control.PRESET_CENTER); logo.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(logo); logo.visible = false
@@ -153,9 +153,9 @@ func _light(_d: float) -> void:
 	for k in VOZ: if _once("v" + k, VOZ[k]): NxVoz.play(self, k, false)
 
 func _scope() -> void:
-	var n := int(clampf((t - 55.0) * 2.6, 0, 12)); var out := ""; var miss := t > 62.0; var bl := fmod(t, .9) < .5
+	var n := int(clampf((t - 55.0) * 2.6, 0, 11)); var out := ""; var miss := t > 62.0; var bl := fmod(t, .9) < .5
 	for i in n:
-		var m := i + 1 if i < 11 else 47; var clk := Story.clock(m - 1); if i == 11: out += "[color=#3c5058]   ···[/color]\n"
+		var m := i + 1 if i < 10 else 47; var clk := Story.clock(m - 1); if i == 10: out += "[color=#3c5058]   ···[/color]\n"
 		if m <= 3: out += "[color=%s]%02d   %s   %s[/color]\n" % ["#f2b76b" if miss else "#6d8088", m, clk, ("                              " if not miss or bl else "sin audio") if miss else ""]
 		else: out += "[color=%s]%02d   %s   J. M.   00:59   %s[/color]\n" % ["#3f545b" if miss else "#c4d2d4", m, clk, "▁▂▅▃▂▆▃▁▂▃▅▂▁▃".substr(m % 5, 9)]
 	if doc_scope.text != out: doc_scope.text = out

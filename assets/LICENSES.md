@@ -138,3 +138,5 @@ Los archivos de Poly Haven y ambientCG se tomaron de los espejos públicos `gith
 | res://fonts/ Figtree, Sora, JetBrains Mono | https://openfontlicense.org | OFL-1.1 | Conservar la licencia | verificado |
 | res://data/colombia.json | https://www.naturalearthdata.com | Dominio público | No exige | verificado |
 | res://tex/, res://audio/, res://shaders/ | Generado para NEXO//LAB | Propio | — | verificado |
+| res://audio/voz/*.ogg (voces) | https://huggingface.co/hexgrad/Kokoro-82M | Apache-2.0 | Voces sintéticas generadas con Kokoro-82M; conservar el aviso de licencia | verificado |
+| res://nexo/gadget.gd (analizador, bolsa de Faraday, tableta, lector, consola) | Modelos generados para NEXO//LAB | Propio | Sin marcas ni emblemas; datos ficticios | verificado |

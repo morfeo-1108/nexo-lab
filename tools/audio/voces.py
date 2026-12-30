@@ -16,7 +16,7 @@ def radio(x): # señal que apenas llega: banda angosta, saturación, desvanecimi
     fade = .78 + .22 * np.sin(2 * np.pi * (.43 * t + .2 * np.sin(1.1 * t))); drop = np.ones(n)
     for c in rg.uniform(.7, max(.8, n / SR - .6), max(1, int(n / SR / 2.6))): drop[int(c * SR):int((c + rg.uniform(.03, .07)) * SR)] = .15
     his = bp(rg.normal(size=n), 900, 5200, 2); his /= his.std(); hiss = his * (.020 + .012 * np.sin(2 * np.pi * .7 * t + 1) + .05 * np.exp(-t / .12) + .05 * np.exp(-(t[-1] - t) / .1)) * (1 + .8 * (1 - drop)); beep = .018 * np.sin(2 * np.pi * 1180 * t) * ((t % 2.35 < .07) | ((t + .16) % 2.35 < .07)); y = norm(y * fade * drop, -18) + hiss + beep; e = np.minimum(1, np.minimum(t / .04, (t[-1] - t) / .05)); return y * e
-P = {"julia": (28, .95, radio), "op": (29, .93, close), "abril": (28, 1.05, phone), "guardia": (29, .86, room), "vecina": (28, 1.0, room), "conductor": (29, 1.04, room), "tendero": (29, .98, room), "policia": (29, .9, room), "bombera": (28, .97, phone)}
+P = {"julia": (28, .95, radio), "juliad": (28, .95, close), "op": (29, .93, close), "abril": (28, 1.05, phone), "guardia": (29, .86, room), "vecina": (28, 1.0, room), "conductor": (29, 1.04, room), "tendero": (29, .98, room), "policia": (29, .9, room), "bombera": (28, .97, phone), "hernando": (29, .84, room), "wilson": (29, 1.08, room), "gladys": (28, .92, room), "coordinador": (29, .95, room), "elvira": (28, .88, room)}
 if __name__ == "__main__":
     k = kokoro(); only = sys.argv[1:]; idx = {}
     for i, (who, tx, subt, sp) in L.items():

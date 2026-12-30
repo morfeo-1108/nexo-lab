@@ -26,7 +26,9 @@ func _wall(c: Vector3, s: Vector3, m: Material) -> void:
 
 func _ready() -> void:
 	var th: Dictionary = THEME.get(cid, THEME.facatativa); var W := 12.0; var D := 9.6; var H := 3.7; var wm := NxMats.real(th.wall, 2.4, Color(th.tint)); var fl := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(W, D); fl.mesh = pm; fl.layers = NxPlanarReflector.GROUND_LAYER; ground = NxMats.ground(th.floor, 3.0, .10, Color("b8b2a6")); ground.set_shader_parameter("rain", 0.0); fl.material_override = ground; add_child(fl)
-	_wall(Vector3(0, -.28, 0), Vector3(W + 1, .5, D + 1), wm); if colliders: _floor(W, D); _wall(Vector3(0, H * .5, -D * .5 - .1), Vector3(W + .4, H, .2), wm); _wall(Vector3(-W * .5 - .1, H * .5, 0), Vector3(.2, H, D), wm); _wall(Vector3(W * .5 + .1, H * .5, 0), Vector3(.2, H, D), wm); _wall(Vector3(-1.5, H * .5, D * .5 + .1), Vector3(9.0, H, .2), wm); _wall(Vector3(5.1, H * .5, D * .5 + .1), Vector3(1.8, H, .2), wm); _wall(Vector3(3.6, 3.0, D * .5 + .1), Vector3(1.2, 1.4, .2), wm)
+	_wall(Vector3(0, -.28, 0), Vector3(W + 1, .5, D + 1), wm); 
+	if colliders: _floor(W, D)
+	_wall(Vector3(0, H * .5, -D * .5 - .1), Vector3(W + .4, H, .2), wm); _wall(Vector3(-W * .5 - .1, H * .5, 0), Vector3(.2, H, D), wm); _wall(Vector3(W * .5 + .1, H * .5, 0), Vector3(.2, H, D), wm); _wall(Vector3(-1.5, H * .5, D * .5 + .1), Vector3(9.0, H, .2), wm); _wall(Vector3(5.1, H * .5, D * .5 + .1), Vector3(1.8, H, .2), wm); _wall(Vector3(3.6, 3.0, D * .5 + .1), Vector3(1.2, 1.4, .2), wm)
 	var roof: Material = {"metal": NxMats.real("metal/corrugated_iron_02", 2.0, Color("9b968e")), "concrete": NxMats.real("concrete/concrete_wall_008", 3.0, Color("c8c8c4")), "wood": NxMats.real("wood/weathered_brown_planks", 1.6, Color("8d6e52"))}[th.roof]; _wall(Vector3(0, H + .06, 0), Vector3(W + .4, .12, D + .4), roof)
 	var beam := NxMats.real("wood/weathered_brown_planks", 1.2, Color("7a5d44")) if th.roof == "wood" else NxMats.real("metal/metal_plate", 1.6, Color("6b7476"))
 	for k in 5: var gg := NxGeo.new(); gg.box(Vector3(0, H - .12, -3.9 + k * 1.95), Vector3(W, .2, .14), Color.WHITE, 1.0, 0, true); gg.commit(self, beam, "Beam%d" % k)
