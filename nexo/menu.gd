@@ -44,7 +44,7 @@ func _ui() -> void:
 	fade = ColorRect.new(); fade.color = Color("020507"); fade.set_anchors_preset(Control.PRESET_FULL_RECT); fade.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(fade); create_tween().tween_property(fade, "color:a", 0.0, .9)
 
 func _shade(p: Control, w: float, solid := .25) -> void:
-	var g := Gradient.new(); g.set_color(0, Color(.008, .022, .03, .95)); g.add_point(solid, Color(.008, .022, .03, .9)); g.set_color(1, Color(.008, .022, .03, 0)); var gt := GradientTexture2D.new(); gt.gradient = g; var r := TextureRect.new(); r.texture = gt; r.set_anchors_preset(Control.PRESET_LEFT_WIDE); r.offset_right = w; r.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(r)
+	var g := Gradient.new(); g.set_color(0, Color(.008, .022, .03, .95)); g.set_color(1, Color(.008, .022, .03, 0)); g.add_point(solid, Color(.008, .022, .03, .9)); var gt := GradientTexture2D.new(); gt.gradient = g; var r := TextureRect.new(); r.texture = gt; r.set_anchors_preset(Control.PRESET_LEFT_WIDE); r.offset_right = w; r.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(r)
 
 func _home() -> void:
 	home = Control.new(); home.set_anchors_preset(Control.PRESET_FULL_RECT); home.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(home); _shade(home, 760); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 4); h.position = Vector2(68, 92); home.add_child(h)
