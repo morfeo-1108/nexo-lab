@@ -24,6 +24,7 @@ var thunder: AudioStreamPlayer
 var rain_snd: AudioStreamPlayer
 var now: Dictionary = {}
 var night := 1.0
+var weather_lock := false ## escenas: los valores fijados a mano no regresan al clima
 var _next := 95.0
 var _bolt_t := 9.0
 var _bolt := 0.0
@@ -45,7 +46,7 @@ func set_weather(w: String) -> void: weather = w; auto_weather = false
 
 func _process(d: float) -> void:
 	hour = fposmod(hour + d * time_scale * 24.0 / DAY_SECONDS, 24.0); var to: Dictionary = WEATHER[weather]
-	for k in to: now[k] = move_toward(now[k], to[k], d * (.05 if k == "wet" and to[k] < now[k] else .14) * (3.0 if k == "fog" else 1.0))
+	if not weather_lock: for k in to: now[k] = move_toward(now[k], to[k], d * (.05 if k == "wet" and to[k] < now[k] else .14) * (3.0 if k == "fog" else 1.0))
 	if auto_weather:
 		_next -= d
 		if _next <= 0.0: _next = _rng.randf_range(80, 170); weather = WEATHER.keys()[_rng.randi() % 5]

@@ -71,7 +71,7 @@ func s_extra() -> void: # vistas de cada ciudad: extra=nombre;lado,desde_borde,z
 		var a := q.split(";"); var c := a[1].split_floats(","); await near_(w.city.at([c[0], c[1], c[2]], .3), float(a[2])); w.pl.pitch = float(a[3]); Story.cam_dist = 2.9; await wait(float(a[4]) if a.size() > 4 else .8); await shot(_arg("city") + "_" + a[0], 8)
 
 func s_sigilo() -> void:
-	var p: NxPlayer = w.pl; await near_(Vector3(-27.5, .5, -298), PI * .5 + .45); p.crouched = true; await wait(2.0); ok(w.mis.guards.size() > 0, "%d vigilantes" % w.mis.guards.size()); await shot("20_repetidor_vigilado", 8); var g: NxGuard = w.mis.guards[0]; await near_(g.global_position + g.human.global_basis * Vector3(.4, .1, -6.0), g.human.rotation.y + PI); p.crouched = false; await wait(.7); ok(g.sense > .15, "el vigilante sospecha (%.2f)" % g.sense); await shot("21_vigilante", 6)
+	var p: NxPlayer = w.pl; await near_(Vector3(-44.4, .5, -224), PI * .5 + .45); p.crouched = true; await wait(2.0); ok(w.mis.guards.size() > 0, "%d vigilantes" % w.mis.guards.size()); await shot("20_repetidor_vigilado", 8); var g: NxGuard = w.mis.guards[0]; await near_(g.global_position + g.human.global_basis * Vector3(.4, .1, -6.0), g.human.rotation.y + PI); p.crouched = false; await wait(.7); ok(g.sense > .15, "el vigilante sospecha (%.2f)" % g.sense); await shot("21_vigilante", 6)
 
 func s_drive() -> void:
 	var p: NxPlayer = w.pl; p.global_position = w.car.global_position + Vector3(-1.9, .3, .4); p.yaw = -1.0; await wait(.8); await shot("30_carro", 6); await tap("nx_car"); ok(w.driving, "sube al carro"); w.car.global_position = Vector3(w.city.hw * .3, .5, w.car.global_position.z - 6.0); await wait(.6); var z: Vector3 = w.car.global_position; await hold(["nx_fwd"], 2.6); ok(w.car.kmh() > 15, "conduce a %d km/h" % int(w.car.kmh())); await shot("31_conduce", 6); free_(["nx_fwd"]); await hold(["nx_back"], 2.2); free_(["nx_back"]); ok(w.car.global_position.distance_to(z) > 6, "recorrió %.0f m" % w.car.global_position.distance_to(z)); await tap("nx_car"); await wait(.6); ok(not w.driving and not p.locked, "baja del carro"); await tap("nx_map"); await wait(.3); w._tab(false); await shot("33_mapa_ciudad", 3); await tap("nx_map")
@@ -93,8 +93,8 @@ func s_alta() -> void: # calidad alta: SDFGI, MSAA y desenfoque activos
 	await wait(.6); await shot(_arg("n", "arranque") + "_" + _arg("city"), 6); var h: PhysicsDirectSpaceState3D = w.get_viewport().world_3d.direct_space_state; var q := PhysicsRayQueryParameters3D.create(w.pl.global_position + Vector3(0, 1.5, 0), w.pl.cam.global_position, 1); q.exclude = [w.pl.get_rid()]; ok(h.intersect_ray(q).is_empty(), "la cámara de arranque queda dentro del espacio (%.1f m)" % w.pl.global_position.distance_to(w.pl.cam.global_position))
 
 func s_ruta() -> void: # camina sin teletransportes por las vías reales; se ejecuta sin pantalla
-	var p: NxPlayer = w.pl; Input.action_press("nx_fwd"); Input.action_press("nx_sprint"); var laps: Array = w.traffic.cars.filter(func(c: Dictionary) -> bool: return c.has("s")).map(func(c: Dictionary) -> float: return c.s)
-	for t in [["la caja del Parque Principal", w.city.at([1, 101.8, -79])], ["la puerta de la catedral", Vector3(150.5, .3, -67.5)], ["la Alcaldía", Vector3(200, .3, -130)], ["el andén de la estación", Vector3(-17.5, .3, -60)], ["la reja del repetidor", w.city.at([-1, 17.0, -304.0])], ["el taller", w.city.at([1, 2.0, -130])]]:
+	var p: NxPlayer = w.pl; Input.action_press("nx_fwd"); Input.action_press("nx_sprint"); var laps: Array = w.traffic.cars.filter(func(c: Dictionary) -> bool: return c.has("pts")).map(func(c: Dictionary) -> float: return c.s)
+	for t in [["la caja del Parque Principal", w.city.at([1, 101.8, -79])], ["la puerta de la catedral", Vector3(150.5, .3, -67.5)], ["la Alcaldía", Vector3(200, .3, -130)], ["la estación", Vector3(-13.4, .3, -86)], ["la reja del repetidor", w.city.at([-1, 34.0, -231.0])], ["el taller", w.city.at([1, 2.0, -130])]]:
 		var r := NxFaca.route(Vector2(p.global_position.x, p.global_position.z), Vector2(t[1].x, t[1].z)); var ok_ := true; var tot := 0.0; var fr := 0
 		for q in r:
 			var last := p.global_position; var stuck := 0; var g := 0
@@ -107,7 +107,95 @@ func s_ruta() -> void: # camina sin teletransportes por las vías reales; se eje
 		if not ok_: p.global_position = t[1] + Vector3(0, .4, 0)
 	free_(["nx_fwd", "nx_sprint"]); var i := 0; var mv := 0
 	for c in w.traffic.cars:
-		if not c.has("s"): continue
+		if not c.has("pts"): continue
 		if float(c.v) > 1.0 or absf(float(c.s) - float(laps[i])) > 60.0: mv += 1
 		i += 1
-	ok(mv >= w.traffic.cars.filter(func(c: Dictionary) -> bool: return c.has("s")).size() - 1, "%d carros circulan por el centro" % mv)
+	ok(mv >= w.traffic.cars.filter(func(c: Dictionary) -> bool: return c.has("pts")).size() - 1, "%d carros circulan por el centro" % mv)
+
+func _lane(r: PackedVector2Array, i: int) -> float: # en doble vía se corre a su derecha; en un sentido va al centro
+	if i < 1 or r.size() < 2: return 0.0
+	var m := (r[i - 1] + r[i]) * .5; for e in NxFaca.town().edges: if int(e[4]) >= 1 and (e[8] as Rect2).grow(1.0).has_point(m): for k in e[6].size() - 1: if Geometry2D.get_closest_point_to_segment(m, e[6][k], e[6][k + 1]).distance_to(m) < .5: return 0.0 if int(e[2]) == 1 else minf(1.6, float(e[3]) * .22)
+	return 0.0
+
+func _clear_(c: NxVehicle, f: Vector2, s: float, far: float) -> bool:
+	var h := .55 if c.car.two() else 1.15; var sp := c.get_world_3d().direct_space_state
+	for e: float in [-h, 0.0, h]: var o := c.global_position + Vector3(-f.y, 0, f.x) * (s + e) + Vector3(0, .75, 0); var q := PhysicsRayQueryParameters3D.create(o, o + Vector3(f.x, 0, f.y) * far); q.exclude = [c.get_rid()]; if not sp.intersect_ray(q).is_empty(): return false
+	return true
+
+## Ruta por calzada corrida a la derecha donde hay doble vía.
+func _path(c: NxVehicle, g: Vector3) -> PackedVector2Array:
+	var r := NxFaca.route(Vector2(c.global_position.x, c.global_position.z), Vector2(g.x, g.z), true); var o := PackedVector2Array()
+	for i in r.size():
+		var t := (r[mini(i + 1, r.size() - 1)] - r[maxi(i - 1, 0)]).normalized(); o.append(r[i] + (Vector2(-t.y, t.x) * _lane(r, i) if i > 1 and i < r.size() - 2 else Vector2.ZERO))
+	return o
+
+## Piloto de prueba: maneja con las mismas teclas del jugador siguiendo la ruta del radar hasta `g`.
+func _pilot(g: Vector3, secs: float) -> bool:
+	var c: NxVehicle = w.car; var r := _path(c, g); var s := 0.0; var t := 0.0; var still := 0.0; var back := 0.0; var tilt := 0.0; var top := 0.0; var side := 0.0; var dodge := 0.0; var dt := get_physics_process_delta_time(); var plan := 0.0; var rest := 0.0; var keys := ["nx_fwd", "nx_back", "nx_left", "nx_right", "nx_jump"]; var nrep := 0
+	while t < secs:
+		var p := Vector2(c.global_position.x, c.global_position.z); var v := c.kmh() / 3.6; var gd := p.distance_to(Vector2(g.x, g.z)); if gd < 7.5 and c.kmh() < 3.0: free_(keys); print("     llegó en %d s, %d km/h máx, inclinación máx %.2f, %d recálculos" % [roundi(t), roundi(top), tilt, nrep]); return true
+		var L := NxTraffic._len(r); var best := 1e9; var bs := s
+		for k in 24: var q := minf(s + k * .8, L); var d := NxTraffic._at(r, q).distance_to(p); if d < best: best = d; bs = q
+		s = bs; plan += dt; if best > 7.0 and plan > 5.0: r = _path(c, g); s = 0.0; plan = 0.0; nrep += 1; await get_tree().physics_frame; continue
+		var to := NxTraffic._at(r, minf(s + 4.0 + v * .55, L)) - p; if gd < 9.0: to = Vector2(g.x, g.z) - p
+		var bend := absf((NxTraffic._at(r, minf(s + 7.0 + v, L)) - NxTraffic._at(r, minf(s + 4.0 + v, L))).angle_to(NxTraffic._at(r, minf(s + 14.0 + v * 1.6, L)) - NxTraffic._at(r, minf(s + 11.0 + v * 1.6, L)))); var f := Vector2(-c.global_basis.z.x, -c.global_basis.z.z).normalized(); dodge = maxf(0.0, dodge - dt)
+		if gd > 9.0 and dodge <= .5 and not _clear_(c, f, 0.0, 4.0 + v * 1.0): for q: float in [-1.6, 1.6, -2.6, 2.6, -3.6]: if _clear_(c, f, q, 9.0): side = q; dodge = 1.1; break
+		if dodge > 0.0: to = f * 7.0 + Vector2(-f.y, f.x) * side
+		var an := f.angle_to(to); free_(keys); var want := 36.0; if absf(an) > .3 or bend > .4: want = 13.0
+		if absf(an) > .9: want = 8.0
+		if dodge > 0.0: want = minf(want, 12.0)
+		if gd < 26.0: want = minf(want, 14.0)
+		if gd < 6.5: want = 0.0
+		if back > 0.0: back -= dt; Input.action_press("nx_back"); Input.action_press("nx_left" if an > 0.0 else "nx_right")
+		else:
+			if absf(an) > .03: Input.action_press("nx_right" if an > 0.0 else "nx_left", clampf(absf(an) * 2.2, .1, 1.0))
+			if c.kmh() < want: Input.action_press("nx_fwd", .75)
+			elif c.kmh() > want + 5.0 or want == 0.0: Input.action_press("nx_jump")
+		still = still + dt if c.kmh() < 1.5 else 0.0; if still > 5.0: still = 0.0; back = 2.2
+		rest -= dt; if absf(an) > 1.5 and back <= 0.0 and rest <= 0.0 and dodge <= 0.0 and v < 3.0: back = 1.5; rest = 4.2 # vuelta en tres tiempos
+		if _arg("traza") != "" and int(t * 60.0) % 240 == 0: print("     t%d pos %s v %.0f ang %.2f s %.0f/%.0f desvío %.1f quiere %.0f esquive %.1f cuidado %.2f" % [int(t), str(p.snapped(Vector2(.1, .1))), c.kmh(), an, s, L, best, want, dodge, w.jobs.care])
+		tilt = maxf(tilt, 1.0 - c.global_basis.y.y); top = maxf(top, c.kmh()); t += dt; await get_tree().physics_frame
+	free_(keys); print("     no llegó: ", c.global_position, " → ", g); return false
+
+func s_rebusque() -> void: # domicilio en moto y carrera en carro, sin teletransportes durante el servicio
+	var p: NxPlayer = w.pl; await wait(1.0); ok(w.rides.size() == 2, "carro y moto junto a la base"); w.jobs.rng.seed = 5; w.jobs.cash = 0
+	for k in 2:
+		var v: NxVehicle = w.rides[1 - k]; await near_(v.global_position - v.global_basis.x * 1.3 + Vector3(0, .3, 0)); await wait(.4); await tap("nx_car"); await wait(.6); ok(w.driving and w.car == v, "sube a " + ("la moto" if k == 0 else "el carro")); var a0: int = w.jobs.cash
+		await tap("nx_job"); await wait(.3); ok(w.jobs.on and w.jobs.stage == 1, "pedido: " + w.jobs.text); var r1: bool = await _pilot(w.jobs.goal, float(_arg("t1", "500"))); await wait(9.0); ok(r1 and w.jobs.stage == 2, "recogido: " + w.jobs.text)
+		if not r1: await tap("nx_job"); await tap("nx_car"); continue
+		if k == 0: ok(v.car._box != null and v.car._box.visible, "la caja va en la parrilla")
+		else: ok(is_instance_valid(w.jobs.pax) and w.jobs.pax.get_parent() == v, "el pasajero va sentado")
+		var r2: bool = await _pilot(w.jobs.goal, 600.0); var cz: float = w.jobs.care; await wait(5.0); ok(r2 and w.jobs.cash > a0, "cobró %s (cuidado %d %%)" % [NxJobs.pesos(int(w.jobs.cash) - a0), roundi(cz * 100)]); await tap("nx_job"); ok(not w.jobs.on, "termina el turno"); await tap("nx_car"); await wait(.3); ok(not w.driving and w.pl.human.mount.is_empty(), "se baja")
+
+func _cam(pos: Vector3, look: Vector3) -> void: w.pl.focus = {"pos": pos, "look": look}; w.pl._w = 1.0
+
+func s_vida() -> void: # la ciudad viva: ventas, perros, tráfico, moto y domicilio
+	var c: NxFaca = w.city; var p: NxPlayer = w.pl; w.help.visible = false; p.locked = true; var best: Array = []; var bd := 1e9
+	await near_(Vector3(140, .4, -96)); c.prepare(p.global_position, 130.0); await wait(3.0)
+	for s in c.stands(): var d := (s[0] as Vector3).distance_to(p.global_position); if d < bd: bd = d; best = s
+	var o: Vector3 = best[0]; var b := Basis(Vector3.UP, float(best[1])); await near_(o + b * Vector3(.9, .25, 1.5)); p.human.rotation.y = float(best[1]) + .4; await wait(2.0); _cam(o + b * Vector3(3.6, 1.55, 3.4), o + b * Vector3(-.3, .9, 0)); await wait(.3); await shot("v_venta")
+	var n := 0
+	for s in c.stands(): if n < 3 and s[0] != o and int(s[2]) != int(best[2]): n += 1; var q: Vector3 = s[0]; var e := Basis(Vector3.UP, float(s[1])); await near_(q + e * Vector3(5, .3, 1.2)); await wait(1.6); _cam(q + e * Vector3(3.2, 1.6, 3.6), q + Vector3(0, .9, 0)); await wait(.2); await shot("v_venta%d" % n)
+	var g: NxDog = w.traffic.dogs[0].op; g.position = p.global_position + Vector3(2, -.1, 1); await wait(3.0); _cam(g.global_position + Vector3(1.8, .9, 1.9), g.global_position + Vector3(0, .35, 0)); await shot("v_perro")
+	for m in ["moto_trabajo", "buseta", "intermunicipal", "bicicleta", "taxi_base", "camion_reparto"]:
+		var t: Dictionary = {}; for q in w.traffic.cars: if (q.vis as NxCar).model == m and q.node.visible: t = q
+		if t.is_empty(): print("sin ", m); continue
+		await near_(t.node.global_position + t.node.global_basis.x * 9.0 + Vector3(0, .5, 0)); await wait(.6); var x: Node3D = t.node; var L := float(t.sp.len); var f := -x.global_basis.z; _cam(x.global_position + f * (L * .62 + 2.6) + x.global_basis.x * (1.7 + L * .3) + Vector3(0, 1.75, 0), x.global_position + Vector3(0, .95, 0)); await get_tree().process_frame; await shot("v_" + m, 2)
+	p.focus = null; p.locked = false; var v: NxVehicle = w.rides[1]; await near_(v.global_position - v.global_basis.x * 1.3 + Vector3(0, .3, 0)); await wait(1.0); await shot("v_moto_parqueada"); await tap("nx_car"); await wait(.8); w.jobs.rng.seed = 5; await tap("nx_job"); await wait(1.0); await hold(["nx_fwd"], 2.6); await shot("v_moto"); free_(["nx_fwd"]); w.jobs._go(); await wait(.6); v.car.box(true); await hold(["nx_fwd"], 1.2); await shot("v_domicilio"); free_(["nx_fwd"]); await tap("nx_map"); await wait(.8); await shot("v_mapa"); await tap("nx_map")
+
+func s_fuga() -> void: # memoria con partes apagadas: quita=perros,vendedores,motos,carros,gente
+	var q := _arg("quita"); if "perros" in q: for g in w.traffic.dogs: g.op.queue_free()
+	if "perros" in q: w.traffic.dogs.clear()
+	if "vendedores" in q: for s in w.traffic.sellers: s.op.queue_free()
+	if "vendedores" in q: w.traffic.sellers.clear()
+	if "motos" in q: for c in w.traffic.cars.duplicate(): if (c.vis as NxCar).two(): w.traffic.cars.erase(c); c.node.queue_free()
+	if "carros" in q: for c in w.traffic.cars.duplicate(): w.traffic.cars.erase(c); c.node.queue_free()
+	if "gente" in q: for c in w.traffic.peds: c.op.queue_free()
+	if "gente" in q: w.traffic.peds.clear()
+	if "mapa" in q: w.radar.queue_free(); w.radar = null
+	if "dibuja" in q:
+		for i in 14:
+			for k in 5: await get_tree().process_frame
+			var f := FileAccess.open("/proc/self/statm", FileAccess.READ); print("PASS dibujado ", i * 5, " cuadros, RSS ", int(f.get_line().split(" ")[1]) / 256, " MB, t ", Time.get_ticks_msec() / 1000)
+		return
+	for i in 9: await wait(2.0); print("PASS mem ", OS.get_static_memory_usage() / 1048576, " vram ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576, " tex ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576, " t ", Time.get_ticks_msec() / 1000)

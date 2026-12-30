@@ -66,7 +66,7 @@ func _archive() -> void:
 	var bk := NxUI.button(archive, "Volver", func() -> void: _open(false), 16, false); bk.position = Vector2(56, 652); bk.custom_minimum_size = Vector2(120, 38)
 	list = VBoxContainer.new(); list.position = Vector2(56, 104); list.custom_minimum_size = Vector2(286, 0); list.add_theme_constant_override("separation", 7); archive.add_child(list)
 	for i in Story.data.campaigns.size(): var c: Dictionary = Story.data.campaigns[i]; NxUI.button(list, "%s    %s\n        %s" % [c.num, c.name, c.city], _pick.bind(i), 17)
-	NxUI.button(list, "Personajes", _cast, 17); NxUI.button(list, "Los 47 minutos", _chain, 17)
+	NxUI.button(list, "Personajes", _cast, 17); NxUI.button(list, "Los 47 minutos", _chain, 17); NxUI.button(list, "Créditos", _credits, 17)
 	var sc := ScrollContainer.new(); sc.position = Vector2(378, 100); sc.size = Vector2(560, 590); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; archive.add_child(sc); body = VBoxContainer.new(); body.custom_minimum_size = Vector2(540, 0); body.add_theme_constant_override("separation", 7); sc.add_child(body)
 
 func _open(on: bool) -> void:
@@ -114,6 +114,10 @@ func _chain() -> void:
 	for c in Story.data.campaigns: for m in c.missions: all.append([int(m.minute), m.id, c.city])
 	all.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
 	for r in all: _txt("%s   %s, %s" % [Story.clock(r[0]), _name(r[1]), r[2]], 15, Story.CYAN if r[1] in done else Color("9bb0b6"), "jetbrains-mono-latin-400-normal")
+
+func _credits() -> void:
+	_clear(); _txt("Créditos", 29, Color("eef4f3"), "Sora"); _txt("Recursos de terceros usados con su licencia. La lista completa va en LICENSES.md.", 17, Color("d5e0e2"))
+	for q in [["Facatativá real", "Construcciones y pisos: Agencia Catastral de Cundinamarca. Cartografía 1:1.000: IGAC. Nombres y sentidos de las vías: © colaboradores de OpenStreetMap (ODbL)."], ["Personas", "Microsoft Rocketbox (MIT)."], ["Motos y bicicleta", "drydoctoregg, harish58, stevelamuerte y patrakeevasveta (CC BY 4.0)."], ["Buseta, camión, taxi y compacto", "nokillnando, mekanismo, solid3ddd y GraveDiggerMonsterTruck (CC BY 4.0). Modificados: sin emblemas y recoloreados."], ["Bus intermunicipal y adaptación de las mallas", "Bogotown, Julián Núñez y colaboradores (MIT)."], ["Perros", "«Dog rigged», Nyilonelycompany (CC BY 4.0), animados por Bogotown."], ["Carros, objetos y texturas", "Innerscene, Poly Haven y ambientCG (CC0)."]]: _txt(q[0], 20, Story.CYAN); _txt(q[1], 16, Color("d5e0e2"))
 
 func _to(s: String) -> void:
 	var tw := create_tween(); tw.tween_property(fade, "color:a", 1.0, .35); tw.tween_callback(func() -> void: RenderingServer.global_shader_parameter_set("nx_power", Vector4.ONE); Story.go(s))

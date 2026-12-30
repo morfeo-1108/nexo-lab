@@ -8,6 +8,8 @@ var city: NxCity
 var atm: NxAtmosphere
 var traffic: NxTraffic
 var car: NxVehicle
+var rides: Array[NxVehicle] = [] ## lo que se puede conducir: carro y moto
+var jobs: NxJobs
 var driving := false
 var env: Environment
 var refl: NxPlanarReflector
@@ -140,9 +142,10 @@ func _end_talk() -> void:
 
 # --- ciudad ----------------------------------------------------------------
 func _city() -> void:
-	var b: Array = city.spec.base_at; atm = NxAtmosphere.new(); atm.setup(city, env, refl, str(city.spec.weather), Story.hour); add_child(atm); traffic = NxTraffic.new(city, pl); add_child(traffic); var md: String = {"facatativa": "car_pickup", "bogota": "car_hatchback", "medellin": "car_suv", "cali": "car_sedan", "cartagena": "car_hatchback", "santa_marta": "car_pickup"}[id]; car = NxVehicle.new(city, md, Color("70787a") if id == "facatativa" else Color("8a9396")); add_child(car); car.position = Vector3(float(b[0]) * (city.hw - 1.9), .5, float(b[2]) - 8.5); _props(); var t := term_pos(); _terminal(t); _thing(t + Vector3(.7, 0, 0), 1.6, "Abrir contratos", _open_term)
+	var b: Array = city.spec.base_at; atm = NxAtmosphere.new(); atm.setup(city, env, refl, str(city.spec.weather), Story.hour); add_child(atm); traffic = NxTraffic.new(city, pl); add_child(traffic); var md: String = {"facatativa": "car_pickup", "bogota": "car_hatchback", "medellin": "car_suv", "cali": "car_sedan", "cartagena": "car_hatchback", "santa_marta": "car_pickup"}[id]; car = NxVehicle.new(city, md, Color("70787a") if id == "facatativa" else Color("8a9396")); add_child(car); car.position = Vector3(float(b[0]) * (city.hw - 1.9), .5, float(b[2]) - 8.5); rides = [car]; _props(); var t := term_pos(); _terminal(t); _thing(t + Vector3(.7, 0, 0), 1.6, "Abrir contratos", _open_term)
 	_thing(door_pos() + Vector3(-float(b[0]) * .4, 0, 0), 2.4 if id == "bogota" else 1.9, "Entrar a %s" % str(city.spec.base) if id != "bogota" else "Entrar al cuartel", _enter_hq)
 	if id == "bogota": _wind()
+	if city is NxFaca: var mt := NxVehicle.new(city, "moto_trabajo", Color("a81d18")); add_child(mt); mt.position = car.position + Vector3(float(b[0]) * .4, 0, -5.4); rides.append(mt); jobs = NxJobs.new(self); add_child(jobs)
 
 func term_pos() -> Vector3: var b: Array = city.spec.base_at; return city.at([b[0], 1.7, float(b[2]) + 9.0])
 
@@ -151,6 +154,18 @@ func apply_dark(show: bool) -> void:
 	var m := Vector4.ONE
 	for d in Campaign.dark.get(id, []): m[int(d)] = 0.0
 	city.mask = m; if show: banner("Sector sin energía", "Las luces y las cámaras de esa zona quedan fuera.")
+
+## Destino vigente: el del trabajo en curso o el de la misión.
+func aim() -> Vector3: return jobs.goal if jobs and jobs.on else mis.goal
+
+## Compra en el puesto ambulante más cercano.
+func _shop() -> void:
+	var s := traffic.shop(pl.global_position); if s.is_empty(): return
+	var it: Array = NxStreet.SELL[int(s[1])]; near = {"dist": 1.0, "t": {"text": "Comprar %s, %s" % [it[0], NxJobs.pesos(it[1])], "cb": _buy.bind(s[0], it)}}
+
+func _buy(h: NxHuman, it: Array) -> void:
+	var v := h.global_position - pl.global_position; pl.human.rotation.y = atan2(-v.x, -v.z); h.rotation.y = atan2(v.x, v.z); var ok := jobs.pay(int(it[1])); if ok: pl.boost = 90.0; h.act("work_mid", 0.0, 1.6)
+	jobs._say("Vendedora" if h.female() else "Vendedor", "Con mucho gusto, veci. Que lo disfrute." if ok else "Son %s, veci. Con un domicilio o una carrera los hace." % NxJobs.pesos(it[1])); ping()
 
 func _wind() -> void: city.gate.capsules.append([func() -> Vector3: return pl.global_position + Vector3(0, .3, 0), func() -> Vector3: return pl.global_position + Vector3(0, 1.6, 0), .36])
 
@@ -171,9 +186,16 @@ func _props() -> void:
 	var wood := NxMats.pbr("fabric", .8, Color("a8814f"), .95, false); var r := RandomNumberGenerator.new(); r.seed = 5; var t := term_pos()
 	for i in 7: var s := r.randf_range(.36, .52); var p := NxProp.new(Vector3(s, s * .8, s), wood, 5.0, true); add_child(p); p.position = Vector3(t.x + (i % 2) * .6, .45 + (i / 4) * .5, t.z + 7.5 + (i % 4) * .62); p.rotation.y = r.randf() * .5
 
+func _nearest() -> NxVehicle:
+	var o := car; for v in rides: if v.global_position.distance_to(pl.global_position) < o.global_position.distance_to(pl.global_position): o = v
+	return o
+
 func _drive(on: bool) -> void:
-	if on: pl.locked = true; driving = true; (pl.get_node("Shape") as CollisionShape3D).disabled = true; pl.reparent(car); pl.position = car.seat; pl.human.rotation.y = 0; pl.human.mod.foot_ik = false; pl.human.sit_now(); car.set_driving(true)
+	if on:
+		car = _nearest(); pl.locked = true; driving = true; (pl.get_node("Shape") as CollisionShape3D).disabled = true; pl.reparent(car); pl.position = car.seat; pl.human.rotation.y = 0; pl.human.mod.foot_ik = false; pl.human.sit_now(); car.set_driving(true)
+		if car.car.two(): pl.reparent(car.car); pl.transform = Transform3D.IDENTITY; pl.human.position.y = 0.0; pl.human.ride(car.car.sp().mount, 0.0, Color("dfe2e4"))
 	else:
+		if car.car.two(): pl.human.unride()
 		driving = false; car.set_driving(false); pl.reparent(self); pl.global_position = car.global_position - car.global_basis.x * 1.55 + Vector3(0, .25, 0); pl.global_rotation = Vector3.ZERO; pl.human.seat = ""; pl.human.tree.set("parameters/mode/transition_request", "free"); pl.human.mod.foot_ik = true; (pl.get_node("Shape") as CollisionShape3D).disabled = false; pl.focus = null; pl.locked = false; pl.yaw = car.global_rotation.y
 
 # --- ciclo -----------------------------------------------------------------
@@ -182,13 +204,14 @@ func _process(d: float) -> void:
 	if _busy and _who == null: hint.text = ""
 	if not _busy and not driving and not pause.visible and not mapbox.visible:
 		for t in things: var v: Vector3 = t.pos - pl.global_position; v.y = 0; var q := v.length() * (.2 if t.has("m") else 1.0); if v.length() < t.r and (near.is_empty() or q < near.dist): near = {"dist": q, "t": t}
-		var cd := pl.global_position.distance_to(car.global_position) if car else 99.0; hint.text = mhint if mhint != "" else (("E: " + str(near.t.text)) if not near.is_empty() else ("F: subir al carro" if cd < 3.3 else ""))
+		var cv := _nearest() if car else null; var cd := pl.global_position.distance_to(cv.global_position) if cv else 99.0; if near.is_empty() and jobs: _shop()
+		hint.text = mhint if mhint != "" else (("E: " + str(near.t.text)) if not near.is_empty() else (("F: subir a la moto" if cv.car.two() else "F: subir al carro") if cd < 3.3 else ""))
 	if driving:
-		hint.text = mhint; car.night = atm.night; var b := car.global_basis; var back := (b.z * Vector3(1, 0, 1)).normalized(); var k := clampf(car.kmh() / 90.0, 0, 1); pl.focus = {"pos": car.global_position + back.rotated(Vector3.UP, pl.yaw * .0) * (5.4 + k * 1.6) + Vector3(0, 2.0, 0), "look": car.global_position + Vector3(0, 1.0, 0) - back * 3.0}; pl._w = 1.0
+		hint.text = mhint if mhint != "" or jobs == null or jobs.on or car.kmh() > 25.0 or mis.goal.is_finite() and mis.ob.get("kind", "") == "drive" else "K: trabajar (%s)" % ("domicilios" if car.car.two() else "carreras"); car.night = atm.night; var b := car.global_basis; var back := (b.z * Vector3(1, 0, 1)).normalized(); var k := clampf(car.kmh() / 90.0, 0, 1); pl.focus = {"pos": car.global_position + back.rotated(Vector3.UP, pl.yaw * .0) * ((5.4 if not car.car.two() else 3.7) + k * 1.6) + Vector3(0, 2.0, 0), "look": car.global_position + Vector3(0, 1.0, 0) - back * 3.0}; pl._w = 1.0
 	if atm: atm.time_scale = 1.0; traffic.night = atm.night; info.text = "%s    %s" % [atm.clock(), atm.weather]
 	else: var n := Time.get_time_dict_from_system(); info.text = "%02d:%02d" % [n.hour, n.minute]
-	mhint = ""; bar.visible = progress > .01; bar.value = progress * 100.0; goal_lbl.text = mis.text; sub_lbl.text = mis.sub
-	if radar: radar.speed = car.kmh() if driving else -1.0; radar.sense = mis.sense; radar.goal = mis.goal; map.route_to = mis.goal; big.route_to = mis.goal; map.zoom = lerpf(map.zoom, 1.15 if driving else 1.75, minf(d * 2, 1)); var mk: Array = _marks(); map.marks = mk; big.marks = mk
+	mhint = ""; bar.visible = progress > .01; bar.value = progress * 100.0; var jb := jobs != null and jobs.on; goal_lbl.text = jobs.text if jb else mis.text; sub_lbl.text = jobs.sub if jb else mis.sub
+	if radar: radar.speed = car.kmh() if driving else -1.0; radar.sense = mis.sense; radar.goal = aim(); map.drive = driving; big.drive = driving; map.route_to = aim(); big.route_to = aim(); map.zoom = lerpf(map.zoom, 1.15 if driving else 1.75, minf(d * 2, 1)); var mk: Array = _marks(); map.marks = mk; big.marks = mk
 	_pin_goal()
 	help.modulate.a = clampf(14.0 - _age, 0, 1); if blur: blur.amount = Story.blur
 	if big and big.way.is_finite(): map.way = big.way; _wp.visible = true; _wp.position = big.way + Vector3(0, 30, 0); if Vector2(pl.global_position.x - big.way.x, pl.global_position.z - big.way.z).length() < 5.0: big.way = Vector3.INF
@@ -212,7 +235,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif not near.is_empty(): (near.t.cb as Callable).call()
 	elif e.is_action_pressed("nx_car") and car:
 		if driving: _drive(false)
-		elif not _busy and pl.global_position.distance_to(car.global_position) < 3.3: _drive(true)
+		elif not _busy and pl.global_position.distance_to(_nearest().global_position) < 3.3: _drive(true)
+	elif e.is_action_pressed("nx_job") and jobs: jobs.toggle()
 
 func _close_term() -> void:
 	if station.is_empty(): pl.human.stop_act()
@@ -235,7 +259,7 @@ func _ui() -> void:
 	var l := _shadow(Story.label(hud, nm, 24, Color("eef4f3"), "Sora")); l.position = Vector2(40, 28); info = _shadow(Story.label(hud, "", 17, Color("d5e0e2"))); info.position = Vector2(40, 62)
 	hint = _shadow(Story.label(hud, "", 19, Color("ffffff"))); hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); hint.offset_left = 0; hint.offset_right = 0; hint.offset_top = -92; hint.offset_bottom = -60; hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; say_name = _shadow(Story.label(hud, "", 18, Story.CYAN)); say_name.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); say_name.offset_left = 0; say_name.offset_right = 0; say_name.offset_top = -192; say_name.offset_bottom = -166; say_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; say = _shadow(Story.label(hud, "", 23, Color("ffffff"))); say.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); say.offset_left = 240; say.offset_right = -240; say.offset_top = -164; say.offset_bottom = -100; say.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	speedo = _shadow(Story.label(hud, "", 34, Color("ffffff"), "Sora")); speedo.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); speedo.offset_left = -240; speedo.offset_top = -90; speedo.offset_bottom = -40; speedo.offset_right = -40; speedo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	help = _shadow(Story.label(hud, "WASD caminar    Mayús correr    Ctrl sprint    C agacharse    Espacio saltar\nE usar    F carro    V primera persona    M mapa y viajes    Esc pausa", 16, Color("d5e0e2"))); help.set_anchors_preset(Control.PRESET_TOP_RIGHT); help.offset_left = -640; help.offset_right = -40; help.offset_top = 30; help.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	help = _shadow(Story.label(hud, "WASD caminar    Mayús correr    Ctrl sprint    C agacharse    Espacio saltar\nE usar    F carro o moto    K trabajar    V primera persona    M mapa y viajes    Esc pausa", 16, Color("d5e0e2"))); help.set_anchors_preset(Control.PRESET_TOP_RIGHT); help.offset_left = -640; help.offset_right = -40; help.offset_top = 30; help.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	goal_lbl = NxUI.wrap(_shadow(Story.label(hud, "", 19, Color("f7f3ea"))), 420); goal_lbl.position = Vector2(40, 100); sub_lbl = _shadow(Story.label(hud, "", 16, Story.AMBER)); sub_lbl.position = Vector2(40, 152)
 	bar = ProgressBar.new(); bar.show_percentage = false; bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); bar.offset_left = -130; bar.offset_right = 130; bar.offset_top = -54; bar.offset_bottom = -46; bar.add_theme_stylebox_override("background", NxUI.box(Color(0, 0, 0, .6), Color(0, 0, 0, 0), 0)); bar.add_theme_stylebox_override("fill", NxUI.box(Story.CYAN, Color(0, 0, 0, 0), 0)); bar.visible = false; hud.add_child(bar)
 	ban = VBoxContainer.new(); ban.set_anchors_preset(Control.PRESET_TOP_WIDE); ban.offset_top = 190; ban.offset_left = 0; ban.offset_right = 0; ban.mouse_filter = Control.MOUSE_FILTER_IGNORE; ban.modulate.a = 0; hud.add_child(ban); ban_t = _shadow(Story.label(ban, "", 38, Color.WHITE, "Sora")); ban_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ban_s = _shadow(Story.label(ban, "", 20, Color("e9e2d2"))); ban_s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ban_s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -254,10 +278,10 @@ var _pin: Control
 func _pin_goal() -> void:
 	if _pin == null:
 		_pin = Control.new(); _pin.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.add_child(_pin); _pin.set_meta("d", 0.0); var f: Font = load("res://fonts/Sora.woff2"); _pin.draw.connect(func() -> void: _pin.draw_colored_polygon(PackedVector2Array([Vector2(0, -11), Vector2(9, 0), Vector2(0, 11), Vector2(-9, 0)]), Color(0, 0, 0, .55)); _pin.draw_colored_polygon(PackedVector2Array([Vector2(0, -8), Vector2(6.5, 0), Vector2(0, 8), Vector2(-6.5, 0)]), Story.AMBER); _pin.draw_string_outline(f, Vector2(-40, 30), "%d m" % int(_pin.get_meta("d")), HORIZONTAL_ALIGNMENT_CENTER, 80, 14, 5, Color(0, 0, 0, .7)); _pin.draw_string(f, Vector2(-40, 30), "%d m" % int(_pin.get_meta("d")), HORIZONTAL_ALIGNMENT_CENTER, 80, 14, Color("f7e6c8")))
-	_pin.visible = mis.goal.is_finite() and pl.focus == null
+	_pin.visible = aim().is_finite() and (pl.focus == null or driving)
 	if not _pin.visible: return
-	var g: Vector3 = mis.goal + Vector3(0, 2.1, 0); var sz := hud.size; var c := pl.cam; var b := c.is_position_behind(g); var p := c.unproject_position(g); if b: p = Vector2(sz.x - p.x, sz.y)
-	_pin.position = p.clamp(Vector2(60, 180), sz - Vector2(60, 110)); _pin.set_meta("d", me().distance_to(mis.goal)); _pin.queue_redraw()
+	var g: Vector3 = aim() + Vector3(0, 2.1, 0); var sz := hud.size; var c := pl.cam; var b := c.is_position_behind(g); var p := c.unproject_position(g); if b: p = Vector2(sz.x - p.x, sz.y)
+	_pin.position = p.clamp(Vector2(60, 180), sz - Vector2(60, 110)); _pin.set_meta("d", me().distance_to(aim())); _pin.queue_redraw()
 
 func _tip() -> Label: var ml := _shadow(Story.label(mapbox, "Clic: marcar destino    Clic derecho: mover    Rueda: acercar    M: cerrar", 17, Color("eef4f3"))); ml.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); ml.offset_left = 0; ml.offset_right = 0; ml.offset_top = -56; ml.offset_bottom = -26; ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; return ml
 
@@ -267,8 +291,9 @@ func _tab(national: bool) -> void:
 	nation.visible = national; if big: big.visible = not national; (big.get_meta("tip") as Label).visible = not national
 
 func _marks() -> Array:
-	var b: Array = city.spec.base_at; var m: Array = [[term_pos(), "Terminal de contratos", Story.CYAN], [city.at([b[0], 4, b[2]]), str(city.spec.base), Color("9fd8ff")], [car.global_position, "Carro", Color("d5dcde")]]
-	if mis and mis.goal.is_finite(): m.append([mis.goal, "Objetivo", Story.AMBER])
+	var b: Array = city.spec.base_at; var m: Array = [[term_pos(), "Terminal de contratos", Story.CYAN], [city.at([b[0], 4, b[2]]), str(city.spec.base), Color("9fd8ff")]]
+	for v in rides: m.append([v.global_position, "Moto" if v.car.two() else "Carro", Color("d5dcde")])
+	if mis and aim().is_finite(): m.append([aim(), "Objetivo", Story.AMBER])
 	if mis: for p in mis.points: if not p[1]: m.append([p[0], "", Color("e0c28a")])
 	return m
 

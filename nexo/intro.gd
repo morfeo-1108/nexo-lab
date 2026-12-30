@@ -1,23 +1,25 @@
 extends Node3D
-## Intro narrativo (92 s), renderizado en tiempo real con las ocho técnicas. Espacio, Esc o clic: saltar.
+## Intro narrado (100 s) en Facatativá, renderizado en tiempo real. Dos voces: Julia Moncada por la radio y el técnico del taller. Espacio, Esc o clic: saltar.
 
-const END := 92.0
+const END := 100.0
 const HQ := Vector3(3000, 0, 0)
+## Entrada de cada línea de data/voz.json; la música está compuesta sobre estos tiempos (tools/audio/tiempos.json).
+const VOZ := {"i01": 1.6, "i02": 8.0, "i03": 15.0, "i04": 21.4, "i05": 26.9, "i06": 33.2, "i07": 39.6, "i08": 44.4, "i09": 50.0, "i10": 55.2, "i11": 62.1, "i12": 66.7, "i13": 73.0, "i14": 77.1, "i15": 83.0, "i16": 87.4}
+const HITS := [26.0, 27.6, 29.2, 30.8] ## Bogotá se apaga por distritos
+var glow: ShaderMaterial
+var dog: NxDog
+var atm: NxAtmosphere
 var t := 0.0
 var city: NxCity
 var hq: NxHQ
 var op: NxHuman
-var abril: NxHuman
 var cam: Camera3D
 var refl: NxPlanarReflector
-var rain: NxRain
 var we: WorldEnvironment
-var env_city: Environment
 var env_hq: Environment
 var key_light: OmniLight3D
 var flash: DirectionalLight3D
 var score: AudioStreamPlayer
-var rain_snd: AudioStreamPlayer
 var hum: AudioStreamPlayer
 var line: Label
 var tag: Label
@@ -34,25 +36,28 @@ var _step_phase := 0.0
 
 # [inicio, pos0, mira0, fov0, pos1, mira1, fov1]
 const SHOTS := [
-	[0.0, Vector3(116, 19, -196), Vector3(152, 6, -64), 50.0, Vector3(130, 9.5, -160), Vector3(151, 8, -64), 46.0],
-	[14.0, Vector3(-26, 74, 92), Vector3(20, 10, -170), 56.0, Vector3(-20, 70, 66), Vector3(18, 12, -180), 52.0],
-	[30.0, Vector3(141.1, .8, -136), Vector3(148.6, 2.0, -118), 44.0, Vector3(142.3, .95, -124), Vector3(150.6, 3.6, -102), 50.0],
-	[42.0, Vector3(116.0, 1.75, -89.6), Vector3(113.0, 1.15, -91.7), 46.0, Vector3(115.3, 1.65, -90.0), Vector3(113.0, 1.2, -91.6), 40.0],
-	[52.0, Vector3(0, 60, 0), Vector3(0, 60, -10), 50.0, Vector3(0, 60, 0), Vector3(0, 60, -10), 50.0],
-	[63.4, Vector3(3004.6, 2.4, 3.9), Vector3(2998.2, 1.1, -3.6), 58.0, Vector3(3002.6, 1.95, 2.0), Vector3(2997.6, 1.15, -3.8), 52.0],
-	[76.0, Vector3(2997.9, 1.62, -1.2), Vector3(2996.2, 1.25, -3.6), 44.0, Vector3(2997.4, 1.56, -1.9), Vector3(2996.1, 1.3, -3.6), 40.0]]
-var faca: NxCity
+	[0.0, Vector3(90, 32, -212), Vector3(150, 9, -66), 50.0, Vector3(121, 13, -152), Vector3(151, 9, -64), 44.0],
+	[19.0, Vector3(-22, 47, -338), Vector3(22, 17, 100), 50.0, Vector3(-13, 41, -286), Vector3(24, 20, 130), 42.0],
+	[38.4, Vector3(41.5, 1.05, -152.6), Vector3(33, 1.35, -153.4), 42.0, Vector3(43.0, 1.2, -152.4), Vector3(36, 1.45, -153.2), 46.0],
+	[48.5, Vector3(-49, 1.3, -214), Vector3(-63, 7, -240), 50.0, Vector3(-55.5, 1.5, -225), Vector3(-66, 13, -245), 46.0],
+	[54.0, Vector3(0, 60, 0), Vector3(0, 60, -10), 50.0, Vector3(0, 60, 0), Vector3(0, 60, -10), 50.0],
+	[71.5, Vector3(3004.6, 2.4, 3.9), Vector3(2998.2, 1.1, -3.6), 58.0, Vector3(3002.6, 1.95, 2.0), Vector3(2997.6, 1.15, -3.8), 52.0],
+	[82.0, Vector3(2997.9, 1.62, -1.2), Vector3(2996.2, 1.25, -3.6), 44.0, Vector3(2997.4, 1.56, -1.9), Vector3(2996.1, 1.3, -3.6), 38.0]]
+const SKY := {0: [6.25, "nublado", 1.5], 1: [23.2, "nublado", 1.0], 2: [5.7, "nublado", 1.8], 3: [5.6, "nublado", 2.2]} ## hora, clima y densidad de niebla
+var faca: NxFaca
 var env_faca: Environment
 
 func _ready() -> void:
-	faca = NxCity.make("facatativa"); add_child(faca); city = NxCity.make("bogota"); add_child(city); city.visible = false; hq = NxBase.new("facatativa"); hq.position = HQ; add_child(hq); hq.visible = false
-	op = NxHuman.new(); op.idle = "idle_neutral_01"; add_child(op); 
-	cam = Camera3D.new(); cam.far = 1500; cam.near = .08; add_child(cam); cam.current = true
-	rain = NxRain.new(); add_child(rain); refl = NxPlanarReflector.new(); add_child(refl); refl.add_material(city.ground); refl.add_material(faca.ground); refl.add_material(hq.ground)
-	env_city = NxEnv.city(city.spec); env_hq = NxEnv.hq(); env_hq.volumetric_fog_density = .012; env_hq.ambient_light_energy = .42; env_faca = NxEnv.city(faca.spec); we = WorldEnvironment.new(); we.environment = env_city; add_child(we); Story.apply_quality(env_hq, null, null); Story.apply_quality(env_faca, null, null); Story.apply_quality(env_city, refl, rain)
+	cam = Camera3D.new(); cam.far = 4200; cam.near = .08; add_child(cam); cam.position = SHOTS[0][1]; cam.current = true
+	faca = NxCity.make("facatativa") as NxFaca; faca.pins = [Vector3(-13, 0, -286), Vector3(36, 0, -153), Vector3(-60, 0, -236)]; add_child(faca); faca.prepare(cam.position, faca.radius); city = faca; hq = NxBase.new("facatativa"); hq.position = HQ; add_child(hq); hq.visible = false
+	op = NxHuman.new(); op.idle = "idle_neutral_01"; add_child(op); dog = NxDog.new(1, .86); add_child(dog); dog.visible = false
+	refl = NxPlanarReflector.new(); add_child(refl); refl.add_material(faca.ground); refl.add_material(hq.ground)
+	env_hq = NxEnv.hq(); env_hq.volumetric_fog_density = .012; env_hq.ambient_light_energy = .42; env_faca = NxEnv.city(faca.spec); we = WorldEnvironment.new(); we.environment = env_faca; add_child(we)
+	atm = NxAtmosphere.new(); atm.setup(faca, env_faca, refl, "nublado", 6.25); atm.auto_weather = false; atm.time_scale = 0.0; add_child(atm); Story.apply_quality(env_hq, null, null); Story.apply_quality(env_faca, refl, atm.rain)
+	var gm := MeshInstance3D.new(); var gq := QuadMesh.new(); gq.size = Vector2(2700, 560); gm.mesh = gq; gm.position = Vector3(260, 215, 3050); gm.rotation.y = PI; glow = ShaderMaterial.new(); glow.shader = load("res://shaders/resplandor.gdshader"); gm.material_override = glow; gm.name = "Bogota"; gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(gm)
 	key_light = OmniLight3D.new(); key_light.light_color = Color("9fc6d8"); key_light.light_energy = 1.1; key_light.omni_range = 6.0; key_light.light_volumetric_fog_energy = 0; add_child(key_light)
 	flash = DirectionalLight3D.new(); flash.light_color = Color("cfe0ff"); flash.light_energy = 0; flash.rotation_degrees = Vector3(-50, 70, 0); flash.visible = false; add_child(flash)
-	city.set_power(Vector4.ONE); faca.set_power(Vector4.ONE); _sound(); _ui()
+	_sound(); _ui()
 	for a in OS.get_cmdline_user_args(): if a.begins_with("t="): t = float(a.substr(2)); score.seek(t) # salto para pruebas
 	_apply(0.0)
 
@@ -60,8 +65,8 @@ func _player(n: String, db: float, loop := false) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new(); var s: AudioStreamOggVorbis = load("res://audio/%s.ogg" % n); s.loop = loop; p.stream = s; p.volume_db = db; add_child(p); return p
 
 func _sound() -> void:
-	score = _player("intro_score", -3); score.play(); rain_snd = _player("rain", -13, true); rain_snd.play(); hum = _player("hq_hum", -60, true); hum.play()
-	for n in ["thunder", "key", "step", "power_down"]: var p := _player(n, {"thunder": -4, "key": -8, "step": -14, "power_down": -5}[n]); p.name = "s_" + n; p.max_polyphony = 3
+	score = _player("intro_score", -4); score.play(); hum = _player("hq_hum", -60, true); hum.play()
+	for n in ["key", "step", "power_down"]: var p := _player(n, {"key": -8, "step": -14, "power_down": -9}[n]); p.name = "s_" + n; p.max_polyphony = 3
 
 func _sfx(n: String) -> void: (get_node("s_" + n) as AudioStreamPlayer).play()
 
@@ -106,58 +111,52 @@ func _apply(d: float) -> void:
 	cam.position = (a[1] as Vector3).lerp(a[4], us) + Vector3(sin(t * .9), sin(t * 1.27), 0) * .012; cam.look_at((a[2] as Vector3).lerp(a[5], us)); cam.fov = lerpf(a[3], a[6], us)
 	if i != _shot: _shot = i; _enter(i)
 	_power(); _actors(i, d); _text(); _light(d)
-	var bk := 0.0; bk = maxf(bk, 1.0 - clampf(t / 2.4, 0, 1)); for k in range(1, SHOTS.size()): if k != 1: bk = maxf(bk, 1.0 - clampf(absf(t - float(SHOTS[k][0])) / .45, 0, 1))
+	var bk := 0.0; bk = maxf(bk, 1.0 - clampf((t - 5.6) / 2.6, 0, 1)); for k in range(1, SHOTS.size()): bk = maxf(bk, 1.0 - clampf(absf(t - float(SHOTS[k][0])) / .45, 0, 1))
 	if i == 4: bk = 1.0
-	bk = maxf(bk, clampf((t - 90.2) / 1.6, 0, 1)); black.color.a = bk
-	doc.visible = t > 52.4 and t < 63.0; doc.modulate.a = clampf((t - 52.4) / .7, 0, 1) * clampf((63.0 - t) / .5, 0, 1); if doc.visible: _scope()
-	logo.visible = t > 78.0; logo.modulate.a = clampf((t - 78.0) / 1.6, 0, 1); skip.modulate.a = clampf((t - 3.0) / 1.0, 0, 1) * clampf((76.0 - t), 0, 1) * .85
-	rain_snd.volume_db = lerpf(rain_snd.volume_db, -11.0 if i == 1 else -46.0, minf(d * 3, 1)); hum.volume_db = lerpf(hum.volume_db, -14.0 if i >= 5 else -60.0, minf(d * 3, 1))
+	bk = maxf(bk, clampf((t - 97.6) / 2.0, 0, 1)); black.color.a = bk
+	doc.visible = t > 54.5 and t < 71.2; doc.modulate.a = clampf((t - 54.5) / .9, 0, 1) * clampf((71.2 - t) / .5, 0, 1); if doc.visible: _scope()
+	logo.visible = t > 91.5; logo.modulate.a = clampf((t - 91.5) / .35, 0, 1); skip.modulate.a = clampf((t - 3.0) / 1.0, 0, 1) * clampf((90.0 - t), 0, 1) * .85
+	hum.volume_db = lerpf(hum.volume_db, -14.0 if i >= 5 else -60.0, minf(d * 3, 1))
 
 func _enter(i: int) -> void:
-	var inside := i >= 5; var bog := i == 1; var e := env_hq if inside else (env_city if bog else env_faca); we.environment = e; refl.set_env(e); RenderingServer.global_shader_parameter_set("nx_wet", .04 if inside else (1.0 if bog else .4)); hq.visible = inside; city.visible = bog; faca.visible = i in [0, 2, 3]; rain.visible = bog; refl.camera.current = true
-	if i in [0, 2, 3, 5]: RenderingServer.global_shader_parameter_set("nx_power", Vector4.ONE)
+	var inside := i >= 5; var e := env_hq if inside else env_faca; we.environment = e; refl.set_env(e); hq.visible = inside; faca.visible = not inside; atm.set_process(not inside); refl.camera.current = true
+	if SKY.has(i): atm.hour = SKY[i][0]; atm.weather = SKY[i][1]; atm.now = (NxAtmosphere.WEATHER[SKY[i][1]] as Dictionary).duplicate(); atm.now.fog = SKY[i][2]; atm.now.rain = 0.0; atm.weather_lock = true; atm._apply()
+	if inside: RenderingServer.global_shader_parameter_set("nx_wet", .04); RenderingServer.global_shader_parameter_set("nx_power", Vector4.ONE)
 	match i:
-		2: op.position = Vector3(146, .18, -125.0); op.rotation.y = PI; op.speed = 1.4; _recoat(op)
-		3: op.position = Vector3(113.3, .18, -90.9); op.rotation.y = .42; op.speed = 0; _recoat(op); op.act("work_mid", 0.0, 60.0)
+		2: op.position = Vector3(29.6, .18, -153.6); op.rotation.y = -PI * .5; op.speed = 1.4; _recoat(op); dog.position = Vector3(27.6, .16, -154.0); dog.rotation.y = -PI * .5; dog.to_mode("paso"); dog.speed = 1.4
 		5: op.stop_act(); op.position = HQ + Vector3(-3.8, 0, -3.15); op.rotation.y = 0.0; op.speed = 0; _recoat(op); op.act("work_table", 0.0, 60.0)
-	op.visible = i in [2, 3, 5, 6]
+	op.visible = i in [2, 5, 6]; dog.visible = i == 2; glow.set_shader_parameter("gain", 1.0 if i == 1 else 0.0)
 
 func _recoat(o: NxHuman) -> void: o.force_update_transform(); o._sp = o.speed
 
+## Bogotá se apaga en el horizonte; Facatativá sigue encendida.
 func _power() -> void:
-	# apagón por distritos en 14.5 / 17.5 / 20.5 / 23.5; la ciudad vuelve a medias para la calle
-	if t >= 42.0: return
-	if t < 14.0 or t > 31.0: return
-	var v := Vector4.ONE; var hits := [16.5, 19.5, 22.5, 25.5]; var order := [3, 2, 1, 0]
-	if t >= 30.0: return
+	if t < 19.0 or t > 38.5: return
+	var v := Vector4.ONE
 	for k in 4:
-		if t >= hits[k]:
-			var x: float = t - hits[k]; v[order[k]] = 0.0 if x > .42 else (1.0 if fmod(x * 11.0, 1.0) > .55 else .12)
-			if _once("p%d" % k, hits[k]): _sfx("power_down")
-	city.set_power(v)
+		if t >= HITS[k]:
+			var x: float = t - HITS[k]; v[[2, 0, 3, 1][k]] = 0.0 if x > .5 else (.9 if fmod(x * 9.0, 1.0) > .5 else .15)
+			if _once("p%d" % k, HITS[k]): _sfx("power_down")
+	glow.set_shader_parameter("sector", v)
 
 func _actors(i: int, d: float) -> void:
 	if i == 2:
-		op.position.z -= op.speed * d * cos(op.rotation.y); var s := floorf(op.phase / PI); if s != _step_phase: _step_phase = s; _sfx("step")
-	if i == 3: op.look_yaw = .08 * sin(t * .6)
+		op.position.x += op.speed * d; dog.position.x += dog.speed * d; dog.step(d); var s := floorf(op.phase / PI); if s != _step_phase: _step_phase = s; _sfx("step")
 	match i:
-		2: key_light.position = op.position + Vector3(1.8, 2.3, 1.2); key_light.light_energy = 1.3
-		3: key_light.position = op.position + Vector3(1.4, 2.2, .6); key_light.light_energy = .8
+		2: key_light.position = op.position + Vector3(2.2, 2.3, 1.3); key_light.light_energy = 1.1
 		5: key_light.position = op.position + Vector3(.8, 2.4, 1.6); key_light.light_energy = .5
 		6: key_light.position = op.position + Vector3(1.3, 2.2, 1.0); key_light.light_energy = .8
 		_: key_light.light_energy = 0
 
 func _light(_d: float) -> void:
-	var f := 0.0; for at in [9.6, 27.4, 37.2]: var x := t - float(at); if x > 0 and x < .7: f = maxf(f, exp(-x * 7.0) * (1.0 if fmod(x * 9.0, 1.0) < .6 else .3))
-	flash.visible = f > .01; flash.light_energy = f * 1.6; ((env_city.sky.sky_material) as ShaderMaterial).set_shader_parameter("flash", f * .9)
-	for k in [10.7, 28.6, 38.6]: if _once("th%s" % k, k): _sfx("thunder")
+	for k in VOZ: if _once("v" + k, VOZ[k]): NxVoz.play(self, k, false)
 
 func _scope() -> void:
-	var s := "10.47.0.0/28"; var cur := "" if t > 57.4 else "[color=#55e9df]|[/color]" if fmod(t, .8) < .45 else "[color=#00000000]|[/color]"; var out := ""
-	if t < 54.6: out = "[color=#eef4f3]%s[/color]" % s
-	elif t < 55.7: out = "[color=#eef4f3]10.47.0.0/2[/color]%s[color=#eef4f3]8[/color]" % cur
+	var s := "10.47.0.0/28"; var cur := "" if t > 66.6 else "[color=#55e9df]|[/color]" if fmod(t, .8) < .45 else "[color=#00000000]|[/color]"; var out := ""
+	if t < 63.6: out = "[color=#eef4f3]%s[/color]" % s
+	elif t < 64.9: out = "[color=#eef4f3]10.47.0.0/2[/color]%s[color=#eef4f3]8[/color]" % cur
 	else:
-		if _once("k0", 55.7): _sfx("key")
+		if _once("k0", 64.9): _sfx("key")
 		out = "[color=#eef4f3]10.47.0.0/[/color]%s[color=#f2b76b]8[/color]" % cur
 	if doc_scope.text != out: doc_scope.text = out
 
@@ -165,10 +164,10 @@ func _text() -> void:
 	line.modulate.a = 0; tag.modulate.a = 0; tag_bar.modulate.a = 0
 	for b in Story.data.intro:
 		if t < b.a or t > b.b: continue
-		var al: float = clampf((t - b.a) / .5, 0, 1) * clampf((b.b - t) / .45, 0, 1)
-		if b.k == "tag":
-			var n := int(clampf((t - b.a) * 34.0, 0, str(b.t).length())); tag.text = str(b.t).substr(0, n); tag.modulate.a = clampf((b.b - t) / .3, 0, 1); tag_bar.modulate.a = tag.modulate.a
-		else: line.text = b.t; line.modulate.a = al
+		var n := int(clampf((t - b.a) * 34.0, 0, str(b.t).length())); tag.text = str(b.t).substr(0, n); tag.modulate.a = clampf((b.b - t) / .3, 0, 1); tag_bar.modulate.a = tag.modulate.a
+	for k in VOZ:
+		var v := NxVoz.line(k); var x: float = t - float(VOZ[k]); if x < 0.0 or x > float(v.dur) + .5: continue
+		line.text = v.text; line.add_theme_color_override("font_color", Color("a9e6e0") if v.who == "julia" else Color("eef4f3")); line.modulate.a = clampf(x / .25, 0, 1) * clampf((float(v.dur) + .5 - x) / .4, 0, 1)
 
 func _input(e: InputEvent) -> void:
 	if _leaving or t < .6: return

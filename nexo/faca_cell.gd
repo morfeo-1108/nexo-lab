@@ -5,6 +5,7 @@ extends NxFaca
 static var _mc: Dictionary = {}
 var key: Vector2i
 var paths: Array = [] ## recorridos de andén
+var puestos: Array = [] ## ventas ambulantes [posición, giro, tipo]
 var _tri_c := PackedVector3Array() ## colisión: una sola malla por sector
 var _parked: Array = []
 
@@ -27,7 +28,8 @@ static func warm(c: NxFaca) -> void:
 	if not _mc.is_empty(): return
 	for k in KEYS: if k != "iron_": _mc[k] = c._base_mat(k)
 	NxMats.glass(); NxMats.glow(Color(str(c.spec.lamp)), 9.0); load("res://fonts/Sora.woff2"); load("res://shaders/shaft.gdshader")
-	for p in ["city/modular_chainlink_fence", "vehicles/car_hatchback", "vehicles/car_sedan", "vehicles/car_suv", "vehicles/car_pickup", "vehicles/car_minivan"] + c.spec.trees.map(func(t: String) -> String: return ("colonial_port/" if t.begins_with("pachira") else ("rural_faca/" if t.begins_with("island") else "city/")) + t): NxKit.lib(p)
+	for p in ["city/modular_chainlink_fence", "vehicles/car_hatchback", "vehicles/car_sedan", "vehicles/car_suv", "vehicles/car_pickup", "vehicles/car_minivan"] + c.spec.trees.map(func(t: String) -> String: return ("colonial_port/" if t.begins_with("pachira") else ("rural_faca/" if t.begins_with("island") else "city/")) + t) + ["city/trashbag", "city/plastic_crate_02", "city/wooden_crate_01", "city/cardboard_box_01", "city/metal_trash_can", "office/tool_cart", "office/metal_stool_02", "office/plastic_monobloc_chair_01", "office/steel_frame_shelves_01", "street/moto_trabajo", "street/moto_barrio", "street/moto_trail", "street/compacto", "street/taxi_base", "street/camion_reparto"]: NxKit.lib(p)
+	NxStreet.warm(); NxCar.street()
 	var L: Dictionary = NxKit._src["co"]; var pg := NxGeo.new(); var ps := NxGeo.new(); pg.tube(Vector3.ZERO, Vector3(0, 8.8, 0), .16, .11, 10) # poste de concreto con cruceta
 	ps.box(Vector3(0, 7.9, 0), Vector3(1.7, .09, .09), Color.WHITE, 1.0, 0, true); for e in [-.75, -.25, .25, .75]: ps.tube(Vector3(e, 7.94, 0), Vector3(e, 8.1, 0), .04, .03, 6)
 	ps.box(Vector3(.17, 6.6, 0), Vector3(.05, .9, .10), Color.WHITE, 1.0, 0, true); L["post"] = _mesh([[_mc.concrete, pg], [_mc.steel, ps]])
@@ -51,8 +53,18 @@ func build() -> void:
 	for q in w.get("f", []): _ck = "m"; _fence2(Vector3(q[0] * .01, .14, q[1] * .01), Vector3(q[2] * .01, .14, q[3] * .01))
 	_ck = "t"; for t in w.get("t", []): _tree(Vector3(t[0] * .01, .12, t[1] * .01), t[2] * .1); _pole_c(Vector3(t[0] * .01, .1, t[1] * .01), .22)
 	for n in w.get("n", []): _plate(n)
-	_ck = "v"; for c in w.get("c", []): var md: String = ["car_hatchback", "car_sedan", "car_suv", "car_pickup", "car_minivan", "car_hatchback", "car_sedan"][rng.randi() % 7]; parked(Vector3(c[0] * .01, 0, c[1] * .01), c[2], md)
+	_ck = "v"
+	for c in w.get("c", []):
+		var md: String = ["car_hatchback", "car_sedan", "car_suv", "car_pickup", "car_minivan", "compacto", "compacto", "motos", "motos", "motos", "camion_reparto"][rng.randi() % 11]; var o := Vector3(c[0] * .01, 0, c[1] * .01)
+		if md == "motos": # tres en batería donde cabía un carro
+			for n in 3: var m: String = ["moto_trabajo", "moto_barrio", "moto_trail"][rng.randi() % 3]; parked(o + Basis(Vector3.UP, c[2]) * Vector3(0, 0, -1.5 + n * 1.35), float(c[2]) + PI * .5 * (1.0 if rng.randf() < .5 else -1.0) + rng.randf_range(-.18, .18), m)
+		else: parked(o, c[2], md)
 	_ck = "d"; for q in w.get("d", []): var a := Vector3(q[0] * .01, .014, q[1] * .01); var b := Vector3(q[2] * .01, .014, q[3] * .01); var t := (b - a).normalized(); var s := Vector3(-t.z, 0, t.x) * .065; geo("whitepaint").quad(a - s, b - s, b + s, a + s, Vector2.ZERO, Vector2.ONE, Color("c9a23c"))
+	for q in w.get("h", []): # remiendos (1) y huecos (0) de la calzada
+		var s := float(q[2]) * .01; var hole := int(q[4]) == 0; kit.put("st", ("hueco%d" if hole else "parche%d") % (absi(int(q[0])) % 3), Transform3D(Basis(Vector3.UP, -float(q[3])).scaled_local(Vector3(s * (.62 if hole else 1.25), 1, s * (.62 if hole else .8))), Vector3(q[0] * .01, .011 if hole else .008, q[1] * .01)), "d", Color.WHITE, NxStreet.NONE, null, 85.0, false)
+	for q in w.get("g", []): # la basura sale al poste la noche de recolección
+		for n in rng.randi_range(2, 5): var a := rng.randf() * TAU; var s := rng.randf_range(.75, 1.15); kit.put("city/trashbag", "trashbag", Transform3D(Basis(Vector3.UP, a).scaled(Vector3(s, s * rng.randf_range(.8, 1.1), s)), Vector3(q[0] * .01 + cos(a) * .3, .15, q[1] * .01 + sin(a) * .3)), "v", Color.WHITE, NxStreet.NONE, null, 95.0)
+	for q in w.get("v", []): var p := Vector3(q[0] * .01, .16, q[1] * .01); puestos.append([p, float(q[2]), int(q[3])]); NxStreet.stand(self, p, q[2], int(q[3]), rng); _pole_c(p, .7)
 	for r in w.get("r", []): _track(r)
 	for a in w.get("a", []): var v := PackedVector2Array(); for k in range(0, a.size(), 2): v.append(Vector2(a[k] * .01, a[k + 1] * .01)); paths.append(v)
 	kit.commit(self); _commit()
@@ -129,8 +141,8 @@ func _plate(n: Array) -> void: # nomenclatura en las esquinas
 		var t: Vector2 = e[0]; var nn := Vector3(-t.y, 0, t.x); var tx := str(e[1]).to_upper(); geo("plate").box(p + Vector3(0, e[2], 0), Vector3(1.05, .27, .02), Color.WHITE, 1.0, atan2(-t.y, t.x), true); for f in [-1, 1]: _label(tx, p + Vector3(0, e[2], 0) + nn * .014 * f, nn * f, minf(.00165, .98 / (tx.length() * 56.0)), Color("f4f6f2"), false)
 
 func parked(p: Vector3, yaw: float, model: String) -> void:
-	var x := Transform3D(Basis(Vector3.UP, yaw), p); var l := NxKit.lib("vehicles/" + model); var c := paint(rng); for n in l: kit.put("vehicles/" + model, n, x * Transform3D(Basis.IDENTITY, (l[n][1] as Transform3D).origin), "v", c, Color(0, 0, 0, 0), null, 150.0)
-	var q: Array = [Vector2(-.92, -2.25), Vector2(.92, -2.25), Vector2(.92, 2.25), Vector2(-.92, 2.25)].map(func(k: Vector2) -> Vector2: var w := x * Vector3(k.x, 0, k.y); return Vector2(w.x, w.z)); for i in 4: _face_c(q[i], q[(i + 1) % 4], 0, 1.5)
+	var st := NxCar.street().has(model); var moto := model.begins_with("moto"); var lb := ("street/" if st else "vehicles/") + model; var x := Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, -.13 if moto else 0.0), p); var l := NxKit.lib(lb); var c := NxTraffic.tone(model, rng) if st else paint(rng); for n in l: kit.put(lb, n, x * Transform3D(Basis.IDENTITY, (l[n][1] as Transform3D).origin), "v", c if n == "Body" or not st else Color.WHITE, Color(0, 0, 0, 0), null, 100.0 if moto else 150.0)
+	var hw := .3 if moto else .92; var hl := .95 if moto else 2.25; var q: Array = [Vector2(-hw, -hl), Vector2(hw, -hl), Vector2(hw, hl), Vector2(-hw, hl)].map(func(k: Vector2) -> Vector2: var w := x * Vector3(k.x, 0, k.y); return Vector2(w.x, w.z)); for i in 4: _face_c(q[i], q[(i + 1) % 4], 0, 1.5)
 
 ## Carrilera: balasto, traviesas y rieles; a ras del asfalto en los pasos a nivel.
 func _track(r: Array) -> void:

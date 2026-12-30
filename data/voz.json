@@ -1,0 +1,272 @@
+{
+ "i01": {
+  "who": "julia",
+  "text": "Cero… cero… Si alguien escucha esto… ya es tarde para mí.",
+  "dur": 4.99
+ },
+ "i02": {
+  "who": "op",
+  "text": "En Facatativá amanece con frío. Y hay una antena… que lleva cuatro meses hablando sola.",
+  "dur": 5.98
+ },
+ "i03": {
+  "who": "op",
+  "text": "Nadie la oye. Yo arreglo radios. Yo sí.",
+  "dur": 2.91
+ },
+ "i04": {
+  "who": "op",
+  "text": "La noche que empezó, yo estaba mirando para Bogotá.",
+  "dur": 3.55
+ },
+ "i05": {
+  "who": "op",
+  "text": "Se apagó por pedazos. Ocho millones de personas, a oscuras.",
+  "dur": 4.12
+ },
+ "i06": {
+  "who": "op",
+  "text": "Cuarenta y siete minutos. Y aquí… no parpadeó ni un bombillo.",
+  "dur": 4.42
+ },
+ "i07": {
+  "who": "op",
+  "text": "Dijeron que fue una falla. Pero una falla no da órdenes.",
+  "dur": 3.88
+ },
+ "i08": {
+  "who": "op",
+  "text": "La orden salió de un poste. De este pueblo.",
+  "dur": 3.07
+ },
+ "i09": {
+  "who": "julia",
+  "text": "Aquí, nodo cero. ¿Me copia?",
+  "dur": 3.26
+ },
+ "i10": {
+  "who": "julia",
+  "text": "Yo firmé un ejercicio. Catorce máquinas. Cuarenta y siete minutos.",
+  "dur": 5.88
+ },
+ "i11": {
+  "who": "julia",
+  "text": "Después… alguien borró un número.",
+  "dur": 3.57
+ },
+ "i12": {
+  "who": "julia",
+  "text": "Y catorce se volvieron dieciséis millones.",
+  "dur": 4.38
+ },
+ "i13": {
+  "who": "op",
+  "text": "Anoche la antena dejó de repetir ruido.",
+  "dur": 3.14
+ },
+ "i14": {
+  "who": "julia",
+  "text": "Taller… de la carrera primera. Yo sé que me oyes.",
+  "dur": 4.72
+ },
+ "i15": {
+  "who": "op",
+  "text": "Llevaba cuatro meses llamándome a mí.",
+  "dur": 2.93
+ },
+ "i16": {
+  "who": "julia",
+  "text": "No dejes que te vean.",
+  "dur": 2.99
+ },
+ "f1a": {
+  "who": "op",
+  "text": "Tres noches con la misma portadora. Nadie transmite tan parejo por gusto.",
+  "dur": 5.09
+ },
+ "f1b": {
+  "who": "julia",
+  "text": "Cero… uno… cero. Parque… principal. Busca… la caja.",
+  "dur": 4.77
+ },
+ "f1c": {
+  "who": "op",
+  "text": "Viene del parque. De una caja en un poste.",
+  "dur": 2.75
+ },
+ "f1d": {
+  "who": "op",
+  "text": "Esta imagen no la publicó ningún operador. Aquí dice… nodo cero.",
+  "dur": 4.54
+ },
+ "f1e": {
+  "who": "op",
+  "text": "Alguien nos usó de interruptor. Y todavía está conectado.",
+  "dur": 3.82
+ },
+ "f2a": {
+  "who": "op",
+  "text": "El repetidor queda pasando la carrilera. Si hay guardias, no son de la empresa de energía.",
+  "dur": 5.67
+ },
+ "f2b": {
+  "who": "op",
+  "text": "Dos hombres, y ningún uniforme. Mejor que no me vean.",
+  "dur": 3.58
+ },
+ "f2c": {
+  "who": "op",
+  "text": "Un disco cifrado… y dos letras a mano. J. M.",
+  "dur": 3.66
+ },
+ "f2d": {
+  "who": "op",
+  "text": "Ya lo tengo. Me voy de aquí.",
+  "dur": 1.98
+ },
+ "f2e": {
+  "who": "julia",
+  "text": "Si tienes el disco… ya saben tu nombre. No vuelvas por el mismo camino.",
+  "dur": 6.2
+ },
+ "g1": {
+  "who": "guardia",
+  "text": "¿Quién anda ahí?",
+  "dur": 1.36
+ },
+ "g2": {
+  "who": "guardia",
+  "text": "¡Oiga, usted! ¡No se mueva!",
+  "dur": 1.93
+ },
+ "g3": {
+  "who": "guardia",
+  "text": "Nada. Debió ser un perro.",
+  "dur": 1.96
+ },
+ "g4": {
+  "who": "guardia",
+  "text": "Dejémoslo así. Hay policía.",
+  "dur": 2.17
+ },
+ "g5": {
+  "who": "guardia",
+  "text": "Los bomberos. Quítese de ahí, que nos piden papeles.",
+  "dur": 3.15
+ },
+ "f3a": {
+  "who": "op",
+  "text": "El disco pide un enlace que desde aquí no existe. Toca subirse a la señal de Bogotá.",
+  "dur": 5.56
+ },
+ "f3b": {
+  "who": "op",
+  "text": "En la salida a Villeta la antena sí engancha.",
+  "dur": 3.09
+ },
+ "f3c": {
+  "who": "abril",
+  "text": "No cuelgues. Llevo cuatro meses buscando ese disco.",
+  "dur": 3.13
+ },
+ "f3d": {
+  "who": "abril",
+  "text": "Soy Abril Santacruz. Lo que encontraste es el primer eslabón, no el último.",
+  "dur": 4.43
+ },
+ "f3e": {
+  "who": "abril",
+  "text": "Hace cuatro meses Bogotá falló cuarenta y siete minutos. La orden salió de tu repetidor.",
+  "dur": 5.41
+ },
+ "f3f": {
+  "who": "abril",
+  "text": "Hay un cuartel bajo los cerros. Trae el disco y te doy una mesa.",
+  "dur": 3.49
+ },
+ "f3g": {
+  "who": "op",
+  "text": "Julia Moncada, operadora cero cero. La voz de la radio tiene nombre.",
+  "dur": 4.84
+ },
+ "t1": {
+  "who": "vecina",
+  "text": "Esos dos de la carrilera cambian de turno cada rato. El más alto siempre se va a tomar tinto y deja solo al otro.",
+  "dur": 7.12
+ },
+ "t2": {
+  "who": "conductor",
+  "text": "Yo hago la ruta de noche. La camioneta de ellos entra por detrás, por el lado del ferrocarril. Esa reja la dejan sin candado.",
+  "dur": 7.47
+ },
+ "t3": {
+  "who": "vecina",
+  "text": "Esa noche vi a una mujer en la reja, con una linterna. Dejó algo en el gabinete y salió caminando, como si nada.",
+  "dur": 6.79
+ },
+ "t4": {
+  "who": "tendero",
+  "text": "Aquí compró pilas una señora de Bogotá, a las once pasadas. Pagó y me dijo: si preguntan, usted no me vio.",
+  "dur": 6.91
+ },
+ "t5": {
+  "who": "conductor",
+  "text": "A mí me pagaron por llevar a unos señores al repetidor. Pagaron por adelantado y no pidieron recibo.",
+  "dur": 6.28
+ },
+ "t6": {
+  "who": "tendero",
+  "text": "La antena zumba desde hace cuatro meses. Los perros no se le acercan.",
+  "dur": 4.49
+ },
+ "p1": {
+  "who": "policia",
+  "text": "Buenas. Documentos del vehículo, por favor.",
+  "dur": 2.86
+ },
+ "p2": {
+  "who": "policia",
+  "text": "Le toca el comparendo. Y maneje con más calma.",
+  "dur": 3.2
+ },
+ "p3": {
+  "who": "policia",
+  "text": "¿Lo están siguiendo? Quédese aquí con nosotros.",
+  "dur": 3.11
+ },
+ "b1": {
+  "who": "bombera",
+  "text": "Bomberos de Facatativá. ¿Dónde es la emergencia?",
+  "dur": 2.77
+ },
+ "b2": {
+  "who": "bombera",
+  "text": "Vamos para el transformador de la carrilera.",
+  "dur": 2.33
+ },
+ "b3": {
+  "who": "bombera",
+  "text": "Despejen el área. Nadie entra mientras revisamos.",
+  "dur": 2.95
+ },
+ "x1": {
+  "who": "conductor",
+  "text": "Buenas. ¿Para dónde lo llevo?",
+  "dur": 1.84
+ },
+ "x2": {
+  "who": "conductor",
+  "text": "Llegamos. Que le vaya bien, veci.",
+  "dur": 2.21
+ },
+ "v1": {
+  "who": "vecina",
+  "text": "Con mucho gusto, veci. Que lo disfrute.",
+  "dur": 2.59
+ },
+ "v2": {
+  "who": "tendero",
+  "text": "Con mucho gusto. Vaya con cuidado.",
+  "dur": 2.56
+ }
+}

@@ -85,6 +85,24 @@ func sit(on := true) -> void:
 
 func sit_now() -> void: seat = "idle"; tree.set("parameters/mode/transition_request", "idle"); tree.advance(.5)
 
+var _helmet: BoneAttachment3D
+var mount: Dictionary = {}
+
+## Monta en una moto o bicicleta. `m` viene de data/street.json (asiento, manillar, pies, parrilla).
+func ride(m: Dictionary, crank := 0.0, helmet := Color(0, 0, 0, 0), behind := false) -> void:
+	mount = m; if not is_node_ready(): ready.connect(ride.bind(m, crank, helmet, behind), CONNECT_ONE_SHOT); return
+	sit_now(); var inv := (rig.transform * skel.transform).affine_inverse(); var st: Array = m.parrilla if behind else m.asiento; var bar: Array = m.manillar; var ft: Array = m.pies; var sy := float(st[0]) + .085; var sz := float(st[1]); var H: Array = []; var F: Array = []
+	for s in [-1.0, 1.0]: H.append(null if behind else inv * Vector3(s * float(bar[2]), float(bar[0]) + .035, float(bar[1]) + .07)); F.append(inv * Vector3(s * (float(ft[2]) + .02), float(ft[0]) + (.10 if crank <= 0.0 else .11), float(ft[1]) + (.06 if not behind else .3)))
+	var reach := absf(float(bar[1]) + .07 - sz); mod.ride = {"seat": inv * Vector3(0, sy, sz), "hands": H, "feet": F, "lean": .12 if behind else clampf((reach - .34) * 1.5, .05, .62), "crank": crank}
+	if helmet.a > 0.0: _wear(helmet)
+
+func unride() -> void:
+	mod.ride = {}; mount = {}; if _helmet: _helmet.queue_free(); _helmet = null
+
+func _wear(c: Color) -> void:
+	if _helmet: return
+	NxStreet.warm(); _helmet = BoneAttachment3D.new(); _helmet.bone_name = "Bip01 Head"; skel.add_child(_helmet); var b := skel.find_bone("Bip01 Head"); var r := skel.get_bone_global_rest(b); var m := MeshInstance3D.new(); m.mesh = NxKit._src["st"]["casco"][0]; m.layers = 1 | 256; var p := (m.mesh as ArrayMesh).surface_get_material(0).duplicate() as StandardMaterial3D; p.albedo_color = c; m.set_surface_override_material(0, p); m.transform = r.affine_inverse() * Transform3D(Basis(Vector3.UP, PI), r.origin + Vector3(0, .095, .03)); _helmet.add_child(m)
+
 func _process(d: float) -> void:
 	_t += d; _sp = move_toward(_sp, speed, d * 7.0); var c := 0.0; var pts := [[.8, .68], [1.4, .94], [3.07, 1.30], [5.84, 1.67]]; var v := clampf(_sp, .5, 6.0); c = lerpf(.45, .68, v / .8) if v < .8 else 1.7
 	for i in 3: if v >= pts[i][0] and v <= pts[i + 1][0]: c = lerpf(pts[i][1], pts[i + 1][1], (v - pts[i][0]) / (pts[i + 1][0] - pts[i][0]))

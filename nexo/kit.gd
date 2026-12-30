@@ -48,6 +48,7 @@ static func _fix(m: Material) -> Material:
 		elif k == "paint": s = car_paint(); r = s
 		elif k.begins_with("glass"): s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s.albedo_color = Color(.03, .05, .06, .55); s.roughness = .04; s.metallic = .0; s.metallic_specular = .9
 		elif k in ["clearlens"]: s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s.albedo_color = Color(.9, .95, 1, .28); s.roughness = .05
+		elif k.begins_with("street_"): s.vertex_color_use_as_albedo = true
 		elif k == "chrome": s.metallic = 1.0; s.roughness = .14; s.albedo_color = Color(.78, .8, .82)
 		elif k.begins_with("rubber"): s.albedo_color = Color(.022, .022, .024); s.roughness = .82; s.metallic = 0.0
 		elif k.begins_with("black"): s.albedo_color = Color(.02, .02, .022); s.roughness = .45

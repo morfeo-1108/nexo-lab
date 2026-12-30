@@ -2,6 +2,7 @@ class_name NxMapUI
 extends Control
 ## Mapa de la ciudad. mini = radar del HUD; completo = desplazable con ratón, zoom y punto de ruta con clic.
 
+var drive := false ## ruta por calzada y en sentido
 var mini := true
 var cid := "bogota"
 var plan: Array = []
@@ -36,7 +37,7 @@ func _draw() -> void:
 	if cid == "facatativa": _names(rot)
 	var dst := way if way.is_finite() else route_to
 	if dst.is_finite():
-		var pts: PackedVector2Array = NxFaca.route(pos, Vector2(dst.x, dst.z)) if cid == "facatativa" else route(pos, Vector2(dst.x, dst.z), hw); var line := PackedVector2Array()
+		var pts: PackedVector2Array = NxFaca.route(pos, Vector2(dst.x, dst.z), drive) if cid == "facatativa" else route(pos, Vector2(dst.x, dst.z), hw); var line := PackedVector2Array()
 		for q in pts: line.append(_to(q, rot))
 		draw_polyline(line, Color(0, 0, 0, .55), 7.0, true); draw_polyline(line, Color("ff9fc4") if way.is_finite() else Color("f2b76b"), 4.0, true)
 	if guards.is_valid():

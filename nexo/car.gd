@@ -13,31 +13,58 @@ var lamps: Array[SpotLight3D] = []
 var _red: StandardMaterial3D
 var _lens: ShaderMaterial
 var spin := 0.0
+var rider: NxHuman
+var _lamp: ShaderMaterial
+var _box: MeshInstance3D
 
 func _init(m := "car_sedan", c := Color("8d9699"), lights := true) -> void: model = m; color = c; name = "Car"; _build(lights)
 
-func sp() -> Dictionary: return SPEC.get(model, BUS)
+static var ST: Dictionary = {}
+static func street() -> Dictionary:
+	if ST.is_empty(): ST = JSON.parse_string(FileAccess.get_file_as_string("res://data/street.json"))
+	return ST
+
+func sp() -> Dictionary: return SPEC[model] if SPEC.has(model) else street().get(model, BUS)
+
+func two() -> bool: return street().has(model) and float(street()[model].track) == 0.0
 
 func _build(lights: bool) -> void:
 	if model == "city_bus": add_child(NxKit.fitted("vehicles/city_bus", 11.8)); return
-	var l := NxKit.lib("vehicles/" + model); body = MeshInstance3D.new(); body.name = "Body"; body.mesh = l["Body"][0]; body.transform = l["Body"][1]; add_child(body)
+	var sm := street().has(model); var l := NxKit.lib(("street/" if sm else "vehicles/") + model); body = MeshInstance3D.new(); body.name = "Body"; body.mesh = l["Body"][0]; body.transform = l["Body"][1]; add_child(body)
 	for i in body.mesh.get_surface_count():
 		var m := body.mesh.surface_get_material(i) as StandardMaterial3D; if m == null: continue
 		match String(m.resource_name):
-			"paint": var p := m.duplicate() as StandardMaterial3D; p.vertex_color_use_as_albedo = false; p.albedo_color = color; body.set_surface_override_material(i, p)
+			"paint": var p := m.duplicate() as StandardMaterial3D; p.vertex_color_use_as_albedo = sm; p.albedo_color = color; body.set_surface_override_material(i, p)
 			"redlens": _red = m.duplicate() as StandardMaterial3D; _red.albedo_color = Color("5a0c08"); _red.emission_enabled = true; _red.emission = Color("ff2a18"); _red.emission_energy_multiplier = 0.0; body.set_surface_override_material(i, _red)
 			"white": var pl := m.duplicate() as StandardMaterial3D; pl.albedo_color = Color("e3b62c"); pl.roughness = .45; body.set_surface_override_material(i, pl)
 			"clearlens": _lens = ShaderMaterial.new(); _lens.shader = preload("res://shaders/lens.gdshader"); body.set_surface_override_material(i, _lens)
-	for n in ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]:
+	if l.has("Trim"):
+		var tr := MeshInstance3D.new(); tr.name = "Trim"; tr.mesh = l["Trim"][0]; add_child(tr)
+		for i in tr.mesh.get_surface_count(): if String(tr.mesh.surface_get_material(i).resource_name) == "lights": _lamp = ShaderMaterial.new(); _lamp.shader = preload("res://shaders/lens_street.gdshader"); tr.set_surface_override_material(i, _lamp)
+	for n in ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR", "Wheel_F", "Wheel_R"]:
+		if not l.has(n): continue
 		var h := Node3D.new(); h.name = n; h.position = (l[n][1] as Transform3D).origin; add_child(h); var w := MeshInstance3D.new(); w.mesh = l[n][0]; w.name = "Spin"; h.add_child(w); wheels.append(h)
-	if lights: for s in [-1, 1]: var q := SpotLight3D.new(); q.position = Vector3(s * .62, float(SPEC[model].hood) + .02, -float(SPEC[model].len) * .5 - .05); q.rotation.x = -.07; q.light_color = Color("ffeccb"); q.light_energy = 6.0; q.spot_range = 28; q.spot_angle = 27; q.light_volumetric_fog_energy = 1.4; q.distance_fade_enabled = true; q.distance_fade_begin = 70; q.distance_fade_length = 25; q.visible = false; add_child(q); lamps.append(q)
+	var S := sp(); var L := float(S.len); var hood := float(S.get("hood", float(S.get("h", 1.0)) * (.72 if two() else .3))); var lx := .62 if not sm else (0.0 if two() else float(S.w) * .34)
+	if lights and model != "bicicleta": for s in ([1] if two() else [-1, 1]): var q := SpotLight3D.new(); q.position = Vector3(s * lx, hood + .02, float(S.get("mid", 0.0)) - L * .5 - .05); q.rotation.x = -.07; q.light_color = Color("ffeccb"); q.light_energy = 6.0; q.spot_range = 28; q.spot_angle = 27; q.light_volumetric_fog_energy = 1.4; q.distance_fade_enabled = true; q.distance_fade_begin = 70; q.distance_fade_length = 25; q.visible = false; add_child(q); lamps.append(q)
 
 func set_lights(on: bool, braking := false) -> void:
 	for q in lamps: q.visible = on
+	if _lamp: _lamp.set_shader_parameter("on", 1.0 if on else 0.0); _lamp.set_shader_parameter("braking", 1.0 if braking else 0.0)
 	if _lens: _lens.set_shader_parameter("on", 1.0 if on else 0.0)
 	if _red: _red.emission_energy_multiplier = 7.0 if braking else (1.4 if on else 0.0)
 
 ## Giro por velocidad (m/s) y dirección (rad) de las delanteras.
 func roll(v: float, steer: float, d: float) -> void:
 	spin -= v * d / float(sp().r)
-	for i in wheels.size(): (wheels[i].get_node("Spin") as Node3D).rotation.x = spin; if i < 2: wheels[i].rotation.y = steer
+	for i in wheels.size(): (wheels[i].get_node("Spin") as Node3D).rotation.x = spin; if i < (1 if wheels.size() == 2 else 2): wheels[i].rotation.y = steer
+	if two(): rotation.z = lerpf(rotation.z, clampf(steer * absf(v) * .16, -.5, .5), minf(d * 4.0, 1.0)); if rider and model == "bicicleta": rider.mod.pedal += v * d / float(sp().r) * .42
+
+## Conductor de moto o bicicleta, con casco o sin él.
+func seat_rider(cast: String, helmet := Color(0, 0, 0, 0)) -> NxHuman:
+	rider = NxHuman.new(cast); add_child(rider); rider.ride(sp().mount, .165 if model == "bicicleta" else 0.0, helmet); return rider
+
+## Caja de domicilios sobre la parrilla.
+func box(on: bool, c := Color("e8641b")) -> void:
+	if _box: _box.visible = on; return
+	if not on: return
+	NxStreet.warm(); _box = MeshInstance3D.new(); _box.mesh = NxKit._src["st"]["caja"][0]; var m := (_box.mesh as ArrayMesh).surface_get_material(0).duplicate() as StandardMaterial3D; m.albedo_color = c; _box.set_surface_override_material(0, m); var g: Array = sp().mount.parrilla; _box.position = Vector3(0, float(g[0]) + .01, float(g[1])); add_child(_box)

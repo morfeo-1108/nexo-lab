@@ -115,6 +115,29 @@ for r in car:
             a, b = l.interpolate(d), l.interpolate(d + 3.0); k = rnd; 
             if tS.has(a.x, a.y) and tS.has(b.x, b.y) and XK.query([a.x, a.y])[0] > 9: W[cell(a.x, a.y)]["d"].append([C(a.x), C(a.y), C(b.x), C(b.y)])
 say("placas", np_, "carros parqueados", npk)
+# --- calle vivida: remiendos y huecos en la calzada, bolsas junto al poste, ventas en andenes anchos
+nh = ng = nv_ = 0
+for r in car:
+    l = r["g"]; k = 2 if r["k"] in ("primary", "secondary") else 1
+    for d in np.arange(6, l.length - 6, 9.0):
+        q = l.interpolate(d); a = rnd("h", round(q.x), round(q.y))
+        if a > .34 * (1 if k == 1 else .5): continue
+        u = l.interpolate(d + .5); t = np.array([u.x - q.x, u.y - q.y]) * 2; e = (rnd("i", round(q.x), round(q.y)) - .5) * r["w"] * .62; p = np.array([q.x - t[1] * e, q.y + t[0] * e]); rr = .35 + 1.0 * rnd("r", round(p[0]), round(p[1]))
+        if tE.at(*p).distance(Point(p)) > rr + .3 and tS.has(*p) and not (abs(p[0]) < 12 and -640 < p[1] < 330): W[cell(*p)]["h"].append([C(p[0]), C(p[1]), C(rr), round(math.atan2(t[1], t[0]), 2), 0 if a < .07 else 1]); nh += 1
+for i, p in enumerate(A):
+    if rnd("g", i) < .16 and dirs[i][1] < 3: q = p + np.array([-dirs[i][0][1], dirs[i][0][0]]) * .75; W[cell(*q)]["g"].append([C(q[0]), C(q[1])]); ng += 1
+for r in car:
+    l = r["g"]; c = l.centroid
+    if r["w"] < 6 and c.distance(park) > 420 or r["k"] == "service": continue
+    for d in np.arange(14, l.length - 12, 21.0):
+        q = l.interpolate(d); dp = q.distance(park)
+        if rnd("v", round(q.x), round(q.y)) > (.42 if dp < 260 else (.16 if dp < 520 else .05)): continue
+        u = l.interpolate(d + .5); t = np.array([u.x - q.x, u.y - q.y]) * 2; sd = 1 if rnd("s", round(q.x)) < .5 else -1; n = np.array([-t[1], t[0]]) * sd; ry = LineString([(q.x, q.y), tuple(np.array([q.x, q.y]) + n * 11)]).intersection(tE.at(q.x, q.y))
+        if ry.is_empty: continue
+        p = np.array([q.x, q.y]) + n * (Point(q.x, q.y).distance(ry) + .62)
+        if tS.has(*p) or tB.at(*p).dwithin(Point(p), 1.35) or PT.query(p)[0] < 2.2: continue
+        W[cell(*p)]["v"].append([C(p[0]), C(p[1]), round(math.atan2(n[0], n[1]), 3), int(rnd("k", round(p[0]), round(p[1])) * 4)]); nv_ += 1
+say("remiendos y huecos", nh, "bolsas", ng, "ventas", nv_)
 # --- recorridos peatonales sobre el andén
 nwk = 0
 for r in car:
@@ -232,6 +255,7 @@ for r in roads:
         if i == len(c) - 1 or cnt[tuple(np.round(c[i], 1))] > 1:
             pl = c[a:i + 1]; u, v = node(pl[0]), node(pl[-1]); a = i
             if u != v: ed.append([u, v, int(r["o"]), round(r["w"], 1), {"primary": 3, "secondary": 2, "tertiary": 2, "primary_link": 2, "secondary_link": 2, "residential": 1, "unclassified": 1, "service": 0}.get(r["k"], -1), r["n"], [[round(x, 1), round(z, 1)] for x, z in pl]])
+import sys; sys.path.insert(0, R + "/tools"); import roads_fix; ed = roads_fix.fix(nodes, ed, S, tS)
 O = json.load(open(R + "/data/facatativa.json")); json.dump({k: O[k] for k in ("park", "church", "peds", "crosses")}, open(R + "/data/facatativa.json", "w"), separators=(",", ":"))
 json.dump(dict(source="Construcciones: Agencia Catastral de Cundinamarca. Cartografía 1:1.000: IGAC y ACC. Nombres y sentidos: © colaboradores de OpenStreetMap, ODbL 1.0.", cell=CELL, sup=SUP, bounds=WX, cells=idx, ground=gi, far=fi, nodes=nodes, edges=ed, rail=RL, labels=D["labels"]), open(R + "/data/faca/city.json", "w"), ensure_ascii=False, separators=(",", ":")); say("red vial", len(nodes), "nodos", len(ed), "tramos")
 # --- plano para el mapa del juego

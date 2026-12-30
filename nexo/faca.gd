@@ -15,6 +15,7 @@ var strolls: Array = [] ## recorridos de peatones en la plaza
 var cells: Dictionary = {} ## sector cargado -> NxFacaCell
 var focus := Vector3(60, 0, -120) ## lugar alrededor del cual se carga primero
 var radius := 130.0
+var pins: Array = [] ## lugares que quedan cargados aunque la cámara esté lejos (planos del intro)
 var _far: Dictionary = {}
 var _want: Array = []
 var _jobs: Dictionary = {} ## sector -> [tarea, NxFacaCell]
@@ -46,33 +47,41 @@ static func bounds(v: PackedVector2Array) -> Rect2:
 	return r
 
 static var _nav: AStar2D
+static var _dnav: AStar2D ## solo calzadas y en su sentido, para conducir
 static var _memo: Dictionary = {}
 static var _eid: Dictionary = {} ## par de nodos -> tramo más corto
 
-## Ruta más corta por las calles reales de toda la ciudad.
-static func route(a: Vector2, b: Vector2) -> PackedVector2Array:
-	var key := "%d_%d_%d_%d" % [roundi(a.x / 7.0), roundi(a.y / 7.0), roundi(b.x / 4.0), roundi(b.y / 4.0)]
+## Ruta más corta por las calles reales de toda la ciudad. Con `drive` respeta el sentido de cada vía.
+static func route(a: Vector2, b: Vector2, drive := false) -> PackedVector2Array:
+	var key := ("d" if drive else "") + "%d_%d_%d_%d" % [roundi(a.x / 7.0), roundi(a.y / 7.0), roundi(b.x / 4.0), roundi(b.y / 4.0)]
 	if _memo.has(key): var m: PackedVector2Array = (_memo[key] as PackedVector2Array).duplicate(); m[0] = a; return m
 	var c := town()
 	if _nav == null:
 		_nav = AStar2D.new(); for i in c.nodes.size(): _nav.add_point(i, Vector2(c.nodes[i][0], c.nodes[i][1]))
 		for e in c.edges: _nav.connect_points(int(e[0]), int(e[1]))
+		_dnav = AStar2D.new(); for i in c.nodes.size(): _dnav.add_point(i, Vector2(c.nodes[i][0], c.nodes[i][1]))
+		for e in c.edges: if int(e[4]) >= 1: _dnav.connect_points(int(e[0]), int(e[1]), int(e[2]) == 0)
+	var nav := _dnav if drive else _nav
 	var near := func(p: Vector2) -> Array:
 		var best: Array = []; var bd := INF
 		for i in c.edges.size():
-			var e: Array = c.edges[i]; if (e[8] as Rect2).grow(minf(bd, 9e4)).has_point(p): for k in e[6].size() - 1: var q := Geometry2D.get_closest_point_to_segment(p, e[6][k], e[6][k + 1]); var d := q.distance_to(p); if d < bd: bd = d; best = [q, i, k]
+			var e: Array = c.edges[i]; if (not drive or int(e[4]) >= 1) and (e[8] as Rect2).grow(minf(bd, 9e4)).has_point(p): for k in e[6].size() - 1: var q := Geometry2D.get_closest_point_to_segment(p, e[6][k], e[6][k + 1]); var d := q.distance_to(p); if d < bd: bd = d; best = [q, i, k]
 		return best
 	var A: Array = near.call(a); var B: Array = near.call(b); var out := PackedVector2Array([a, b]); if A.is_empty() or B.is_empty(): return out
 	var ea: Array = c.edges[A[1]]; var eb: Array = c.edges[B[1]]
-	if A[1] == B[1]: out = PackedVector2Array([a, A[0]]) + _cut(ea[6], A, B) + PackedVector2Array([B[0], b])
+	var past: bool = drive and A[1] == B[1] and int(ea[2]) == 1 and (int(A[2]) > int(B[2]) or A[2] == B[2] and (ea[6][A[2]] as Vector2).distance_to(A[0]) > (ea[6][A[2]] as Vector2).distance_to(B[0]))
+	if A[1] == B[1] and not past: out = PackedVector2Array([a, A[0]]) + _cut(ea[6], A, B) + PackedVector2Array([B[0], b])
 	else:
 		var bl := INF
 		for i in [0, 1]:
+			if drive and i == 0 and int(ea[2]) == 1: continue
 			for j in [0, 1]:
-				var ids := _nav.get_id_path(int(ea[i]), int(eb[j])); if ids.is_empty(): continue
+				if drive and j == 1 and int(eb[2]) == 1: continue
+				var ids := nav.get_id_path(int(ea[i]), int(eb[j])); if ids.is_empty(): continue
 				var p := PackedVector2Array([a, A[0]]) + _tail(ea[6], A[2], i); for k in ids.size() - 1: p += _between(ids[k], ids[k + 1])
 				var t := _tail(eb[6], B[2], j); t.reverse(); p += t; p.append(B[0]); p.append(b); var l := 0.0; for k in p.size() - 1: l += p[k].distance_to(p[k + 1])
 				if l < bl: bl = l; out = p
+		if bl == INF and drive: return route(a, b) # salida sin retorno legal: la ruta a pie orienta
 	if _memo.size() > 40: _memo.clear()
 	_memo[key] = out; return out.duplicate()
 
@@ -154,8 +163,9 @@ func _process(d: float) -> void:
 	var p := cam.global_position; if p.x > 2600.0: return # escenas fuera de la ciudad
 	focus = p
 	for k in _list(p, radius): if _jobs.size() < 2 and not cells.has(k) and not _jobs.has(k): _start(k)
+	for w in pins: for k in _list(w, 60.0): if _jobs.size() < 2 and not cells.has(k) and not _jobs.has(k): _start(k)
 	for k in cells.keys():
-		if _gap(k, p) <= radius + 40.0: continue
+		if _gap(k, p) <= radius + 40.0 or pins.any(func(w: Vector3) -> bool: return _gap(k, w) < 70.0): continue
 		var c: NxFacaCell = cells[k]; cells.erase(k); var nm := "%d_%d" % [k.x, k.y]
 		if _far.has(nm): _far[nm].visible = true
 		c.queue_free(); break
@@ -169,6 +179,11 @@ func set_power(v: Vector4) -> void: super(v); _v = v * mask; for k in cells: (ce
 ## Recorridos de andén de los sectores cargados.
 func walks() -> Array:
 	var o: Array = []; for k in cells: o += (cells[k] as NxFacaCell).paths
+	return o
+
+## Ventas ambulantes de los sectores cargados.
+func stands() -> Array:
+	var o: Array = []; for k in cells: o += (cells[k] as NxFacaCell).puestos
 	return o
 
 # --- utilidades de malla ----------------------------------------------------------

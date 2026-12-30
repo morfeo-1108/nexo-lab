@@ -23,6 +23,7 @@ var _w := 0.0
 var _fpos := Vector3.ZERO
 var _flook := Vector3.FORWARD
 var _bob := 0.0
+var boost := 0.0
 
 func _ready() -> void:
 	var cs := CollisionShape3D.new(); shape = CapsuleShape3D.new(); shape.radius = .28; shape.height = 1.78; cs.shape = shape; cs.name = "Shape"; cs.position.y = .90; add_child(cs); floor_snap_length = .28; collision_layer = 2; collision_mask = 1 | 4
@@ -51,6 +52,7 @@ func _physics_process(d: float) -> void:
 	var v := Input.get_vector("nx_left", "nx_right", "nx_fwd", "nx_back"); var dir := Basis(Vector3.UP, yaw) * Vector3(v.x, 0, v.y); var top := 1.4
 	if Input.is_action_pressed("nx_sprint"): top = 5.6
 	elif Input.is_action_pressed("nx_run"): top = 3.07
+	if boost > 0.0: boost -= d; top *= 1.12 # el tinto
 	if crouched: top = minf(top, 1.05)
 	var want := dir.length() * top; _sp = move_toward(_sp, want, d * (6.0 if want > _sp else 9.0))
 	if dir.length() > .05: human.rotation.y = lerp_angle(human.rotation.y, atan2(-dir.x, -dir.z), minf(d * (9.0 if _sp < 3.5 else 6.0), 1))

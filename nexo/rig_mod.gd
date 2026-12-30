@@ -18,6 +18,8 @@ var _hw := 0.0
 var hand_now: Array = [Vector3.ZERO, Vector3.ZERO] ## posición global de cada mano ya resuelta
 var _hm: Array = [Transform3D.IDENTITY, Transform3D.IDENTITY]
 var _id: Dictionary = {}
+var ride: Dictionary = {} ## postura sobre moto o bicicleta (espacio del esqueleto): seat, hands, feet, lean, crank
+var pedal := 0.0
 
 func _b(n: String) -> int:
 	if not _id.has(n): _id[n] = get_skeleton().find_bone("Bip01" if n == "" else "Bip01 " + n)
@@ -35,9 +37,21 @@ func _solve(sk: Skeleton3D, a: int, b: int, c: int, target: Vector3, hint: Vecto
 	if r.length() > .00001: _rot(sk, a, Basis(r.normalized(), f.angle_to(t)))
 	if keep: var g := sk.get_bone_global_pose(c); g.basis = ce.basis; sk.set_bone_global_pose(c, g)
 
+## Cadera al sillín, espalda inclinada, manos al manubrio y pies a los estribos o pedales.
+func _ride(sk: Skeleton3D) -> void:
+	var fr: Array = [sk.get_bone_global_pose(_b("L Foot")).basis, sk.get_bone_global_pose(_b("R Foot")).basis]; var g := sk.get_bone_global_pose(_b("")); g.origin += (ride.seat as Vector3) - sk.get_bone_global_pose(_b("Pelvis")).origin; sk.set_bone_global_pose(_b(""), g); var ln: float = ride.lean
+	for n in ["Spine", "Spine1", "Spine2"]: _rot(sk, _b(n), Basis(Vector3.RIGHT, ln / 3.0))
+	_rot(sk, _b("Neck"), Basis(Vector3.RIGHT, -ln * .45)); _rot(sk, _b("Head"), Basis(Vector3.RIGHT, -ln * .45)); var i := 0
+	for s in ["L", "R"]:
+		var sg := 1.0 if i == 0 else -1.0; var f: Vector3 = ride.feet[i]; if float(ride.crank) > 0.0: var a := pedal + (0.0 if i == 0 else PI); f += Vector3(0, cos(a), sin(a)) * float(ride.crank)
+		_solve(sk, _b(s + " Thigh"), _b(s + " Calf"), _b(s + " Foot"), f, Vector3.RIGHT); var t := sk.get_bone_global_pose(_b(s + " Foot")); t.basis = fr[i]; sk.set_bone_global_pose(_b(s + " Foot"), t)
+		if ride.hands[i] != null: _solve(sk, _b(s + " UpperArm"), _b(s + " Forearm"), _b(s + " Hand"), ride.hands[i], Vector3(0, 0, 1), true); var h := sk.get_bone_global_pose(_b(s + " Hand")); var fa := (h.origin - sk.get_bone_global_pose(_b(s + " Forearm")).origin).normalized(); var ax := h.basis.x.normalized(); var cr := ax.cross(fa); if cr.length() > .01: _rot(sk, _b(s + " Hand"), Basis(cr.normalized(), ax.angle_to(fa) * .85) * Basis(fa, sg * .0))
+		i += 1
+
 func _process_modification_with_delta(dt: float) -> void:
 	var sk := get_skeleton()
 	if sk == null: return
+	if not ride.is_empty(): _ride(sk)
 	land = move_toward(land, 0.0, dt * 1.6); var L := sk.get_bone_global_pose(_b("L Foot")).origin; var R := sk.get_bone_global_pose(_b("R Foot")).origin; var feet := [L, R]; var lo := 0.0
 	if foot_ik:
 		var sp := sk.get_world_3d().direct_space_state; var gt := sk.global_transform

@@ -274,82 +274,28 @@
  ],
  "intro": [
   {
-   "a": 1.5,
-   "b": 6.5,
+   "a": 7.4,
+   "b": 13.4,
    "k": "tag",
    "t": "FACATATIVÁ   05:20"
   },
   {
-   "a": 7.2,
-   "b": 13.2,
-   "k": "line",
-   "t": "Hay un repetidor en la Sabana que lleva cuatro meses hablando solo."
-  },
-  {
-   "a": 14.4,
-   "b": 19.0,
+   "a": 19.8,
+   "b": 25.4,
    "k": "tag",
-   "t": "BOGOTÁ, CUATRO MESES ANTES   23:12"
+   "t": "CUATRO MESES ANTES   23:12"
   },
   {
-   "a": 20.0,
-   "b": 25.0,
-   "k": "line",
-   "t": "La capital falló durante cuarenta y siete minutos."
+   "a": 49.2,
+   "b": 53.4,
+   "k": "tag",
+   "t": "REPETIDOR DE LA CARRILERA"
   },
   {
-   "a": 26.0,
-   "b": 29.6,
-   "k": "line",
-   "t": "La primera orden no salió de ninguna torre."
-  },
-  {
-   "a": 31.5,
-   "b": 36.0,
-   "k": "line",
-   "t": "Salió de un poste, en un pueblo frío."
-  },
-  {
-   "a": 36.8,
-   "b": 41.0,
-   "k": "line",
-   "t": "Lo encontró alguien que arregla radios."
-  },
-  {
-   "a": 43.0,
-   "b": 47.4,
-   "k": "line",
-   "t": "Detrás había un ejercicio. Con alcance y con firma."
-  },
-  {
-   "a": 56.6,
-   "b": 59.2,
-   "k": "line",
-   "t": "Alguien borró un número."
-  },
-  {
-   "a": 59.5,
-   "b": 62.6,
-   "k": "line",
-   "t": "De catorce máquinas a dieciséis millones."
-  },
-  {
-   "a": 64.5,
-   "b": 69.5,
-   "k": "line",
-   "t": "La red cruza seis ciudades y termina en el mar."
-  },
-  {
-   "a": 70.2,
-   "b": 75.2,
-   "k": "line",
-   "t": "Empieza aquí. En el Nodo 0."
-  },
-  {
-   "a": 84.5,
-   "b": 91.0,
-   "k": "line",
-   "t": "Proyecto Cordilleras."
+   "a": 72.2,
+   "b": 76.6,
+   "k": "tag",
+   "t": "TALLER TALERO   ANOCHE"
   }
  ]
 }
