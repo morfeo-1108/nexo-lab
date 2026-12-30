@@ -21,6 +21,13 @@ static func lib(path: String) -> Dictionary:
 		d[String(m.name).strip_edges()] = [m.mesh, x]
 	n.free(); _src[path] = d; return d
 
+static func has(path: String) -> bool: return ResourceLoader.exists(ROOT + path + ".glb")
+
+## Modelo completo ajustado a un largo dado (eje mayor en Z) y apoyado en y = 0. Para piezas opcionales de MISSING_ASSETS.md.
+static func fitted(path: String, length: float, upright := false) -> Node3D:
+	var r := Node3D.new(); var n := node(path); var bb: AABB = n.get_meta("aabb"); var big := bb.size.y if upright else maxf(bb.size.x, bb.size.z); var s := length / maxf(big, .001); if not upright and bb.size.x > bb.size.z: n.rotation.y = PI * .5
+	n.scale = Vector3.ONE * s; var c := Basis(Vector3.UP, n.rotation.y) * (Vector3(bb.get_center().x, bb.position.y, bb.get_center().z) * s); n.position = -c; r.add_child(n); return r
+
 static func names(path: String) -> Array: return lib(path).keys()
 
 static func mesh(path: String, node := "") -> Mesh:

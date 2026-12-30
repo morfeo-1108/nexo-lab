@@ -49,7 +49,8 @@ func apply_quality(e: Environment, refl: NxPlanarReflector, rain: NxRain) -> voi
 	if refl: refl.set_env(e); refl.set_quality(reflect_scale())
 	if rain and quality == 0: rain.drops.amount_ratio = .45
 	if e.background_mode == Environment.BG_SKY and NxEnv.forward(): e.sdfgi_enabled = quality == 2; e.sdfgi_use_occlusion = true; e.sdfgi_cascades = 4; e.sdfgi_min_cell_size = .4; e.sdfgi_energy = 1.0
-	apply_scale(); get_viewport().msaa_3d = Viewport.MSAA_4X if quality == 2 else (Viewport.MSAA_2X if quality == 1 else Viewport.MSAA_DISABLED)
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if "sin_msaa" in OS.get_cmdline_user_args() else Viewport.SCREEN_SPACE_AA_DISABLED
+	apply_scale(); get_viewport().msaa_3d = Viewport.MSAA_DISABLED if "sin_msaa" in OS.get_cmdline_user_args() else [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][quality]
 
 ## Escalado temporal FSR 2 cuando la resolución interna baja de la nativa.
 func apply_scale() -> void: var v := get_viewport(); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if scale3d < .99 and NxEnv.forward() else Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = scale3d

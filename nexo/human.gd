@@ -46,7 +46,8 @@ func female() -> bool: return model.contains("female")
 
 func _ready() -> void:
 	_seed = randf() * 9.0; rig = (load("res://chars/%s.scn" % model) as PackedScene).instantiate(); rig.rotation.y = PI; add_child(rig); skel = rig.get_node("Skeleton3D"); head = skel.get_node("Head"); body = skel.get_node("Body")
-	for mi in [head, body]: (mi as MeshInstance3D).extra_cull_margin = 1.0
+	for mi in [head, body]: (mi as MeshInstance3D).extra_cull_margin = 1.0; (mi as MeshInstance3D).layers = 1 | 256
+	for i in head.mesh.get_surface_count(): var hm := head.mesh.surface_get_material(i) as StandardMaterial3D; if hm: hm.metallic_specular = .04 # sin esto el pelo refleja blanco a contraluz
 	mod = NxRigMod.new(); mod.name = "Rig"; skel.add_child(mod); mod.look_yaw = look_yaw; var sx := "f" if female() else "m"
 	if not _libs.has(sx): _libs[sx] = load("res://chars/anim_%s.res" % sx)
 	lib = _libs[sx]; var ap := AnimationPlayer.new(); ap.name = "Anim"; rig.add_child(ap); ap.root_node = NodePath(".."); ap.add_animation_library("a", lib); _tree(ap)

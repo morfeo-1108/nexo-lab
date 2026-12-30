@@ -15,7 +15,7 @@ static func city(spec: Dictionary) -> Environment:
 	return e
 
 static func hq() -> Environment:
-	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color("030608"); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color("8d979a"); e.ambient_light_energy = .62; _common(e)
+	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color("030608"); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color("a3adb0"); e.ambient_light_energy = .95; _common(e)
 	e.fog_enabled = true; e.fog_light_color = Color("0c1a1e"); e.fog_density = .003; e.ssao_enabled = forward(); e.ssao_radius = 1.2; e.ssao_intensity = 2.6; e.ssil_enabled = forward(); e.ssil_radius = 5.0; e.ssil_intensity = 2.0
 	if forward(): e.volumetric_fog_enabled = true; e.volumetric_fog_density = .0045; e.volumetric_fog_albedo = Color("d4dcdc"); e.volumetric_fog_length = 48.0; e.volumetric_fog_anisotropy = .3; e.volumetric_fog_ambient_inject = .15
 	return e

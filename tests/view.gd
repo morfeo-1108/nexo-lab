@@ -10,4 +10,5 @@ func _ready() -> void:
 		var p := s.split(";"); cam.position = v.call(p[1]); cam.look_at(v.call(p[2])); cam.fov = float(p[3])
 		for i in int(a.get("f", "10")): await get_tree().process_frame
 		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("/home/claude/shots/v/%s_%s.jpg" % [a.city, p[0]], .92); print(p[0], " primitivas ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " dibujos ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	print("VRAM texturas %d MB, mallas %d MB, total %d MB" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576])
 	get_tree().quit()

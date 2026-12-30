@@ -26,6 +26,7 @@ var lots: Dictionary = {}
 var footprints: Array[Rect2] = [] ## plantas para el mapa
 var signal_mats: Array[StandardMaterial3D] = []
 var buoys: Array[Node3D] = []
+var trains: Array[Node3D] = [] ## solo si existe vehicles/metro_train.glb
 var _light_base: Dictionary = {}
 var _t := 0.0
 var _ck := "base"
@@ -303,6 +304,7 @@ static var _palm_mesh: Array = []
 
 ## Palma: estípite con corteza real y hojas pinnadas foliolo a foliolo.
 func _palm(p: Vector3, h: float) -> void:
+	if NxKit.has("colonial_port/palm"): var s := NxKit.fitted("colonial_port/palm", h, true); s.position = p; s.rotation.y = rng.randf() * TAU; add_child(s); _collide(p + Vector3(0, 1.5, 0), Vector3(.4, 3, .4)); return
 	if _palm_mesh.is_empty(): _palm_mesh = _make_palm()
 	var x := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1.0, h / 9.0, 1.0)), p)
 	for i in 2:
@@ -376,7 +378,7 @@ func _fence(a: Vector3, b: Vector3) -> void: # malla eslabonada real, tramos de 
 	_collide((a + b) * .5 + Vector3(0, 1.3, 0), Vector3(d.length(), 2.6, .12), yaw)
 
 func _flood(p: Vector3, yaw: float, e := 6.0) -> void:
-	kit.group("city/flood_lights", "flood_lights_standing_double_a_", "flood_lights_standing_double_a_stand", Transform3D(Basis(Vector3.UP, yaw), p), _ck, 90.0); var l := SpotLight3D.new(); l.position = p + Vector3(0, 1.75, 0); l.rotation = Vector3(-.18, yaw + PI, 0); l.light_color = Color("fff1d6"); l.light_energy = e; l.spot_range = 24; l.spot_angle = 48; l.shadow_enabled = true; l.light_volumetric_fog_energy = 2.0; add_child(l); _reg(l, district(p))
+	kit.group("city/flood_lights", "flood_lights_standing_double_a_", "flood_lights_standing_double_a_stand", Transform3D(Basis(Vector3.UP, yaw), p), _ck, 90.0); var l := SpotLight3D.new(); l.position = p + Vector3(0, 1.75, 0); l.rotation = Vector3(-.18, yaw + PI, 0); l.light_color = Color("fff1d6"); l.light_energy = e; l.spot_range = 24; l.spot_angle = 48; l.shadow_enabled = true; l.light_specular = .3; l.light_volumetric_fog_energy = 2.0; add_child(l); _reg(l, district(p))
 
 func _wall_run(a: Vector3, n: Vector3, bays: int, fl: int, st: String, tint: Color, wall: String, lit := .5) -> void: # paño suelto para lotes
 	var b := {"tint": rng.randi(), "side": 1, "cx": 0}; var wm: Material = null if wall == "" else NxMats.real(wall, 2.6, Color.WHITE, 1.0, true); var keep: float = spec.lit; spec.lit = lit; _front(a, n, bays, fl, st, tint, wm, b, false); spec.lit = keep
@@ -473,13 +475,18 @@ func _lot_nave(side: int, z0: float, c: Vector3) -> void: # nave industrial con 
 	var mx: float = (x0 + x1) * .5; var W := 30.0; for q in [[Vector3(mx, 3.16, za), Vector3(W, 6, .3)], [Vector3(mx, 3.16, zb), Vector3(W, 6, .3)], [Vector3(x1, 3.16, c.z), Vector3(.3, 6, L)]]: geo("core_b").box(q[0], q[1], Color.WHITE, 2.6); _collide(q[0], q[1])
 	for s in [-1, 1]: _collide(Vector3(x0, 3.1, gz + s * 12.0 + (2.0 if s > 0 else 0.0)), Vector3(.4, 6, 18.0)); geo("core_b").box(Vector3(x0 + side * .14, 3.16, gz + s * 12.0 + (2.0 if s > 0 else 0.0)), Vector3(.2, 6, 18.0), Color.WHITE, 2.6)
 	geo("roofmetal").box(Vector3(mx, 6.3, c.z), Vector3(W + .8, .14, L + .8), Color.WHITE, 2.0, 0, true); for k in 8: geo("steel").box(Vector3(mx, 6.05, za + 2.6 + k * 5.2), Vector3(W, .32, .16), Color.WHITE, 2.0, 0, true); geo("steel").box(Vector3(mx, 5.6, za + 2.6 + k * 5.2), Vector3(W, .08, .16), Color.WHITE, 2.0, 0, true)
-	geo("floor").box(Vector3(mx, .17, c.z), Vector3(W, .04, L), Color.WHITE, 4.0); footprints.append(Rect2(minf(x0, x1), za, W, L))
+	geo("concrete").box(Vector3(mx, 6.21, c.z), Vector3(W, .03, L), Color.WHITE, 4.0); geo("floor").box(Vector3(mx, .17, c.z), Vector3(W, .04, L), Color.WHITE, 4.0); footprints.append(Rect2(minf(x0, x1), za, W, L))
+	var cn := NxKit.names("city/wooden_crate_01") # repuestos embalados en el pasillo central: sirven de cobertura
+	for q in [[18.0, 15.0], [23.0, 16.2], [27.0, 14.6], [18.6, 29.0], [23.6, 28.2], [27.4, 30.0]]:
+		var p := at([side, q[0], z0 + q[1]]); for u in 4: var o := Vector3((u % 2) * 1.15 - .5, .0, (u / 2) * 1.1 - .5); kit.put("city/wooden_crate_01", cn[u % cn.size()], Transform3D(Basis(Vector3.UP, rng.randf_range(-.2, .2)), p + o), _ck)
+		_collide(p + Vector3(.05, .5, .05), Vector3(2.2, 1.0, 2.1)); for u in 2: kit.put("city/cardboard_box_01", "", Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p + Vector3(-1.5 - u * .5, .0, .4 - u * .9)), _ck)
+	for u in 5: kit.put("city/barrel_03", "", Transform3D(Basis(Vector3.UP, u * 1.3), at([side, 39.4 - (u % 2) * .75, z0 + 12.0 + (u / 2) * .8])), _ck)
 	for r in 4: # filas de máquinas en estantería real, con luces de estado
 		for k in 6:
 			var p := at([side, 17.0 + r * 4.6, z0 + 7.0 + k * 1.9 + (0.0 if k < 3 else 21.5)]); if r == 3 and k >= 3: continue
 			kit.put("office/steel_frame_shelves_03", "", Transform3D(Basis(Vector3.UP, PI * .5), p), _ck, Color.WHITE, Color(0, 0, 0, 0), null, 70.0); _collide(p + Vector3(0, 1, 0), Vector3(.6, 2, 1.8))
 			for u in 4: for v in 3: var q := p + Vector3(0, .22 + u * .46, -.6 + v * .58); geo("plastic").box(q + Vector3(0, .12, 0), Vector3(.46, .24, .5), Color.WHITE, 1.0, 0, true); for e in [-1, 1]: geo("led_%d" % ((u + v + k) % 3)).box(q + Vector3(e * .235, .19, -.16), Vector3(.006, .02, .10)); geo("mesh").box(q + Vector3(e * .234, .10, .04), Vector3(.004, .13, .30))
-	for r in 3: for k in 2: var p := Vector3(x0 + side * (5.5 + r * 9.0), 5.4, z0 + 12.0 + k * 22.0); geo("lamp_%d" % district(p)).box(p, Vector3(1.5, .05, .12), Color.WHITE, 1.0, 0, true); geo("steel").box(p + Vector3(0, .06, 0), Vector3(1.6, .08, .26), Color.WHITE, 1.0, 0, true); var l := OmniLight3D.new(); l.position = p - Vector3(0, .4, 0); l.light_color = Color("d6ecff"); l.light_energy = 3.0; l.omni_range = 12; l.light_volumetric_fog_energy = .8; l.shadow_enabled = k == 0; add_child(l); _reg(l, district(p))
+	for r in 3: for k in 2: var p := Vector3(x0 + side * (5.5 + r * 9.0), 5.4, z0 + 12.0 + k * 22.0); geo("lamp_%d" % district(p)).box(p, Vector3(1.5, .05, .12), Color.WHITE, 1.0, 0, true); geo("steel").box(p + Vector3(0, .06, 0), Vector3(1.6, .08, .26), Color.WHITE, 1.0, 0, true); var l := OmniLight3D.new(); l.position = p - Vector3(0, .4, 0); l.light_color = Color("d6ecff"); l.light_energy = 3.0; l.omni_range = 12; l.light_volumetric_fog_energy = .8; l.light_specular = .3; l.shadow_enabled = k == 0; l.shadow_bias = .12; l.shadow_normal_bias = 4.0; add_child(l); _reg(l, district(p))
 
 func _lot_muralla(_side: int, z0: float, _c: Vector3) -> void: # muralla de piedra hacia el mar
 	for k in 4: kit.put("colonial_port/modular_fort_01", "modular_fort_01_wall_thick_straight_0%d" % (1 + k % 2), Transform3D(Basis.IDENTITY, Vector3(hw + 27.0, -3.4, z0 - 7.0 + k * 14.56)), _ck)
@@ -528,8 +535,8 @@ func _land_bogota() -> void: # cerros orientales y capilla en la cima; entrada d
 	geo("dark").box(Vector3(gx + .02, 2.3, gz), Vector3(.1, 4.5, 7.2)); geo("cyan").box(Vector3(gx + .14, 4.25, gz), Vector3(.08, .09, 5.4)); for s in [-1, 1]: geo("cyan").box(Vector3(gx + .14, 2.2, gz + s * 2.7), Vector3(.08, 4.0, .05))
 	kit.put("city/rollershutter_door", "rollershutter_door_graffiti", Transform3D(Basis(Vector3.UP, PI * .5).scaled_local(Vector3(2.4, 1.5, 1)), Vector3(gx + .12, .16, gz)), _ck); for s in [-1, 0, 1]: me.tube(Vector3(gx + 1.9, 0, gz + s * 3.4), Vector3(gx + 1.9, 5.3, gz + s * 3.4), .045, .045, 8)
 	me.tube(Vector3(gx + 1.9, 4.9, gz - 3.8), Vector3(gx + 1.9, 4.9, gz + 3.8), .045, .045, 8); var li := OmniLight3D.new(); li.name = "GateLight"; li.position = Vector3(gx + 1.2, 3.2, gz); li.light_color = Color("55e9df"); li.light_energy = 5.0; li.omni_range = 11.0; li.light_volumetric_fog_energy = 3.0; li.shadow_enabled = true; add_child(li)
-	var an := Node3D.new(); an.name = "GateAnchor"; an.position = Vector3(gx + 1.95, 4.88, gz); add_child(an); gate = NxCloth.new(); gate.name = "GateCloth"; add_child(gate); var mat := NxMats.pbr("fabric", .8, Color("1f6a58"), .8, false).duplicate() as StandardMaterial3D; mat.cull_mode = BaseMaterial3D.CULL_DISABLED; mat.backlight_enabled = true; mat.backlight = Color("1d5a50"); mat.normal_scale = .35; gate.wind = Vector3(3.0, .1, .7); gate.gust = 1.1; gate.iterations = 5
-	gate.setup(an, Vector3(0, 0, 3.4), Vector3(0, 0, -6.8), Vector3(0, -4.5, 0), 21, 15, func(i: int, j: int) -> bool: return j == 0 and i % 2 == 0 or (j == 14 and i in [0, 20]) or (j == 7 and i in [0, 20]), mat); _collide(Vector3(gx + .2, 2.5, gz), Vector3(1.0, 5, 9))
+	var an := Node3D.new(); an.name = "GateAnchor"; an.position = Vector3(gx + 1.95, 4.88, gz); add_child(an); gate = NxCloth.new(); gate.name = "GateCloth"; add_child(gate); var mat := NxMats.pbr("fabric", .8, Color("39564e"), .8, false).duplicate() as StandardMaterial3D; mat.cull_mode = BaseMaterial3D.CULL_DISABLED; mat.backlight_enabled = true; mat.backlight = Color("1d5a50"); mat.normal_scale = .35; gate.wind = Vector3(3.0, .1, .7); gate.gust = 1.1; gate.iterations = 5
+	gate.setup(an, Vector3(0, 0, 3.4), Vector3(0, 0, -6.8), Vector3(0, -1.9, 0), 21, 9, func(i: int, j: int) -> bool: return j == 0 and i % 2 == 0 or (j == 8 and i in [0, 20]) or (j == 4 and i in [0, 20]), mat); _collide(Vector3(gx + .2, 2.5, gz), Vector3(1.0, 5, 9))
 
 func _land_medellin() -> void: # laderas con barrios, viaducto y cable aéreo
 	for side in [-1, 1]:
@@ -542,6 +549,7 @@ func _land_medellin() -> void: # laderas con barrios, viaducto y cable aéreo
 	for s in [-1, 1]: cr.box(Vector3(0, 9.15, vz + s * 2.2), Vector3(620, .9, 1.5), Color.WHITE, 4.0, 0, true); cr.box(Vector3(0, 10.2, vz + s * 4.1), Vector3(620, 1.1, .18), Color.WHITE, 4.0, 0, true); for q in 2: geo("steel").box(Vector3(0, 9.98, vz + s * 1.9 + (q - .5) * 1.43), Vector3(620, .14, .07), Color.WHITE, 2.0)
 	cr.box(Vector3(0, 9.7, vz), Vector3(620, .32, 8.4), Color.WHITE, 4.0, 0, true); for x in range(-300, 301, 20): geo("steel").tube(Vector3(x, 9.9, vz + 4.0), Vector3(x, 15.2, vz + 4.0), .08, .06, 8); geo("steel").tube(Vector3(x, 15.0, vz + 4.0), Vector3(x, 15.0, vz - 2.6), .04, .04, 6)
 	for s in [-1.9, 1.9]: geo("wire").tube(Vector3(-300, 14.6, vz + s), Vector3(300, 14.6, vz + s), .02, .02, 4)
+	if NxKit.has("vehicles/metro_train"): for i in 3: var tr := NxKit.fitted("vehicles/metro_train", 21.0); tr.rotation.y = PI * .5; tr.position = Vector3(-40 + i * 21.6, 10.05, vz - 1.9); add_child(tr); trains.append(tr)
 	var me := geo("steel"); var pts: Array[Vector3] = []; for i in 9: pts.append(Vector3(hw + 30 + i * 62, 36 + pow(i / 8.0, 1.1) * 190, -194))
 	for i in pts.size():
 		var p := pts[i]; me.tube(Vector3(p.x, 0, p.z), p + Vector3(0, 2, 0), .95, .5, 14); me.box(p + Vector3(0, 1.5, 0), Vector3(.8, .6, 9)); for s in [-3.6, 3.6]: for q in 5: me.tube(p + Vector3(-1.6 + q * .8, 1.62, s - .1), p + Vector3(-1.6 + q * .8, 1.62, s + .1), .2, .2, 10)
@@ -561,7 +569,11 @@ func _land_cartagena() -> void: # puerto al otro lado del agua: grúas, contened
 
 func _box_far(p: Vector3, c: Color) -> void: geo("container").box(p + Vector3(0, 1.3, 0), Vector3(2.44, 2.59, 12.19), c, 2.4)
 
-func _ship(o: Vector3) -> void: # casco por secciones, superestructura con ventanas, carga y domo satelital
+func _ship(o: Vector3) -> void:
+	if NxKit.has("vehicles/cargo_ship"): var s := NxKit.fitted("vehicles/cargo_ship", 190.0); s.position = o + Vector3(0, -3, 0); add_child(s)
+	else: _ship_built(o)
+
+func _ship_built(o: Vector3) -> void: # casco por secciones, superestructura con ventanas, carga y domo satelital
 	var hull := geo("hull"); var S: Array = []; for q in [[-98, .4, 13.5, 12.5], [-90, 5.0, 3.0, 12.2], [-78, 10.5, .0, 11.6], [-50, 13.0, -1.0, 11.0], [40, 13.0, -1.0, 11.0], [70, 12.2, .0, 11.4], [80, 9.5, 2.5, 11.6]]: S.append(_ring(q[0], q[1], q[2] if q[0] > -95 else 11.0, q[3], 1.0, 4.0))
 	hull.loft(S, Color.WHITE, Transform3D(Basis.IDENTITY, o)); geo("ph_white").box(o + Vector3(0, 21, 60), Vector3(22, 20, 13), Color(.4, .6, 1), 1.0); for y in 6: geo("whitepaint").box(o + Vector3(0, 11.4 + y * 3.3, 60), Vector3(23.4, .3, 14.4), Color.WHITE, 2.0, 0, true)
 	geo("whitepaint").box(o + Vector3(0, 32, 57), Vector3(28, 2.4, 7), Color.WHITE, 2.0, 0, true); geo("whitepaint").sphere(o + Vector3(0, 37, 60), 2.4, 20, 12, Color.WHITE, -.5); geo("red").sphere(o + Vector3(0, 41, 60), .4, 8, 5); for i in 75: _box_far(o + Vector3(-9 + (i % 7) * 3.0, 11.0 + (i / 28) * 2.6, -62 + ((i / 7) % 4) * 26.0), Color(BOX[rng.randi() % 6])); if i < 3: _lamp_flood(o + Vector3(0, 30, -60 + i * 45), Color("ffe6c0"))
@@ -657,13 +669,13 @@ func _mat(k: String) -> Material:
 	match k:
 		"concrete": return NxMats.real("concrete/concrete_wall_008", 3.0, Color("d2d4d2"), wet)
 		"curb": return NxMats.real("concrete/concrete_floor_worn_001", 1.6, Color("c4c5c0"), wet)
-		"floor": return NxMats.real("concrete/concrete_floor_worn_001", 4.0, Color("8f9494"), .6)
+		"floor": return NxMats.real("concrete/concrete_floor_worn_001", 4.0, Color("c9cccb"), .6)
 		"walk": return NxMats.real(("stone/" if str(spec.walk).begins_with("stone") else "sidewalk/") + str(spec.walk), 2.4, Color("b9bcba") * (1.75 if str(spec.walk).begins_with("stone") else 1.25), wet * .85)
 		"plaza": return NxMats.real("stone/stone_pavers", 3.0, Color("cfc8ba") * 1.7, wet * .9)
 		"stone": return NxMats.real("stone/coral_fort_wall_01", 2.4, Color("dcd3c2"), wet)
 		"grass": return NxMats.real("tropical_ground/leafy_grass", 2.6, Color("a9b48c"), 1.0)
 		"dirt": return NxMats.real("tropical_ground/brown_mud_leaves_01", 1.6, Color("b7a58e"), 1.0)
-		"yard": return NxMats.real("asphalt/worn_asphalt", 4.0, Color("b4b4b0"), wet)
+		"yard": return NxMats.real("asphalt/worn_asphalt", 4.0, Color(1.7, 1.62, 1.5), wet)
 		"sand": return NxMats.real("tropical_ground/coast_sand_01", 3.2, Color("e8d9bd"), 1.0)
 		"steel", "metal": return NxMats.real("metal/metal_plate", 1.6, Color("7d8688"), wet)
 		"steelc": return NxMats.real("metal/container_side", 2.0, Color.WHITE, .9, true)
@@ -693,5 +705,6 @@ func _mat(k: String) -> Material:
 	return NxMats.real("concrete/concrete_wall_003", 3.0)
 
 func _process(d: float) -> void:
-	_t += d; for b in buoys: b.rotation = Vector3(sin(_t * .9 + b.position.z) * .09, 0, cos(_t * .7 + b.position.x) * .08); b.position.y = -.2 + .12 * sin(_t * .8 + b.position.z)
+	_t += d; for i in trains.size(): trains[i].position.x = fposmod(_t * 14.0, 700.0) - 350.0 + i * 21.6
+	for b in buoys: b.rotation = Vector3(sin(_t * .9 + b.position.z) * .09, 0, cos(_t * .7 + b.position.x) * .08); b.position.y = -.2 + .12 * sin(_t * .8 + b.position.z)
 	for c in cabins: var pts: Array = c.get_meta("pts"); var k := fposmod(float(c.get_meta("k")) + _t * .008, 1.0); var down := k >= .5; var u := (k * 2.0 if not down else 2.0 - k * 2.0) * (pts.size() - 1); var i := mini(int(u), pts.size() - 2); c.position = (pts[i] as Vector3).lerp(pts[i + 1], u - i) + Vector3(0, 1.8, 3.6 if down else -3.6)

@@ -68,7 +68,7 @@ func _ready() -> void:
 	else:
 		city = NxCity.new(id, true); add_child(city); refl.add_material(city.ground); env = NxEnv.city(city.spec); add_child(pl); var b: Array = city.spec.base_at; pl.position = city.at([b[0], 1.6 if id != "bogota" else .9, float(b[2]) + 1.2], .2); pl.yaw = -.35 * float(b[0]); pl.human.rotation.y = pl.yaw; _city()
 	var we := WorldEnvironment.new(); we.environment = env; add_child(we); Story.apply_quality(env, refl, atm.rain if atm else null); pl.cam.current = true
-	if NxEnv.forward(): blur = NxMotionBlur.new(); blur.amount = Story.blur; var co := Compositor.new(); co.compositor_effects = [blur]; pl.cam.compositor = co
+	if NxEnv.forward() and not ("sin_msaa" in OS.get_cmdline_user_args()): blur = NxMotionBlur.new(); blur.amount = Story.blur; var co := Compositor.new(); co.compositor_effects = [blur]; pl.cam.compositor = co
 	_ui(); mis = NxMission.new(self); add_child(mis); if city: apply_dark(false)
 	mis.start(); Campaign.changed.connect(_hud_goal); Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; set_meta("ready", true)
 
@@ -185,7 +185,7 @@ func _process(d: float) -> void:
 	else: var n := Time.get_time_dict_from_system(); info.text = "%02d:%02d" % [n.hour, n.minute]
 	mhint = ""; bar.visible = progress > .01; bar.value = progress * 100.0; goal_lbl.text = mis.text; sub_lbl.text = mis.sub
 	if radar: radar.speed = car.kmh() if driving else -1.0; radar.sense = mis.sense; radar.goal = mis.goal; map.route_to = mis.goal; big.route_to = mis.goal; map.zoom = lerpf(map.zoom, 1.15 if driving else 1.75, minf(d * 2, 1)); var mk: Array = _marks(); map.marks = mk; big.marks = mk
-	if _beam: _beam.visible = city != null and mis.goal.is_finite() and not mapbox.visible; _beam.position = (mis.goal if mis.goal.is_finite() else Vector3.ZERO) + Vector3(0, 9, 0); (_beam.material_override as StandardMaterial3D).albedo_color.a = .13 * clampf(me().distance_to(_beam.position) / 14.0 - .4, 0, 1)
+	_pin_goal()
 	help.modulate.a = clampf(14.0 - _age, 0, 1); if blur: blur.amount = Story.blur
 	if big and big.way.is_finite(): map.way = big.way; _wp.visible = true; _wp.position = big.way + Vector3(0, 30, 0); if Vector2(pl.global_position.x - big.way.x, pl.global_position.z - big.way.z).length() < 5.0: big.way = Vector3.INF
 	elif map: map.way = Vector3.INF; _wp.visible = false
@@ -241,10 +241,19 @@ func _ui() -> void:
 	if city:
 		map = NxMapUI.new(); map.cid = id; map.who = _where.bind(true); map.zoom = 1.75; map.guards = _guard_marks; radar = NxRadar.new(map); hud.add_child(radar); radar.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); radar.offset_left = 40; radar.offset_right = 252; radar.offset_top = -262; radar.offset_bottom = -50
 		big = NxMapUI.new(); big.mini = false; big.cid = id; big.who = _where.bind(false); big.guards = _guard_marks; mapbox.add_child(big); big.set_anchors_preset(Control.PRESET_FULL_RECT); big.offset_left = 60; big.offset_top = 66; big.offset_right = -60; big.offset_bottom = -70; big.set_meta("tip", _tip())
-		_wp = _pillar(Color(1, .62, .77, .22), 60.0); _beam = _pillar(Color(.95, .72, .42, .13), 18.0)
+		_wp = _pillar(Color(1, .62, .77, .05), 60.0)
 	_pause(r, nm); fade = ColorRect.new(); fade.color = Color("020507"); fade.set_anchors_preset(Control.PRESET_FULL_RECT); fade.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.add_child(fade); create_tween().tween_property(fade, "color:a", 0.0, 1.0)
 
-var _beam: MeshInstance3D
+var _pin: Control
+
+## Marcador en pantalla del objetivo: rombo con distancia; si queda fuera de cuadro, se pega al borde.
+func _pin_goal() -> void:
+	if _pin == null:
+		_pin = Control.new(); _pin.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.add_child(_pin); _pin.set_meta("d", 0.0); var f: Font = load("res://fonts/Sora.woff2"); _pin.draw.connect(func() -> void: _pin.draw_colored_polygon(PackedVector2Array([Vector2(0, -11), Vector2(9, 0), Vector2(0, 11), Vector2(-9, 0)]), Color(0, 0, 0, .55)); _pin.draw_colored_polygon(PackedVector2Array([Vector2(0, -8), Vector2(6.5, 0), Vector2(0, 8), Vector2(-6.5, 0)]), Story.AMBER); _pin.draw_string_outline(f, Vector2(-40, 30), "%d m" % int(_pin.get_meta("d")), HORIZONTAL_ALIGNMENT_CENTER, 80, 14, 5, Color(0, 0, 0, .7)); _pin.draw_string(f, Vector2(-40, 30), "%d m" % int(_pin.get_meta("d")), HORIZONTAL_ALIGNMENT_CENTER, 80, 14, Color("f7e6c8")))
+	_pin.visible = mis.goal.is_finite() and pl.focus == null
+	if not _pin.visible: return
+	var g: Vector3 = mis.goal + Vector3(0, 2.1, 0); var sz := hud.size; var c := pl.cam; var b := c.is_position_behind(g); var p := c.unproject_position(g); if b: p = Vector2(sz.x - p.x, sz.y)
+	_pin.position = p.clamp(Vector2(60, 180), sz - Vector2(60, 110)); _pin.set_meta("d", me().distance_to(mis.goal)); _pin.queue_redraw()
 
 func _tip() -> Label: var ml := _shadow(Story.label(mapbox, "Clic: marcar destino    Clic derecho: mover    Rueda: acercar    M: cerrar", 17, Color("eef4f3"))); ml.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); ml.offset_left = 0; ml.offset_right = 0; ml.offset_top = -56; ml.offset_bottom = -26; ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; return ml
 

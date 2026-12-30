@@ -39,6 +39,7 @@ void fragment() {
 	vec3 n = texture(tex_n, uv).rgb * 2.0 - 1.0;
 	vec2 rip = ripples(wp.xz) * rain * near * 0.35;
 	vec2 wav = vec2(sin(wp.x * 0.9 + TIME * 1.1) + sin(wp.z * 1.7 - TIME * 0.8 + wp.x * 0.4), cos(wp.z * 0.8 + TIME * 0.9) + sin(wp.x * 2.1 + TIME)) * 0.05 * clamp(1.0 - dist / 160.0, 0.12, 1.0);
+	pud = smoothstep(0.0, 1.0, pud);
 	vec2 pn = mix(n.xy * mix(0.5, 0.06, pud), wav, water) + rip * max(pud, water);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(pn.x, 1.0, pn.y)), 0.0)).xyz);
 	vec2 uv2 = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 0.63 + 0.37; float mixr = smoothstep(0.35, 0.65, texture(tex_puddle, wp.xz / 71.0 + 0.3).r * 0.6 + 0.5 * h21(floor(wp.xz / 9.0)) * 0.0 + 0.2 + 0.25 * sin(wp.x * 0.11 + 1.7 * sin(wp.z * 0.07))); // rompe la repetición
@@ -53,7 +54,7 @@ void fragment() {
 		a = mix(a, paint, clamp(dash + edge + zebra, 0.0, 1.0) * worn * (1.0 - water) * 0.75);
 	}
 	ALBEDO = mix(a * mix(1.0, 0.45, nx_wet), vec3(0.006, 0.014, 0.018), water);
-	float ro = mix(orm.g * mix(1.0, 0.45, nx_wet), 0.05, max(pud, water));
+	float ro = mix(orm.g * mix(1.0, 0.45, nx_wet), 0.05, max(pud * 0.68, water));
 	ROUGHNESS = clamp(ro, 0.05, 1.0);
 	AO = orm.r; SPECULAR = 0.35;
 	vec2 suv = vec2(1.0 - SCREEN_UV.x, SCREEN_UV.y) + vec2(-pn.x, pn.y) * 0.11;
@@ -65,6 +66,6 @@ void fragment() {
 	}
 	r /= tw;
 	float fr = 0.04 + 0.96 * pow(1.0 - clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0), 4.0);
-	float k = mix(base_reflect * (1.0 - ro * 0.6), 1.0, max(pud, water));
+	float k = mix(base_reflect * (1.0 - ro * 0.6), 1.0, max(pud * 0.68, water));
 	EMISSION = r * reflect_gain * clamp(k * (0.16 + fr * 0.9), 0.0, 1.0);
 }

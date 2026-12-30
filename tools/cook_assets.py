@@ -83,7 +83,7 @@ for src in sorted(glob.glob(CARS + "/*.glb")):
     print(i, "ruedas", len(wheels), [len(x) for x in wheels.values()], "centros", [tuple(round(q, 2) for q in c) for c in C])
     for k, W in wheels.items():
         c = C[k]; w = join(W, "Wheel_%s%s" % ("F" if c.y > 0 else "R", "L" if c.x < 0 else "R")); w.data.transform(Matrix.Translation(-c)); w.location = c; dec(w, 7000)
-    b = join(body, "Body"); dec(b, 62000); t = sum(tris(o) for o in meshes()); bb = [Vector(c) for c in b.bound_box]; print("   caja", [round(max(v[k] for v in bb) - min(v[k] for v in bb), 2) for k in range(3)], "mat", [m.name for m in b.data.materials]); dst = P + "/vehicles/car_" + i + ".glb"; out(dst); print("%-34s %8d -> %7d  %.1f MB" % ("car_" + i, a, t, os.path.getsize(dst) / 1e6), flush=True)
+    b = join(body, "Body"); t = sum(tris(o) for o in meshes()); bb = [Vector(c) for c in b.bound_box]; print("   caja", [round(max(v[k] for v in bb) - min(v[k] for v in bb), 2) for k in range(3)], "mat", [m.name for m in b.data.materials]); dst = P + "/vehicles/car_" + i + ".glb"; out(dst); print("%-34s %8d -> %7d  %.1f MB" % ("car_" + i, a, t, os.path.getsize(dst) / 1e6), flush=True)
 # ---- presupuesto por pieza: segunda pasada sobre los .glb ya cocinados (máximo de triángulos por malla)
 LITE = {"modular_electricity_poles": 420, "modular_electric_cables": 500, "modular_street_seating": 700, "modular_chainlink_fence": 900, "exterior_aircon_unit": 2200, "street_lamp_01": 5200, "utility_box_01": 2200, "utility_box_02": 2600, "metal_trash_can": 1400, "fire_hydrant": 1800, "trashbag": 1300, "power_box_01": 2200, "shrub_02": 1500, "planter_box_03": 1500, "planter_box_01": 1500, "cardboard_box_01": 1500, "plastic_crate_02": 2200, "water_manhole_cover": 1600, "industrial_wall_lamp": 1600, "security_light": 1600, "flood_lights": 700, "potted_plant_02": 4500, "wooden_crate_01": 1500, "barrel_03": 1400, "steel_frame_shelves_03": 1600, "tree_small_02": 20000, "island_tree_02": 20000, "pachira_aquatica_01": 9000, "modular_fire_escape": 700, "old_tyre": 1400, "concrete_road_barrier": 1800, "concrete_road_barrier_02": 1800, "covered_car": 7000, "modular_wooden_pier": 1500, "coast_rocks_01": 3500}
 def lite(path, lim, cars=False):
@@ -93,10 +93,12 @@ def lite(path, lim, cars=False):
         if n and tris(o) > n * 1.05: single(o); dec(o, n); ch = True
     if ch: out(path)
     print("lite %-34s %7d -> %7d" % (os.path.basename(path), a, sum(tris(o) for o in meshes())), flush=True)
+if FLT == "ruedas":
+    for f in glob.glob(P + "/vehicles/car_*.glb"): lite(f, lambda o: 0 if o.name.startswith("Body") else 3600)
 if not FLT or FLT == "lite":
     for i, n in LITE.items(): lite(glob.glob(P + "/*/" + i + ".glb")[0], lambda o, n=n: n)
     lite(P + "/city/modular_urban_apartments_facade.glb", lambda o: 0 if o.name.startswith("wall") else (620 if o.name.startswith("window") else 900 if o.name.startswith("door") else 260)); lite(P + "/city/modular_factory_facade.glb", lambda o: 0 if o.name.startswith("wall") else (560 if o.name.startswith("window") else 900 if o.name.startswith("door") else 160))
-    for f in glob.glob(P + "/vehicles/car_*.glb"): lite(f, lambda o: 36000 if o.name.startswith("Body") else 3200)
+    for f in glob.glob(P + "/vehicles/car_*.glb"): lite(f, lambda o: 0 if o.name.startswith("Body") else 3600)
     # árbol lejano para laderas
     reset(); bpy.ops.import_scene.gltf(filepath=P + "/city/tree_small_02.glb"); o = join(meshes(), "tree_far"); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.separate(type="MATERIAL"); bpy.ops.object.mode_set(mode="OBJECT")
     for o in meshes():

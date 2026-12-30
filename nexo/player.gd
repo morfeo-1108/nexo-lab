@@ -28,7 +28,11 @@ func _ready() -> void:
 	var cs := CollisionShape3D.new(); shape = CapsuleShape3D.new(); shape.radius = .28; shape.height = 1.78; cs.shape = shape; cs.name = "Shape"; cs.position.y = .90; add_child(cs); floor_snap_length = .28; collision_layer = 2; collision_mask = 1 | 4
 	human = NxHuman.new("male_adult_07", true); add_child(human); human.mod.foot_ik = true; human.mod.exclude = [get_rid()]
 	arm = SpringArm3D.new(); arm.top_level = true; arm.margin = .12; var sp := SphereShape3D.new(); sp.radius = .14; arm.shape = sp; arm.add_excluded_object(get_rid()); add_child(arm); cam = Camera3D.new(); cam.top_level = true; cam.near = .06; cam.far = 1400; cam.fov = 55; attr = CameraAttributesPractical.new(); attr.dof_blur_amount = .035; cam.attributes = attr; add_child(cam); cam.current = true
-	steps = AudioStreamPlayer3D.new(); steps.stream = load("res://audio/step.ogg"); steps.volume_db = -10; steps.unit_size = 3; add_child(steps); _camera(1.0)
+	steps = AudioStreamPlayer3D.new(); steps.stream = load("res://audio/step.ogg"); steps.volume_db = -10; steps.unit_size = 3; add_child(steps); _face_lights(); _camera(1.0)
+
+## Relleno y contraluz de personaje: solo iluminan la capa 9 (humanos), no el escenario.
+func _face_lights() -> void:
+	for q in [["Fill", Vector3(-.55, .35, -.2), Color("ffe6d0"), .34, 4.5], ["Rim", Vector3(.9, .9, -4.2), Color("a9cfe8"), .75, 5.0]]: var l := OmniLight3D.new(); l.name = q[0]; l.position = q[1]; l.light_color = q[2]; l.light_energy = q[3]; l.omni_range = q[4]; l.light_cull_mask = 256; l.light_volumetric_fog_energy = 0.0; l.light_specular = .4; cam.add_child(l)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED: yaw -= e.relative.x * .0026 * Story.sens; pitch = clampf(pitch - e.relative.y * .0021 * Story.sens, -1.1, .75)

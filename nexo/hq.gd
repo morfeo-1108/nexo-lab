@@ -55,7 +55,7 @@ func _ready() -> void:
 	for x in [-2.6, 2.9]: g("metal").box(Vector3(x, 7.7, 0), Vector3(.7, .08, 28), Color.WHITE, 2.0, 0, true); for q in 4: g("wire").tube(Vector3(x - .2 + q * .13, 7.78, -13.5), Vector3(x - .2 + q * .13, 7.78, 13.5), .04, .04, 5)
 	# tubos de luz
 	for t in [[Vector3(-3, 7.35, -7), 3.4], [Vector3(9.5, 6.4, -6.0), 3.6], [Vector3(2.5, 6.4, 3.5), 3.4], [Vector3(-5.0, 5.2, 6.4), 3.8], [Vector3(3.4, 5.6, 10.6), 3.0], [Vector3(10.2, 5.8, 3.0), 3.0]]:
-		g("tube").box(t[0], Vector3(t[1], .07, .12), Color.WHITE, 1.0, 0, true); g("metal").box(t[0] + Vector3(0, .1, 0), Vector3(t[1] + .2, .1, .26), Color.WHITE, 2.0, 0, true); _light(t[0] - Vector3(0, .5, 0), Color("d3efec"), 4.6, 12.5, true, .7)
+		g("tube").box(t[0], Vector3(t[1], .07, .12), Color.WHITE, 1.0, 0, true); g("metal").box(t[0] + Vector3(0, .1, 0), Vector3(t[1] + .2, .1, .26), Color.WHITE, 2.0, 0, true); _light(t[0] - Vector3(0, .5, 0), Color("d3efec"), 7.5, 13.5, true, .7)
 	# muro de video frontal y consola
 	solid("metal", Vector3(0, 3.7, -13.55), Vector3(9.6, 4.6, .3)); _screen(Vector3(0, 3.7, -13.38), Vector2(6.0, 3.9), 0, "screen_a", 1.7); _live(Vector3(-3.9, 4.75, -13.38), Vector2(1.7, .96), 0, 2, 1.2); _live(Vector3(-3.9, 3.7, -13.38), Vector2(1.7, .96), 0, 1, 1.2); _live(Vector3(-3.9, 2.65, -13.38), Vector2(1.7, .96), 0, 0, 1.2); _live(Vector3(3.9, 4.75, -13.38), Vector2(1.7, .96), 0, 1, 1.2); _live(Vector3(3.9, 3.7, -13.38), Vector2(1.7, .96), 0, 2, 1.2); _live(Vector3(3.9, 2.65, -13.38), Vector2(1.7, .96), 0, 0, 1.2)
 	_light(Vector3(0, 3.6, -11.6), cy, 3.4, 9.0, false, 1.4); solid("metal", Vector3(0, .5, -11.7), Vector3(9.8, 1.0, 1.1)); g("metal").box(Vector3(0, 1.08, -11.75), Vector3(10.0, .1, 1.3), Color.WHITE, 2.0)

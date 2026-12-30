@@ -40,7 +40,7 @@ var bad := 0
 func _init(k: String, lv: int, t: String) -> void: kind = k; level = lv; title = t
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT); _f = load("res://fonts/Figtree.woff2"); _b = load("res://fonts/Sora.woff2"); _m = load("res://fonts/jetbrains-mono-latin-700-normal.woff2"); _rng.randomize(); call("_new_" + kind)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _f = load("res://fonts/Figtree.woff2"); _b = load("res://fonts/Sora.woff2"); _m = load("res://fonts/jetbrains-mono-latin-700-normal.woff2"); _rng.randomize(); call("_new_" + kind)
 
 func _new_tune() -> void: tf = _rng.randf_range(.25, .9); ta = _rng.randf_range(.35, .95); f = fposmod(tf + .45, 1.0); a = clampf(1.25 - ta, .2, 1.0)
 

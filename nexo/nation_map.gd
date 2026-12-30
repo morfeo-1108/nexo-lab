@@ -39,7 +39,7 @@ static func shapes(r: Rect2) -> Dictionary:
 			b.append(p)
 	return _pts[key]
 
-static func at(r: Rect2, id: String) -> Vector2: var l: Array = Campaign.region(id).lonlat; return proj(r, l[0], l[1])
+static func at(r: Rect2, id: String) -> Vector2: var l: Array = Campaign.region(id).lonlat; return proj(r, l[0], l[1]) + ({"facatativa": Vector2(-11, -3), "bogota": Vector2(13, 3)}.get(id, Vector2.ZERO) as Vector2) * r.size.y / 600.0
 
 static func paint(ci: CanvasItem, r: Rect2, t: float, sel_id: String, here_id: String, f: Font, fb: Font, k := 1.0) -> void:
 	var cy := Color("55e9df"); var am := Color("f2b76b"); var sh := shapes(r); ci.draw_rect(r, Color("07131a"))
