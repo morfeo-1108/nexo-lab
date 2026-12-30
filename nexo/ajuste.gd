@@ -1,7 +1,7 @@
 class_name NxAjuste
 extends Node
 ## «Ajustar a mi PC»: carga Facatativá, mide cuadros por segundo con varias calidades en dos sitios y guarda la mejor que va fluida.
-## Si junto al ejecutable hay un «medir.txt», corre solo, escribe el resultado en el registro, guarda capturas en user://medicion y, con «salir», cierra.
+## Si junto al ejecutable hay un «medir.txt» con la palabra medir, corre solo, escribe el resultado en el registro, guarda capturas en user://medicion y, con «salir», cierra.
 
 const TRY := [[1, 1.0], [1, .77], [0, 1.0], [0, .85], [0, .7], [0, .55]]
 const SPOTS := [["taller", Vector3(8.6, .4, -118.0), 0.35], ["parque", Vector3(124.0, .4, -80.0), -.7]]
@@ -15,7 +15,7 @@ var _stop := false
 
 static func note() -> String: return OS.get_executable_path().get_base_dir().path_join("medir.txt")
 
-static func pending() -> bool: return not OS.has_feature("editor") and FileAccess.file_exists(note())
+static func pending() -> bool: return not OS.has_feature("editor") and FileAccess.file_exists(note()) and FileAccess.get_file_as_string(note()).contains("medir")
 
 func _ready() -> void:
 	auto = pending(); if auto: opts = FileAccess.get_file_as_string(note())
