@@ -10,8 +10,9 @@ Esa noche es el hilo que une seis ciudades, pero no es el único caso. Una leche
 
 ## Jugar
 
-1. Entra a **[Releases](../../releases/latest)** y descarga `NEXO_LAB_Windows_v0.6.0.zip`.
+1. Entra a **[Releases](../../releases/latest)** y descarga `NEXO_LAB.zip` (unos 580 MB).
 2. Haz clic derecho, **Extraer todo**.
+   No uses el botón verde **Code**: ese baja el proyecto para editar, no el juego.
 3. Abre `NEXO_LAB.exe`.
 
 `NEXO_LAB.exe` y `NEXO_LAB_texturas.pck` deben quedar en la misma carpeta. El juego no tiene firma digital: si Windows muestra una advertencia, entra en **Más información** y luego en **Ejecutar de todas formas**.
