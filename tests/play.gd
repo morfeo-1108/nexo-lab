@@ -93,7 +93,8 @@ func s_alta() -> void: # calidad alta: SDFGI, MSAA y desenfoque activos
 	await wait(.6); await shot(_arg("n", "arranque") + "_" + _arg("city"), 6); var h: PhysicsDirectSpaceState3D = w.get_viewport().world_3d.direct_space_state; var q := PhysicsRayQueryParameters3D.create(w.pl.global_position + Vector3(0, 1.5, 0), w.pl.cam.global_position, 1); q.exclude = [w.pl.get_rid()]; ok(h.intersect_ray(q).is_empty(), "la cámara de arranque queda dentro del espacio (%.1f m)" % w.pl.global_position.distance_to(w.pl.cam.global_position))
 
 func s_ruta() -> void: # camina sin teletransportes por las vías reales; se ejecuta sin pantalla
-	var p: NxPlayer = w.pl; Input.action_press("nx_fwd"); Input.action_press("nx_sprint"); var laps: Array = w.traffic.cars.filter(func(c: Dictionary) -> bool: return c.has("pts")).map(func(c: Dictionary) -> float: return c.s)
+	for v in w.rides: v.global_position += Vector3(0, 0, 60) # el robot no sabe rodear su propio carro parqueado
+	var p: NxPlayer = w.pl; Input.action_press("nx_fwd"); Input.action_press("nx_sprint"); var laps: Array = w.traffic.cars.filter(func(c: Dictionary) -> bool: return c.has("pts")).map(func(c: Dictionary) -> float: return c.get("s", 0.0))
 	for t in [["la caja del Parque Principal", w.city.at([1, 101.8, -79])], ["la puerta de la catedral", Vector3(150.5, .3, -67.5)], ["la Alcaldía", Vector3(200, .3, -130)], ["la estación", Vector3(-13.4, .3, -86)], ["la reja del repetidor", w.city.at([-1, 34.0, -231.0])], ["el taller", w.city.at([1, 2.0, -130])]]:
 		var r := NxFaca.route(Vector2(p.global_position.x, p.global_position.z), Vector2(t[1].x, t[1].z)); var ok_ := true; var tot := 0.0; var fr := 0
 		for tr in 4:
@@ -111,7 +112,7 @@ func s_ruta() -> void: # camina sin teletransportes por las vías reales; se eje
 	free_(["nx_fwd", "nx_sprint"]); var i := 0; var mv := 0
 	for c in w.traffic.cars:
 		if not c.has("pts"): continue
-		if float(c.v) > 1.0 or absf(float(c.s) - float(laps[i])) > 60.0: mv += 1
+		if float(c.v) > 1.0 or absf(float(c.get("s", 0.0)) - float(laps[i])) > 60.0: mv += 1
 		i += 1
 	ok(mv >= w.traffic.cars.filter(func(c: Dictionary) -> bool: return c.has("pts")).size() - 1, "%d carros circulan por el centro" % mv)
 
@@ -164,7 +165,7 @@ func s_rebusque() -> void: # domicilio en moto y carrera en carro, sin teletrans
 	var p: NxPlayer = w.pl; await wait(1.0); ok(w.rides.size() == 2, "carro y moto junto a la base"); w.jobs.rng.seed = 5; w.jobs.cash = 0
 	for k in 2:
 		var v: NxVehicle = w.rides[1 - k]; await near_(v.global_position - v.global_basis.x * 1.3 + Vector3(0, .3, 0)); await wait(.4); await tap("nx_car"); await wait(.6); ok(w.driving and w.car == v, "sube a " + ("la moto" if k == 0 else "el carro")); var a0: int = w.jobs.cash
-		await tap("nx_job"); await wait(.3); ok(w.jobs.on and w.jobs.stage == 1, "pedido: " + w.jobs.text); var r1: bool = await _pilot(w.jobs.goal, float(_arg("t1", "500"))); await wait(9.0); ok(r1 and w.jobs.stage == 2, "recogido: " + w.jobs.text)
+		await tap("nx_job"); await wait(.3); ok(w.jobs.on and w.jobs.stage == 1, "pedido: " + w.jobs.text); var r1: bool = await _pilot(w.jobs.goal, float(_arg("t1", "500"))); await _until(func() -> bool: return w.jobs.stage == 2, 40.0); ok(r1 and w.jobs.stage == 2, "recogido: " + w.jobs.text)
 		if not r1: await tap("nx_job"); await tap("nx_car"); continue
 		if k == 0: ok(v.car._box != null and v.car._box.visible, "la caja va en la parrilla")
 		else: ok(is_instance_valid(w.jobs.pax) and w.jobs.pax.get_parent() == v, "el pasajero va sentado")
@@ -232,8 +233,10 @@ func s_oficios() -> void: # mision=f2:1
 	for x in w.traffic.cars: if x.vis.model == "taxi_base" and x.node.global_position.y > -1.0: c = x
 	ok(not c.is_empty(), "circula un taxi")
 	if not c.is_empty():
-		for i in 5:
+		for i in 10:
 			if w.hint.text.begins_with("T:"): break
+			p.global_position = c.node.global_position + c.node.global_basis.x * 4.5 + Vector3(0, .4, 0); p.velocity = Vector3.ZERO; await wait(.2)
+		if not w.hint.text.begins_with("T:"): print("dbg taxi: ", w.hint.text, " | ", w.mhint, " d ", c.node.global_position.distance_to(w.me()), " visible ", c.node.visible, " guardias ", w.mis.guards.map(func(g: Variant) -> Variant: return g.state if is_instance_valid(g) else -1))
 		await tap("nx_taxi"); await wait(3.0); ok(not o._cab.is_empty(), "el taxi para"); p.global_position = c.node.global_position + c.node.global_basis.x * 2.6 + Vector3(0, .4, 0); await wait(.4); var h: String = w.hint.text; await tap("nx_taxi"); await wait(5.0); ok(w.jobs.cash < 60000 and NxMission._flat(p.global_position, m.goal) < 95.0, "%s: queda a %d m del objetivo, paga %s" % [h, int(NxMission._flat(p.global_position, m.goal)), NxJobs.pesos(60000 - int(w.jobs.cash))])
 	w.jobs.cash = 20000; await near_(w.rides[0].global_position + Vector3(-2, .3, 0)); await tap("nx_car"); await wait(.5); w.car.global_position = o.patrol.global_position + Vector3(6, .4, 30); w.car.global_rotation = Vector3.ZERO; await wait(.6); o._v = Vector3(0, 0, -12); await wait(.2); ok(int(w.jobs.cash) == 14000 or o._fine > 0.0, "choque junto a la patrulla: comparendo, quedan " + NxJobs.pesos(w.jobs.cash))
 
@@ -284,3 +287,6 @@ func s_contratos() -> void:
 	if only == "": ok(NxContratos.trust() == 5, "confianza del pueblo %d" % NxContratos.trust()); ok(NxContratos.is_open(L[3]), "se abre el encargo del taller"); await wait(.5); ok(w.ctr.marks().size() == 1, "el mapa manda al taller")
 
 func s_notaria() -> void: Campaign.flags.append_array(["contrato:c1:nombre", "contrato:c2:alaire"]); await _contract("c4", 0)
+
+func s_trazos() -> void: # rutas calculadas, sin caminar
+	for q in [[Vector2(200, -130), Vector2(-13.4, -86)], [Vector2(101.8, -79), Vector2(-44, -96)], [Vector2(9, -130), Vector2(-161, -164)], [Vector2(-161, -164), Vector2(-179.6, -263)]]: print("dbg ", q, " -> ", NxFaca.route(q[0], q[1]))

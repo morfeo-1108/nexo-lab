@@ -140,7 +140,8 @@ func _talk(h: NxHuman) -> void:
 	_busy = true; pl.locked = true; var v := h.global_position - pl.global_position; pl.human.rotation.y = atan2(-v.x, -v.z); if h == abril and _line == 0: create_tween().tween_property(h, "rotation:y", lerp_angle(h.rotation.y, atan2(v.x, v.z), 1.0), .6)
 	var side := Vector3(-v.z, 0, v.x).normalized(); var hy := 1.52 if h == abril else 1.16; pl.focus = {"pos": pl.global_position - v.normalized() * .35 + side * .55 + Vector3(0, hy + .12, 0), "look": h.global_position + Vector3(0, hy, 0)}; h.talking = true; h.mod.look_target = pl.human.head_pos(); if h == abril: h.act("gestic_talk_self_assured_01" if h.lib.has_animation("gestic_talk_self_assured_01") else "gestic_talk_neutral_01", 0, 9.0)
 	else: h.typing = false
-	say_name.text = "Abril Santacruz" if h == abril else "Teo Rangel"; say.text = l[_line]; _line += 1; hint.text = "E: continuar"
+	say_name.text = "Abril Santacruz" if h == abril else "Teo Rangel"; say.text = l[_line]; _line += 1; hint.text = "E: continuar"; if is_instance_valid(_vp): _vp.queue_free()
+	var vi := NxVoz.find(say.text); if vi != "": _vp = NxVoz.play(self, vi)
 
 func _end_talk() -> void:
 	_who.talking = false; _who.mod.look_target = Vector3.INF; _who.stop_act()

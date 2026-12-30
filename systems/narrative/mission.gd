@@ -58,7 +58,7 @@ func start() -> void:
 	if ob.has("guards") and guards.is_empty(): _guards(ob.guards)
 
 ## Lo que se oye al llegar a cada punto de la historia; suena una vez por partida abierta.
-const VOX := {"f1:0": ["f1a"], "f1:1": ["f1b", "f1c"], "f1:2": ["f1d"], "f1:3": ["f1e"], "f2:0": ["f1f", "f1g", "f2a", "f2b"], "f2:1": ["f2c"], "f2:2": ["f2d"], "f2:3": ["f2e", "f2f"], "f3:0": ["f2g", "f2h", "f2i", "f2j", "f3a"], "f3:2": ["f3b", "f3c"], "b1:0": ["f3k"]}
+const VOX := {"f1:0": ["f1a"], "f1:1": ["f1b", "f1c"], "f1:2": ["f1d"], "f1:3": ["f1e"], "f2:0": ["f1f", "f1g", "f2a", "f2b"], "f2:1": ["f2c"], "f2:2": ["f2d"], "f2:3": ["f2e", "f2f"], "f3:0": ["f2g", "f2h", "f2i", "f2j", "f3a"], "f3:2": ["f3b", "f3c"]}
 static var _said: Dictionary = {}
 
 func _voices() -> void:
@@ -123,9 +123,11 @@ func _set_evade() -> void: _anchor = pl.global_position if _anchor == Vector3.IN
 
 func _set_talk() -> void:
 	if not ob.has("ask"): w.dialog(ob.who, ob.lines, _done); return
-	var o := ob; w.dialog(o.who, o.lines, func() -> void: w.ask(o.ask.title, o.ask.options, func(i: int) -> void: var q: Dictionary = o.ask.options[i]; Campaign.flags.append(q.flag); Campaign.save(); w.dialog(o.who, q.lines, _done)))
+	var o := ob; w.dialog(o.who, o.lines, func() -> void: w.ask(o.ask.title, o.ask.options, func(i: int) -> void: var q: Dictionary = o.ask.options[i]; Campaign.flags.append(q.flag); Campaign.save(); w.dialog(o.who, q.lines, func() -> void: w.speak(["f3k"]); _done())))
 
-func _set_npc() -> void: var h: NxHuman = w.abril if ob.who == "abril" else w.teo; goal = h.global_position; w.on_talk = _done; w.talk_lines = ob.get("lines", [])
+func _set_npc() -> void:
+	var h: NxHuman = w.abril if ob.who == "abril" else w.teo; goal = h.global_position; w.on_talk = _done; w.talk_lines = ob.get("lines", []).duplicate()
+	if ob.get("who", "") == "abril" and Campaign.mission().id == "b1" and Campaign.flags.has("dijo47"): w.talk_lines[0] = NxVoz.line("b1x").text # le dijiste cuarenta y siete
 
 func _spawn_npc(m: String, p: Vector3) -> void: npc = NxHuman.new(m); w.add_child(npc); npc.position = p; _props.append(npc)
 

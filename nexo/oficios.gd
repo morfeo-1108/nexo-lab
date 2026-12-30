@@ -27,6 +27,8 @@ var _spark: OmniLight3D
 var _fx: CPUParticles3D
 var _cab: Dictionary = {}
 var _busy := false
+var _hum: AudioStreamPlayer3D
+var _quiet := false
 
 func _init(x: Node) -> void: w = x; name = "Oficios"
 
@@ -44,6 +46,7 @@ func learn(id: String) -> void:
 	Campaign.flags.append(FLAG + id); Campaign.save(); w.speak([id]); w.banner("Testimonio para el cuaderno", USE[id], 6.0); w.ping()
 
 func _ready() -> void:
+	_hum = AudioStreamPlayer3D.new(); var hs: AudioStreamOggVorbis = load("res://audio/hq_hum.ogg").duplicate(); hs.loop = true; _hum.stream = hs; _hum.pitch_scale = 1.7; _hum.unit_size = 9.0; _hum.max_distance = 120.0; _hum.position = Vector3(-63, 6, -242); add_child(_hum); _hum.play()
 	patrol = _service("car_suv", Color("eef2ee"), "POLICÍA", Color("1f7a3f")); patrol.position = Vector3(-9.4, 0, -196); patrol.rotation.y = PI; var o := NxHuman.new("male_adult_14"); (patrol.get_node("Car") as NxCar).add_child(o); o.position = NxCar.SPEC.car_suv.seat; o.sit_now.call_deferred()
 	_spark = OmniLight3D.new(); _spark.light_color = Color("9fd4ff"); _spark.omni_range = 9.0; _spark.position = Vector3(-70.5, 5.4, -250); _spark.light_energy = 0.0; add_child(_spark); _fx = CPUParticles3D.new(); _fx.position = _spark.position; _fx.amount = 26; _fx.lifetime = .8; _fx.explosiveness = .85; _fx.direction = Vector3.DOWN; _fx.spread = 70.0; _fx.initial_velocity_min = 1.0; _fx.initial_velocity_max = 3.6; _fx.gravity = Vector3(0, -9.8, 0); var q := QuadMesh.new(); q.size = Vector2(.018, .07); var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(3.2, 2.2, 1.1); m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; q.material = m; _fx.mesh = q; _fx.emitting = false; _fx.one_shot = true; add_child(_fx)
 
@@ -63,7 +66,16 @@ func police(p: Vector3) -> float: return patrol.global_position.distance_to(p) i
 
 func in_relay_job() -> bool: return Campaign.city() == "facatativa" and Campaign.mi == 1 and Campaign.oi <= 2
 
+## El zumbido de la antena: calla de 23:12 a 23:15, como contó el tendero.
+func _antenna(d: float) -> void:
+	var h: float = w.atm.hour; var q := h >= 23.2 and h < 23.25; _hum.volume_db = move_toward(_hum.volume_db, -70.0 if q else 2.0, d * 160.0)
+	if q != _quiet:
+		_quiet = q; var near: bool = NxMission._flat(w.me(), RELAY) < 90.0
+		if q and near: w.banner("23:12", "La antena se calló.", 5.0)
+		elif near and not Campaign.flags.has("silencio") and has("t6"): Campaign.flags.append("silencio"); Campaign.save(); w.banner("23:15", "Tres minutos exactos. Alguien dejó esa pausa ahí para que la contaran.", 6.5); w.ping()
+
 func _process(d: float) -> void:
+	_antenna(d)
 	_t += d; var blink := fmod(_t * 2.6, 1.0)
 	for q in _bar:
 		if not is_instance_valid(q[2]): continue

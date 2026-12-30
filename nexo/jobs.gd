@@ -71,7 +71,7 @@ func _drop_pax() -> void:
 ## Dirección real: vía del tramo y la que la cruza.
 static func address(i: int) -> String:
 	var N := NxFaca.town(); var e: Array = N.edges[i]; var nm := str(e[5])
-	for nd in [e[0], e[1]]: for a in NxFaca._adj.get(int(nd), []): var o := str(N.edges[a[0]][5]); if o != "" and o != nm: return "%s con %s" % [nm, o]
+	for nd in [e[0], e[1]]: for a in NxFaca._adj.get(int(nd), []): var o := str(N.edges[a[0]][5]); if o != "" and o != nm and int(N.edges[a[0]][4]) >= 1 and not o.begins_with("Parq"): return "%s con %s" % [nm, o]
 	return nm
 
 func _pick(from: Vector3, lo: float, hi: float) -> Dictionary:

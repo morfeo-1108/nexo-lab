@@ -113,6 +113,10 @@ func _do(ob: Dictionary) -> void:
 			for i in ob.lines.size() + 1:
 				await fr(8)
 				if not changed.call(): await tap("nx_use")
+			if ob.has("ask"):
+				await fr(4); var b := (w._choice.find_child("Op_1", true, false) if w._choice else null) as Button; ok(b != null, "pregunta con respuestas"); if b == null: return
+				b.pressed.emit(); for i in 6: await fr(6); if not w._dlg.is_empty(): await tap("nx_use")
+				ok(Campaign.flags.has("dijo47"), "la respuesta a Abril queda escrita")
 		"npc":
 			var h: NxHuman = w.abril if ob.who == "abril" else w.teo; await put(w, h.global_position, Vector3(-1.1, .1, .5) if ob.who == "teo" else Vector3(1.1, .1, .5))
 			for i in ob.lines.size() + 1: await tap("nx_use"); await fr(10)
