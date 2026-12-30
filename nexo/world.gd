@@ -78,7 +78,7 @@ func _ready() -> void:
 		city = NxCity.make(id, true); add_child(city); refl.add_material(city.ground); env = NxEnv.city(city.spec); add_child(pl); var b: Array = city.spec.base_at; pl.position = city.at([b[0], 1.6 if id != "bogota" else .9, float(b[2]) + 1.2], .2); pl.yaw = -.35 * float(b[0]); pl.human.rotation.y = pl.yaw; _city()
 	var we := WorldEnvironment.new(); we.environment = env; add_child(we); Story.apply_quality(env, refl, atm.rain if atm else null); pl.cam.current = true
 	if NxEnv.forward() and not ("sin_msaa" in OS.get_cmdline_user_args()): blur = NxMotionBlur.new(); blur.amount = Story.blur; var co := Compositor.new(); co.compositor_effects = [blur]; pl.cam.compositor = co
-	_ui(); mis = NxMission.new(self); add_child(mis); if city: apply_dark(false)
+	add_child(NxRitmo.new()); _ui(); mis = NxMission.new(self); add_child(mis); if city: apply_dark(false)
 	if city_of(id) == "facatativa": ctr = NxContratos.new(self); add_child(ctr)
 	mis.start(); Campaign.changed.connect(_hud_goal); Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; set_meta("ready", true)
 
@@ -398,7 +398,8 @@ func _pause(r: Control, nm: String) -> void:
 		if atm: Story.hour = atm.hour
 		Story.save_settings(); Story.go(s)
 	NxUI.button(v, "Seguir", _toggle, 19); NxUI.button(v, "Mapa y viajes", func() -> void: _toggle(); _map(true); _tab(true), 19)
-	NxUI.button(v, "Menú principal", go.bind("menu"), 19); var o := VBoxContainer.new(); o.add_theme_constant_override("separation", 10); h.add_child(o); Story.label(o, "Ajustes", 28, Color("eef4f3"), "Sora"); _slider(o, "Sensibilidad", .2, 3, Story.sens, func(x: float) -> void: Story.sens = x); _slider(o, "Distancia de cámara", 1.4, 5.5, Story.cam_dist, func(x: float) -> void: Story.cam_dist = x); _slider(o, "Voces", 0, 1, NxVoz.volume, func(x: float) -> void: NxVoz.volume = x); _slider(o, "Desenfoque de movimiento", 0, 1, Story.blur, func(x: float) -> void: Story.blur = x); _slider(o, "Escala de render (FSR 2)", .5, 1, Story.scale3d, func(x: float) -> void: Story.scale3d = x; Story.apply_scale())
+	NxUI.button(v, "Menú principal", go.bind("menu"), 19); var o := VBoxContainer.new(); o.add_theme_constant_override("separation", 10); h.add_child(o); Story.label(o, "Ajustes", 28, Color("eef4f3"), "Sora"); _slider(o, "Sensibilidad", .2, 3, Story.sens, func(x: float) -> void: Story.sens = x); _slider(o, "Distancia de cámara", 1.4, 5.5, Story.cam_dist, func(x: float) -> void: Story.cam_dist = x); _slider(o, "Voces", 0, 1, NxVoz.volume, func(x: float) -> void: NxVoz.volume = x); _slider(o, "Desenfoque de movimiento", 0, 1, Story.blur, func(x: float) -> void: Story.blur = x); _slider(o, "Resolución interna", .5, 1, Story.scale3d, func(x: float) -> void: Story.scale3d = x; Story.apply_scale(); for n in get_children(): if n is NxRitmo: n.top = x)
+	var ab := NxUI.button(o, "Resolución automática: " + ("sí" if Story.auto_res else "no"), func() -> void: pass, 17); ab.pressed.connect(func() -> void: Story.auto_res = not Story.auto_res; ab.text = "Resolución automática: " + ("sí" if Story.auto_res else "no"))
 	var q := NxUI.button(o, "Calidad gráfica: " + ["baja", "media", "alta"][Story.quality], func() -> void: pass, 17); q.pressed.connect(func() -> void: Story.quality = (Story.quality + 1) % 3; q.text = "Calidad gráfica: " + ["baja", "media", "alta"][Story.quality]; Story.apply_quality(env, refl, atm.rain if atm else null))
 	if city_of(id) == "facatativa":
 		var nb := VBoxContainer.new(); nb.custom_minimum_size.x = 330; nb.add_theme_constant_override("separation", 6); h.add_child(nb); h.offset_left = -590; pause.visibility_changed.connect(func() -> void:

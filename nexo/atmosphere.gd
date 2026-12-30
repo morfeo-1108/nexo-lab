@@ -34,7 +34,7 @@ func setup(c: NxCity, e: Environment, r: NxPlanarReflector, w: String, h: float)
 	city = c; env = e; refl = r; weather = w; hour = h; now = (WEATHER[w] as Dictionary).duplicate()
 
 func _ready() -> void:
-	sun = DirectionalLight3D.new(); sun.name = "Sun"; sun.shadow_enabled = true; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; sun.directional_shadow_max_distance = 260.0; sun.shadow_blur = 1.4; sun.light_angular_distance = .6; add_child(sun)
+	sun = DirectionalLight3D.new(); sun.name = "Sun"; sun.shadow_enabled = true; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if Story.quality > 0 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.directional_shadow_max_distance = 260.0 if Story.quality > 0 else 90.0; sun.shadow_blur = 1.4; sun.light_angular_distance = .6; add_child(sun)
 	bolt = DirectionalLight3D.new(); bolt.light_color = Color("cfe0ff"); bolt.rotation_degrees = Vector3(-55, 70, 0); bolt.visible = false; add_child(bolt)
 	rain = NxRain.new([1800, 3600, 6000][Story.quality]); add_child(rain)
 	thunder = AudioStreamPlayer.new(); thunder.stream = load("res://audio/thunder.ogg"); thunder.volume_db = -5; add_child(thunder)

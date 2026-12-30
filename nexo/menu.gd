@@ -53,7 +53,7 @@ func _home() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); v.position = Vector2(68, 320); v.custom_minimum_size = Vector2(330, 0); home.add_child(v)
 	var first := NxUI.button(v, "Continuar" if Campaign.started() else "Empezar en Facatativá", func() -> void: Story.city = Campaign.city() if Campaign.started() else "base_facatativa"; Story.hour = float(NxCity.CITIES[Campaign.city()].hour); _to("world"), 20); _new_btn(v); NxUI.button(v, "Tablero de contratos", func() -> void: _to("nexo_lab"), 20); NxUI.button(v, "Archivo: historia y contratos", func() -> void: _open(true), 20); NxUI.button(v, "Ver el intro", func() -> void: _to("intro"), 20)
 	var q := NxUI.button(v, "", func() -> void: pass, 20); var ql := func() -> void: q.text = "Calidad gráfica: " + ["baja", "media", "alta"][Story.quality]
-	ql.call(); q.pressed.connect(func() -> void: Story.quality = (Story.quality + 1) % 3; Story.save_settings(); ql.call(); var p := place; place = ""; _load(p)); NxUI.button(v, "Salir", func() -> void: get_tree().quit(), 20); first.grab_focus()
+	ql.call(); q.pressed.connect(func() -> void: Story.quality = (Story.quality + 1) % 3; Story.save_settings(); ql.call(); var p := place; place = ""; _load(p)); NxUI.button(v, "Ajustar a mi PC", func() -> void: _to("ajuste"), 20); NxUI.button(v, "Salir", func() -> void: get_tree().quit(), 20); first.grab_focus()
 
 func _new_btn(v: Control) -> void:
 	if not Campaign.started(): return
