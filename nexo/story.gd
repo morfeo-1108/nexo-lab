@@ -1,0 +1,64 @@
+extends Node
+## Autoload «Story»: historia, campañas y su enlace con los 25 contratos; ajustes de calidad y flujo de escenas.
+
+const PROGRESS := "user://nexo_progress.cfg"
+const SETTINGS := "user://nexo_settings.cfg"
+const CYAN := Color("55e9df")
+const AMBER := Color("f2b76b")
+var data: Dictionary = {}
+var by_mission: Dictionary = {} ## id -> {campaign, mission, index}
+var quality := 1 ## 0 bajo, 1 medio, 2 alto
+var intro_seen := false
+var city := "bogota" ## ciudad que abre «Recorrer»
+var focus_mission := ""
+var hour := 23.2 ## hora del mundo, se conserva entre escenas
+var sens := 1.0
+var cam_dist := 2.7
+var blur := .35 ## motion blur 0..1
+var dof := false
+var scale3d := 1.0 ## 1 nativa; menor usa FSR 2
+
+func _enter_tree() -> void:
+	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/story.json"))
+	for c in data.campaigns:
+		for i in c.missions.size(): by_mission[c.missions[i].id] = {"campaign": c, "mission": c.missions[i], "index": i}
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS) == OK: quality = clampi(int(cfg.get_value("video", "quality", 1)), 0, 2); intro_seen = bool(cfg.get_value("story", "intro_seen", false)); sens = cfg.get_value("play", "sens", 1.0); cam_dist = cfg.get_value("play", "cam", 2.7); blur = cfg.get_value("video", "blur", .35); dof = cfg.get_value("video", "dof", false); scale3d = cfg.get_value("video", "scale", 1.0)
+	for a in OS.get_cmdline_user_args(): if a.begins_with("city="): city = a.substr(5) # para pruebas
+	for a in OS.get_cmdline_user_args(): if a.begins_with("hour="): hour = float(a.substr(5))
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new(); cfg.set_value("video", "quality", quality); cfg.set_value("story", "intro_seen", intro_seen); cfg.set_value("play", "sens", sens); cfg.set_value("play", "cam", cam_dist); cfg.set_value("video", "blur", blur); cfg.set_value("video", "dof", dof); cfg.set_value("video", "scale", scale3d); cfg.save(SETTINGS)
+
+func completed() -> Array:
+	var cfg := ConfigFile.new()
+	return cfg.get_value("progress", "completed", []) if cfg.load(PROGRESS) == OK else []
+
+func trust() -> int:
+	var cfg := ConfigFile.new()
+	return int(cfg.get_value("progress", "trust", 0)) if cfg.load(PROGRESS) == OK else 0
+
+## Hora de la noche para un minuto de la cadena (0 = 23:12).
+func clock(minute: int) -> String: var t := 23 * 60 + 12 + minute; return "%02d:%02d" % [t / 60, t % 60]
+
+func reflect_scale() -> float: return [0.0, .4, .75][quality]
+
+func apply_quality(e: Environment, refl: NxPlanarReflector, rain: NxRain) -> void:
+	if quality == 0: e.volumetric_fog_enabled = false; e.ssao_enabled = false
+	if quality < 2: e.ssil_enabled = false
+	if refl: refl.set_env(e); refl.set_quality(reflect_scale())
+	if rain and quality == 0: rain.drops.amount_ratio = .45
+	if e.background_mode == Environment.BG_SKY and NxEnv.forward(): e.sdfgi_enabled = quality == 2; e.sdfgi_use_occlusion = true; e.sdfgi_cascades = 4; e.sdfgi_min_cell_size = .4; e.sdfgi_energy = 1.0
+	apply_scale(); get_viewport().msaa_3d = Viewport.MSAA_4X if quality == 2 else (Viewport.MSAA_2X if quality == 1 else Viewport.MSAA_DISABLED)
+
+## Escalado temporal FSR 2 cuando la resolución interna baja de la nativa.
+func apply_scale() -> void: var v := get_viewport(); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if scale3d < .99 and NxEnv.forward() else Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = scale3d
+
+func mission_name(id: String) -> String:
+	for m in NexoBoard.MISSIONS: if m.id == id: return m.name
+	return id
+
+func go(scene: String) -> void: get_tree().change_scene_to_file.call_deferred("res://scenes/%s.tscn" % scene)
+
+func label(parent: Node, text: String, size: int, col: Color, font := "Figtree") -> Label:
+	var l := Label.new(); l.text = text; l.add_theme_font_override("font", load("res://fonts/%s.woff2" % font)); l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", col); parent.add_child(l); return l

@@ -1,0 +1,48 @@
+extends SceneTree
+## Verificación: historia ↔ contratos, 5 ciudades, 8 técnicas y lógica original. Sale con código 1 si algo falla.
+var bad := 0
+func ok(c: bool, m: String) -> void:
+	print(("PASS  " if c else "FAIL  ") + m)
+	if not c: bad += 1
+
+func _initialize() -> void: _run.call_deferred()
+
+func _run() -> void:
+	var story: Node = root.get_node("Story"); var d: Dictionary = story.data; var ids: Array = []; var mins: Array = []; var board: GDScript = load("res://scripts/nexolab.gd")
+	for c in d.campaigns: for m in c.missions: ids.append(m.id); mins.append(int(m.minute))
+	var mids: Array = []; for m in board.MISSIONS: mids.append(m.id)
+	ok(mids.size() == 25 and ids.size() == 25, "25 contratos en el tablero y 25 en la historia")
+	var miss := mids.filter(func(x: String) -> bool: return x not in ids); ok(miss.is_empty(), "cada contrato pertenece a una campaña %s" % str(miss)); var u := {}; for x in ids: u[x] = 1
+	ok(u.size() == 25, "ningún contrato repetido"); var um := {}; for x in mins: um[x] = 1
+	ok(um.size() == 25 and mins.min() == 0 and mins.max() == 47, "25 minutos únicos entre 0 y 47")
+	ok(story.clock(0) == "23:12" and story.clock(47) == "23:59", "reloj 23:12 a 23:59"); ok(d.campaigns.all(func(c: Dictionary) -> bool: return NxCity.CITIES.has(c.env)), "cada campaña tiene ciudad construida")
+	var prev := -1.0; var fine := true
+	for b in d.intro: fine = fine and b.a >= prev and b.b > b.a; prev = b.b
+	ok(fine, "textos del intro sin solaparse"); var trust := {}; for m in board.MISSIONS: trust[m.id] = m.trust
+	for c in d.campaigns: var last := -1; var asc := true; for m in c.missions: asc = asc and trust[m.id] >= last; last = trust[m.id]
+	for id in NxCity.CITIES:
+		var t0 := Time.get_ticks_msec(); var c := NxCity.new(id, true); root.add_child(c); await process_frame; var tr := 0
+		for g in c.geos.values(): tr += g.count
+		var walls := c.find_children("*", "StaticBody3D", true, false).size(); ok(tr > 15000 and walls > 20 and c.ground != null, "%s: %d triángulos, %d colisionadores, %d ms" % [id, tr, walls, Time.get_ticks_msec() - t0])
+		if id == "bogota":
+			var o := NxHuman.new(); root.add_child(o); o.speed = 1.4
+			for i in 60: await process_frame
+			var ft := o.skel.find_bone("Bip01 L Foot"); var a := o.skel.get_bone_global_pose(ft).origin; var mv := 0.0
+			for i in 20: await process_frame; mv = maxf(mv, a.distance_to(o.skel.get_bone_global_pose(ft).origin))
+			ok(o.skel.get_bone_count() == 81 and o.head.mesh.get_blend_shape_count() == 21, "humano de 81 huesos y 21 formas faciales"); ok(mv > .15, "la captura mueve los pies (%.2f m)" % mv); ok(c.gate.max_stretch() < 1.4, "polisombra estable (%.2f)" % c.gate.max_stretch()); o.free()
+			var m := c.find_child("fac_brick__*", true, false).material_override as ShaderMaterial
+			ok(["tex_a", "tex_n", "tex_orm", "tex_e"].all(func(k: String) -> bool: return m.get_shader_parameter(k) != null), "fachadas con albedo, normal, ORM y mapa emisivo")
+		c.free()
+	var e := NxEnv.city(NxCity.CITIES.bogota); ok(e.fog_enabled, "niebla de respaldo activa (la volumétrica exige Forward+)")
+	var rf := NxPlanarReflector.new(); root.add_child(rf); await process_frame; var t := Transform3D(Basis.from_euler(Vector3(-.3, .8, 0)), Vector3(2, 3, 4)); var mt := NxPlanarReflector.mirror(t, 0.0); ok(mt.origin.is_equal_approx(Vector3(2, -3, 4)) and mt.basis.determinant() > .99, "cámara espejo válida")
+	var p := Vector3(-3, 0, -9); var v0 := t.affine_inverse() * p; var v1 := mt.affine_inverse() * p; ok(v1.is_equal_approx(Vector3(-v0.x, v0.y, v0.z)), "un punto del suelo coincide en ambas cámaras")
+	var r := NxRain.new(); root.add_child(r); ok(r.drops.amount >= 3000 and r.splashes.amount > 0, "lluvia: %d gotas y %d salpicaduras" % [r.drops.amount, r.splashes.amount])
+	var b: Node = load("res://scenes/nexo_lab.tscn").instantiate(); root.add_child(b); await process_frame
+	var runs := b.find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.text.begins_with("EJECUTAR") or x.text.begins_with("NUEVO")); ok(runs.size() == 1, "un solo panel de contrato (el original apilaba 25)")
+	b.authorization_checkbox.button_pressed = true
+	for q in [["192.168.56.10", "192.168.56.0/24", 22, true], ["8.8.8.8", "8.8.8.0/24", 53, false], ["192.168.57.10", "192.168.56.0/24", 22, false], ["192.168.56.255", "192.168.56.0/24", 22, false], ["192.168.56.10", "192.168.56.0/24", 23, false]]: ok(b._validate_surveillance(q[0], q[1], q[2]).ok == q[3], "alcance %s en %s:%d → %s" % q)
+	for i in 25: b._select_mission(i)
+	ok(b.run_button.disabled, "un contrato sin adaptador no se puede ejecutar")
+	# contrato real contra un servicio local en 127.0.0.1 no es posible (el juego exige RFC1918): se prueba la conexión TCP directa
+	var srv := TCPServer.new(); srv.listen(18080, "127.0.0.1"); var res: Dictionary = await b._probe_tcp("127.0.0.1", 18080); ok(res.ok, "SURVEILLANCE abre una conexión TCP real"); srv.stop()
+	print("RESULTADO: ", "TODO PASA" if bad == 0 else "%d FALLAS" % bad); quit(1 if bad else 0)

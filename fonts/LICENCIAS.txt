@@ -1,0 +1,4 @@
+Tipografías incluidas (SIL Open Font License 1.1, https://openfontlicense.org):
+Figtree, Sora y JetBrains Mono. Texturas, sonido y geometría: generados por código para este proyecto.
+Motor: Godot Engine 4.7.2 (licencia MIT, https://godotengine.org/license).
+Personajes y captura de movimiento: Microsoft Rocketbox Avatar Library, licencia MIT (ver chars/ROCKETBOX-LICENSE.txt).

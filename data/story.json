@@ -1,0 +1,366 @@
+{
+ "version": 1,
+ "logline": "Una ciudad falló durante cuarenta y siete minutos en el orden exacto de un ejercicio de NEXO. Tienes veinticinco contratos para averiguar quién lo sacó del laboratorio.",
+ "world": {
+  "night_start": "23:12",
+  "night_end": "23:59",
+  "exercise": "Ejercicio 47",
+  "scope_signed": "10.47.0.0/28",
+  "scope_run": "10.0.0.0/8"
+ },
+ "cast": [
+  {
+   "name": "Operador 01",
+   "role": "Tú",
+   "text": "Entras cuando NEXO reabre. Tu firma vale lo mismo que la de cualquiera en esa mesa, y ese es el problema."
+  },
+  {
+   "name": "Abril Santacruz",
+   "role": "Dirección de NEXO",
+   "text": "Firma los alcances. Reabrió el cuartel con una sola condición: nada se ejecuta sin autorización escrita."
+  },
+  {
+   "name": "Teo Rangel",
+   "role": "Laboratorio",
+   "text": "Construye las réplicas. Confía más en una copia bien hecha que en un testigo."
+  },
+  {
+   "name": "Julia Moncada",
+   "role": "Operadora 00",
+   "text": "Firmó el Ejercicio 47. Desapareció esa misma noche."
+  },
+  {
+   "name": "Ferro",
+   "role": "La Línea Fría",
+   "text": "Operador de planta jubilado. Escribe a máquina y nunca pregunta dos veces."
+  },
+  {
+   "name": "Consorcio Meridiano",
+   "role": "El cliente",
+   "text": "Encargó el ejercicio, lo pagó por adelantado y nunca pidió el informe."
+  }
+ ],
+ "campaigns": [
+  {
+   "id": "inventario",
+   "num": "I",
+   "name": "Inventario de daños",
+   "city": "Bogotá",
+   "env": "bogota",
+   "place": "Centro, bajo los cerros. Ladrillo, cables y lluvia fría.",
+   "premise": "NEXO reabre con una réplica de Bogotá detenida a las 23:11. Antes de buscar a un culpable hay que saber qué pasó, y en qué orden.",
+   "closing": "El ejercicio salió del laboratorio, pero Julia Moncada no lo sacó. Alguien quiso que lo pareciera.",
+   "missions": [
+    {
+     "id": "surveillance",
+     "minute": 0,
+     "hook": "Abril quiere el primer dato, no una teoría: qué servicio contestó cuando se apagó el alumbrado.",
+     "clue": "El primer puerto en responder aquella noche no era de la ciudad. Era de nuestra réplica."
+    },
+    {
+     "id": "data_theft",
+     "minute": 2,
+     "hook": "Un archivo salió hacia un buzón y nadie lo reclamó. Repite la entrega y mira quién firma el recibo.",
+     "clue": "Era la carátula del Ejercicio 47. El buzón estaba registrado a nombre de NEXO."
+    },
+    {
+     "id": "record_tampering",
+     "minute": 5,
+     "hook": "Hay dos versiones de la misma orden. Teo necesita verlas una junto a la otra, antes y después.",
+     "clue": "La orden se editó después de firmada. Entre una versión y otra cambia un solo carácter."
+    },
+    {
+     "id": "evidence_plant",
+     "minute": 7,
+     "hook": "La prueba contra Moncada apareció demasiado rápido. Coloca un marcador igual y sigue su custodia.",
+     "clue": "El marcador que la señalaba se puso cuando ya había vuelto la luz."
+    },
+    {
+     "id": "server_crash",
+     "minute": 9,
+     "hook": "Los semáforos cayeron a las 23:21. Tumba el servicio de prueba y cronometra cuánto tarda en volver.",
+     "clue": "La caída traía su propia recuperación. Quien la escribió quería que la ciudad despertara."
+    },
+    {
+     "id": "data_destruction",
+     "minute": 11,
+     "hook": "Faltan registros. Borra un juego desechable y recupéralo, para saber qué huella deja el borrado.",
+     "clue": "No se perdió la noche entera. Se borraron tres minutos: de 23:12 a 23:15."
+    },
+    {
+     "id": "phone_jobs",
+     "minute": 13,
+     "hook": "El teléfono de laboratorio de Moncada sigue en una caja. Haz el diagnóstico completo.",
+     "clue": "A las 23:12 estaba en Barrancabermeja. No pudo ejecutar nada desde el cuartel."
+    }
+   ]
+  },
+  {
+   "id": "senal",
+   "num": "II",
+   "name": "Señal humana",
+   "city": "Medellín",
+   "env": "medellin",
+   "place": "Las laderas y el cable. Miles de ventanas mirando al mismo valle.",
+   "premise": "Un sistema no se deja convencer; una persona sí. La puerta del Ejercicio 47 la abrió alguien que creyó estar haciendo su trabajo.",
+   "closing": "Hay dinero detrás y tiene nombre: Consorcio Meridiano, el cliente que encargó el ejercicio.",
+   "missions": [
+    {
+     "id": "phishing_campaign",
+     "minute": 16,
+     "hook": "Ensaya el correo que abrió la puerta, contra buzones nuestros y cuentas inventadas.",
+     "clue": "La plantilla era auténtica. Llevaba la firma de la dirección de NEXO."
+    },
+    {
+     "id": "chain_trace",
+     "minute": 19,
+     "hook": "Alguien cobró. Sigue las transacciones en la cadena de prueba y dibuja el recorrido.",
+     "clue": "Tres billeteras, un solo origen. Los pagos se hicieron antes de aquella noche."
+    },
+    {
+     "id": "identify_target",
+     "minute": 22,
+     "hook": "Los indicadores apuntan a un perfil. Averigua si detrás hay alguien.",
+     "clue": "El perfil no existe. Está hecho con las costumbres de tres personas, y una escribe como Abril."
+    },
+    {
+     "id": "financial_intel",
+     "minute": 24,
+     "hook": "Compara el flujo de dinero con el reloj de la noche.",
+     "clue": "Hay dos planes montados uno sobre otro. El primero termina en el minuto tres."
+    }
+   ]
+  },
+  {
+   "id": "ruido",
+   "num": "III",
+   "name": "Ruido de fondo",
+   "city": "Cartagena",
+   "env": "cartagena",
+   "place": "El puerto detrás de la muralla. Grúas, contenedores y un barco que no figura en la lista.",
+   "premise": "Mientras todos miraban lo que se apagaba, algo salió por el puerto. El ruido era para que nadie lo oyera.",
+   "closing": "La orden ampliada entró por el puerto, pero nació en el cuartel. Quien la amplió sigue dentro.",
+   "missions": [
+    {
+     "id": "dead_air",
+     "minute": 26,
+     "hook": "Escucha la grabación de las 23:38. Durante dos minutos no hay nada.",
+     "clue": "El silencio tenía ritmo. Era una cuenta atrás."
+    },
+    {
+     "id": "bent_pipe",
+     "minute": 28,
+     "hook": "Una muestra de satélite grabada en la bahía. Demodúlala y busca nuestro formato.",
+     "clue": "Un barco fondeado retransmitía el Ejercicio 47, con el alcance ya ampliado."
+    },
+    {
+     "id": "ddos_world",
+     "minute": 30,
+     "hook": "Repite la avalancha a escala de laboratorio y mira qué deja de verse.",
+     "clue": "La avalancha tapaba una sola conexión, hacia Ciudad de Panamá."
+    },
+    {
+     "id": "postal_infection",
+     "minute": 32,
+     "hook": "Llegó una memoria USB por mensajería. Ábrela en el sandbox, nunca fuera.",
+     "clue": "El remitente éramos nosotros. Salió por el correo interno del cuartel."
+    },
+    {
+     "id": "asset_recruit",
+     "minute": 34,
+     "hook": "Alguien preparó una evaluación de riesgo interno. Averigua a quién describe.",
+     "clue": "El perfil es el tuyo, con fecha anterior a tu contrato. Ya tenían a quién culpar la próxima vez."
+    },
+    {
+     "id": "covert_op",
+     "minute": 36,
+     "hook": "Audita la red inalámbrica del cuartel, tal como estaba aquella noche.",
+     "clue": "El último equipo que se autenticó fue el de Abril Santacruz."
+    }
+   ]
+  },
+  {
+   "id": "linea",
+   "num": "F",
+   "name": "La Línea Fría",
+   "city": "Barrancabermeja",
+   "env": "barranca",
+   "place": "La refinería junto al río. La única planta que esa noche no perdió el control.",
+   "premise": "La Línea Fría guarda en papel lo que otros guardan en la red. Su contacto, Ferro, solo encarga trabajos pequeños. Todos llevan al mismo sitio.",
+   "closing": "Moncada está viva. No empezó los cuarenta y siete minutos: los terminó.",
+   "missions": [
+    {
+     "id": "skeleton_key",
+     "minute": 39,
+     "hook": "Ferro pide una clave señuelo en el buzón de siempre. No explica qué abre.",
+     "clue": "No abre ningún servidor. Es la combinación de un casillero en la planta."
+    },
+    {
+     "id": "hot_paper",
+     "minute": 40,
+     "hook": "En una cola de impresión quedó un documento sin recoger.",
+     "clue": "Es la orden original, en papel y firmada. El alcance dice /28."
+    },
+    {
+     "id": "cold_trail",
+     "minute": 41,
+     "hook": "Sigue un nombre por la zona DNS de entrenamiento hasta la máquina que contesta.",
+     "clue": "El dominio es de Meridiano. Lo registraron el mismo día que nos contrató."
+    },
+    {
+     "id": "blackout",
+     "minute": 43,
+     "hook": "Dispara la alarma del PLC simulado y mira quién más la oye.",
+     "clue": "La alarma de esa noche la dio Moncada. Quería que alguien cortara a mano."
+    },
+    {
+     "id": "grinder",
+     "minute": 45,
+     "hook": "Recorre los sensores sin sacar la planta de su estado seguro.",
+     "clue": "Una válvula se cerró a mano a las 23:57. En el turno hay una firma: J. M."
+    }
+   ]
+  },
+  {
+   "id": "firma",
+   "num": "IV",
+   "name": "La última firma",
+   "city": "Ciudad de Panamá",
+   "env": "panama",
+   "place": "Torres de vidrio sobre la bahía. El dinero llegó aquí a las 23:49.",
+   "premise": "Queda saber para qué. Una ciudad entera a oscuras fue el telón de una sola orden de transferencia.",
+   "closing": "El expediente está completo. Falta decidir hasta dónde llega.",
+   "missions": [
+    {
+     "id": "swift_redirect",
+     "minute": 37,
+     "hook": "Simula la orden de las 23:49 y detéctala antes de que se liquide.",
+     "clue": "Fue una sola transferencia. Los otros veinticuatro eslabones existían para taparla."
+    },
+    {
+     "id": "atm_cashout",
+     "minute": 38,
+     "hook": "Haz el ejercicio del switch virtual: por qué los cajeros entregaron billetes a las 23:50.",
+     "clue": "Para que hubiera gente en la calle y nadie delante de un monitor."
+    },
+    {
+     "id": "fraud_case",
+     "minute": 47,
+     "hook": "Reúne los veinticinco eslabones en un expediente. Teo lo imprime; Abril espera en la mesa.",
+     "clue": "Los tres primeros minutos son de Abril. Los cuarenta y cuatro siguientes, de Meridiano."
+    }
+   ]
+  }
+ ],
+ "truth": "Abril borró un número. Convencida de que una ciudad que nunca se ha quedado a oscuras no paga por velas, convirtió el /28 en /8 para una demostración de tres minutos, y después borró esos tres minutos. Meridiano lo sabía de antemano: usó los cuarenta y cuatro restantes para mover una sola transferencia. Moncada vio crecer el alcance desde Barrancabermeja y cortó a mano, en el minuto cuarenta y siete.",
+ "endings": [
+  {
+   "id": "alcance_completo",
+   "name": "Alcance completo",
+   "text": "Firmas los cuarenta y siete minutos. Meridiano cae y NEXO cierra. Abril recoge su abrigo, deja las llaves en la mesa y te da las gracias. Moncada vuelve a Bogotá en bus, de día."
+  },
+  {
+   "id": "alcance_28",
+   "name": "Alcance /28",
+   "text": "Firmas solo la parte de Meridiano. NEXO sigue abierto. En el expediente faltan tres minutos, y ahora los has borrado tú. Teo guarda una copia sin decirte dónde."
+  }
+ ],
+ "intro": [
+  {
+   "a": 1.5,
+   "b": 6.5,
+   "k": "tag",
+   "t": "BOGOTÁ   23:11"
+  },
+  {
+   "a": 7.2,
+   "b": 13.2,
+   "k": "line",
+   "t": "Una ciudad se sostiene con órdenes que nadie ve."
+  },
+  {
+   "a": 14.5,
+   "b": 17.2,
+   "k": "tag",
+   "t": "23:12   ALUMBRADO"
+  },
+  {
+   "a": 17.5,
+   "b": 20.2,
+   "k": "tag",
+   "t": "23:21   SEMÁFOROS"
+  },
+  {
+   "a": 20.5,
+   "b": 23.2,
+   "k": "tag",
+   "t": "23:38   ANTENAS"
+  },
+  {
+   "a": 23.5,
+   "b": 26.0,
+   "k": "tag",
+   "t": "23:50   CAJEROS"
+  },
+  {
+   "a": 26.4,
+   "b": 29.6,
+   "k": "line",
+   "t": "Cuarenta y siete minutos."
+  },
+  {
+   "a": 31.5,
+   "b": 36.0,
+   "k": "line",
+   "t": "El orden de las fallas era exacto."
+  },
+  {
+   "a": 36.8,
+   "b": 41.0,
+   "k": "line",
+   "t": "Ya lo habíamos visto."
+  },
+  {
+   "a": 43.0,
+   "b": 47.0,
+   "k": "line",
+   "t": "Lo escribimos nosotros."
+  },
+  {
+   "a": 47.5,
+   "b": 51.6,
+   "k": "line",
+   "t": "Un ejercicio. Con alcance y con firma."
+  },
+  {
+   "a": 56.6,
+   "b": 59.2,
+   "k": "line",
+   "t": "Alguien borró un número."
+  },
+  {
+   "a": 59.5,
+   "b": 62.6,
+   "k": "line",
+   "t": "De catorce máquinas a dieciséis millones."
+  },
+  {
+   "a": 64.5,
+   "b": 69.5,
+   "k": "line",
+   "t": "NEXO reabre con una condición: nada se ejecuta sin alcance firmado."
+  },
+  {
+   "a": 70.2,
+   "b": 75.2,
+   "k": "line",
+   "t": "Veinticinco tipos de contrato. Veinticinco eslabones de esa noche."
+  },
+  {
+   "a": 84.5,
+   "b": 91.0,
+   "k": "line",
+   "t": "Operador 01: esta vez firmas tú."
+  }
+ ]
+}
