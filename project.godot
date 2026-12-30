@@ -43,6 +43,7 @@ nx_map={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":77)]}
 nx_call={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":66)]}
 nx_taxi={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":84)]}
 nx_job={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":75)]}
+nx_alt={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":74)]}
 nx_car={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":70)]}
 nx_sprint={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194326)]}
 

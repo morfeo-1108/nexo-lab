@@ -240,3 +240,47 @@ func s_oficios() -> void: # mision=f2:1
 func s_choque() -> void: # qué hay alrededor de x,z: en=91.9;-112.6
 	var a := _arg("en").split_floats(";"); await near_(Vector3(a[0], .4, a[1])); await wait(1.0); var sp: PhysicsDirectSpaceState3D = w.pl.get_world_3d().direct_space_state
 	for k in 16: var d := Vector3(cos(TAU * k / 16), 0, sin(TAU * k / 16)); var o := Vector3(a[0], .55, a[1]); var q := PhysicsRayQueryParameters3D.create(o, o + d * 3.0, 1 | 4); q.exclude = [w.pl.get_rid()]; var r := sp.intersect_ray(q); if not r.is_empty(): print("PASS ", d.snappedf(.01), " ", r.position.snappedf(.01), " ", r.collider.get_path().get_concatenated_names().right(60), " shape ", r.shape)
+
+## Los tres encargos de la calle, de punta a punta, con las mismas teclas del jugador. Con c4 en el taller: city=base_facatativa script=notaria
+func _until(f: Callable, s := 20.0) -> bool:
+	for i in int(s * 4.0):
+		if f.call(): return true
+		await wait(.25)
+	return f.call()
+
+func _talk_all() -> void:
+	for i in 14:
+		if w._dlg.is_empty(): return
+		await tap("nx_use"); await wait(.1)
+
+func _contract(id: String, pick: int) -> void:
+	var c: Dictionary = w.ctr._list.filter(func(x: Dictionary) -> bool: return x.id == id)[0]; ok(NxContratos.is_open(c), id + ": abierto"); var cash0: int = w.jobs.cash if w.jobs else NxJobs.saved()
+	for n in c.steps.size():
+		var s: Dictionary = c.steps[n]; var p: Vector3 = w.ctr._pos(c, s)
+		if w.city: (w.city as NxFaca).prepare(p, 60.0)
+		await near_(p + Vector3(.2, .5, 1.5 if w.city == null or id == "c3" else 1.4)); if s.has("who"): ok(await _until(func() -> bool: return w.ctr.npcs.has(s.who), 25.0), "%s paso %d: %s está" % [id, n, s.who])
+		p = w.ctr._pos(c, s); await near_(p + (Vector3(1.3, .4, .3) if s.has("who") else Vector3(.3, .4, .6))); await wait(.6); var d := NxMission._flat(w.me(), p); ok(not w.near.is_empty() and w.hint.text.begins_with("E: "), "%s paso %d: se puede usar a %.1f m, «%s»" % [id, n, d, w.hint.text])
+		if _arg("foto") == "%s%d" % [id, n]: await shot("contrato_%s_%d" % [id, n]); return
+		await tap("nx_use"); await wait(.2)
+		match str(s.k):
+			"talk": ok(not w._dlg.is_empty() and w.say.text != "", "%s paso %d: diálogo «%s: %s»" % [id, n, w.say_name.text, w.say.text.left(40)]); await _talk_all()
+			"use": await wait(6.0)
+			"gadget":
+				ok(w._mini is NxGadget, "%s paso %d: abre %s" % [id, n, s.gadget]); if not (w._mini is NxGadget): return
+				await tap("ui_cancel"); await wait(.3); ok(w._mini == null and NxContratos.step(id) == n, "%s paso %d: Esc lo deja para después" % [id, n]); await wait(.3); await tap("nx_use"); await wait(.3)
+				var k := 0; while w._mini != null and k < 200: k += 1; (w._mini as NxGadget).solve(); await wait(.25)
+			"ask":
+				ok(w._choice != null, "%s: pide decidir" % id); if w._choice == null: return
+				var b := w._choice.find_child("Op_%d" % pick, true, false) as Button; b.pressed.emit(); await wait(.3); await _talk_all()
+		await wait(.4); ok(NxContratos.step(id) == n + 1 or NxContratos.done(id) != "", "%s paso %d: cerrado" % [id, n])
+	var o := NxContratos.option(c); var now: int = w.jobs.cash if w.jobs else NxJobs.saved(); ok(o.id == c.steps[-1].options[pick].id and now - cash0 == int(o.pay), "%s: decisión «%s» escrita y pago de %s" % [id, o.get("id", ""), NxJobs.pesos(now - cash0)])
+
+func s_contratos() -> void:
+	Campaign.evidence.append({"id": "f1", "city": "facatativa", "title": "", "text": ""}); NxContratos.act = ""; var L: Array = w.ctr._list; ok(NxContratos.is_open(L[0]) and NxContratos.is_open(L[1]) and not NxContratos.is_open(L[2]) and not NxContratos.is_open(L[3]), "al cerrar la misión 1 se abren dos encargos")
+	var only := _arg("solo"); if only in ["", "c1"]: await _contract("c1", 0)
+	if only in ["", "c2"]: await _contract("c2", 0)
+	if only == "c3": Campaign.flags.append("contrato:c1:nombre")
+	if only in ["", "c3"]: await _contract("c3", 1)
+	if only == "": ok(NxContratos.trust() == 5, "confianza del pueblo %d" % NxContratos.trust()); ok(NxContratos.is_open(L[3]), "se abre el encargo del taller"); await wait(.5); ok(w.ctr.marks().size() == 1, "el mapa manda al taller")
+
+func s_notaria() -> void: Campaign.flags.append_array(["contrato:c1:nombre", "contrato:c2:alaire"]); await _contract("c4", 0)

@@ -35,12 +35,19 @@ func _init(x: Node) -> void:
 	w = x; name = "Jobs"; rng.randomize(); var c := ConfigFile.new()
 	if c.load(FILE) == OK: cash = int(c.get_value("rebusque", "plata", 0)); done = int(c.get_value("rebusque", "hechos", 0))
 
+static func saved() -> int: var c := ConfigFile.new(); return int(c.get_value("rebusque", "plata", 0)) if c.load(FILE) == OK else 0
+
 func save() -> void: var c := ConfigFile.new(); c.set_value("rebusque", "plata", cash); c.set_value("rebusque", "hechos", done); c.save(FILE)
 
 static func pesos(v: int) -> String:
 	var s := str(absi(v)); var o := ""
 	for i in s.length(): o += s[i]; if (s.length() - i - 1) % 3 == 0 and i < s.length() - 1: o += "."
 	return "$" + o
+
+## Suma plata al bolsillo, también dentro del taller, donde no hay turno de trabajo.
+static func earn(j: NxJobs, v: int) -> void:
+	if j: j.cash += v; j.save(); return
+	var c := ConfigFile.new(); c.load(FILE); c.set_value("rebusque", "plata", int(c.get_value("rebusque", "plata", 0)) + v); c.save(FILE)
 
 func pay(v: int) -> bool:
 	if cash < v: return false

@@ -1,0 +1,40 @@
+{"facatativa": [
+ {"id": "c1", "name": "Leche fría", "need": "f1", "intro": "Una cooperativa lechera: alguien recibe la temperatura de sus camiones.", "gadget": "Analizador de red portátil",
+  "npcs": [{"id": "hernando", "name": "don Hernando", "model": "male_adult_14", "at": [-37.4, -96.5], "face": [-44, -96.5]}],
+  "steps": [
+   {"k": "talk", "who": "hernando", "text": "Habla con don Hernando en el patio de la estación", "lines": ["c1a", "c1b", "c1c"]},
+   {"k": "gadget", "gadget": "analizador", "arg": 0, "at": [-40.4, -103.5], "text": "Conecta el analizador al termo del primer camión", "prompt": "Conectar el analizador"},
+   {"k": "gadget", "gadget": "analizador", "arg": 1, "at": [-40.4, -96.0], "text": "Ahora el segundo camión", "prompt": "Conectar el analizador"},
+   {"k": "gadget", "gadget": "analizador", "arg": 2, "at": [-40.4, -88.5], "text": "Falta el tercero", "prompt": "Conectar el analizador", "say": ["c1d"]},
+   {"k": "ask", "who": "hernando", "text": "Informa a don Hernando", "title": "Los tres termos le cuentan todo al mismo destino. ¿Qué le informas?", "options": [
+     {"t": "Quién recibe los datos: el muchacho que instaló el aparato", "id": "nombre", "lines": ["c1e", "c1f"], "pay": 80000, "trust": 2, "note": "Le dijiste que era su sobrino. Lo arregla en la casa."},
+     {"t": "Solo que hay una fuga, y cómo cerrarla", "id": "callar", "lines": ["c1g"], "pay": 80000, "trust": 1, "note": "Cerraste la fuga y te guardaste el nombre."}]}]},
+ {"id": "c2", "name": "Al aire", "need": "f1", "intro": "El locutor de la emisora: sus audios privados andan rodando por el pueblo.", "gadget": "Bolsa de Faraday y equipo de extracción",
+  "npcs": [{"id": "wilson", "name": "Wilson", "model": "male_adult_08", "at": [119.5, -84.2], "face": [119.5, -80]}],
+  "steps": [
+   {"k": "talk", "who": "wilson", "text": "Busca a Wilson, el de la emisora, en el Parque Principal", "lines": ["c2a", "c2b", "c2c"]},
+   {"k": "gadget", "gadget": "faraday", "arg": 0, "at": [121.4, -83.2], "text": "Revisa el teléfono en la mesa de Wilson", "prompt": "Abrir el equipo"},
+   {"k": "talk", "who": "wilson", "text": "Cuéntale a Wilson lo que dice el registro", "lines": ["c2d", "c2e"]},
+   {"k": "ask", "who": "wilson", "text": "Decide qué pasa con el informe", "title": "Los filtró él mismo, para que lo oyeran. ¿Qué haces con el informe?", "options": [
+     {"t": "Se lo entregas a él, y que lo cuente al aire", "id": "alaire", "lines": ["c2f"], "pay": 45000, "trust": 2, "note": "Wilson va a pedir perdón al aire."},
+     {"t": "No dices nada, y él te paga el doble", "id": "callar", "lines": ["c2g"], "pay": 120000, "trust": 0, "note": "Cobraste por callar. El pueblo sigue buscando un culpable."}]}]},
+ {"id": "c3", "name": "Nota al margen", "need": 1, "intro": "Un colegio: veintidós notas cambiadas y una puerta sin forzar.", "gadget": "Lector de tarjetas de proximidad",
+  "npcs": [{"id": "gladys", "name": "la rectora Gladys", "model": "female_adult_13", "at": [-161.3, -164.6], "face": [-150, -164.6]}, {"id": "coordinador", "name": "el coordinador", "model": "male_adult_12", "at": [-161.2, -168.4], "face": [-161.3, -164.6], "from": 3}],
+  "steps": [
+   {"k": "talk", "who": "gladys", "text": "Habla con la rectora en la entrada del colegio", "lines": ["c3a", "c3b", "c3c"]},
+   {"k": "use", "at": [-179.6, -263.1], "text": "Busca en la puerta del patio, por detrás del colegio", "prompt": "Mirar detrás de la puerta", "secs": 2.2, "found": "Una tarjeta sin marcar. Estaba pegada con cinta detrás de la puerta."},
+   {"k": "gadget", "gadget": "lector", "arg": 0, "at": [-161.4, -162.6], "text": "Vuelve a la entrada y pasa las tarjetas por el lector", "prompt": "Leer las tarjetas", "say": ["c3d"]},
+   {"k": "talk", "who": "coordinador", "text": "El coordinador quiere decirte algo antes que a ella", "lines": ["c3e"]},
+   {"k": "ask", "who": "gladys", "text": "Informa a la rectora", "title": "El coordinador dejó la copia a la mano para salvar una beca. ¿Qué le informas?", "options": [
+     {"t": "Todo: quién dejó la tarjeta y por qué", "id": "todo", "lines": ["c3f"], "pay": 70000, "trust": 1, "note": "El coordinador perdió el puesto después de quince años."},
+     {"t": "Solo que hay una copia y que cambie las tarjetas", "id": "callar", "lines": ["c3g"], "pay": 70000, "trust": 1, "note": "Cambió las tarjetas. El muchacho conserva la beca y tú la duda."}]}]},
+ {"id": "c4", "name": "Dos veces la misma casa", "need": 2, "scene": "base", "intro": "Una notaría: la impresora guardó una escritura que nadie firmó.", "gadget": "Portátil de mantenimiento con cable de consola",
+  "npcs": [{"id": "elvira", "name": "doña Elvira", "model": "female_adult_09", "at": [-0.6, 2.2], "face": [-3.6, -1.0]}],
+  "steps": [
+   {"k": "talk", "who": "elvira", "text": "Doña Elvira te espera en el taller", "lines": ["c4a", "c4b"]},
+   {"k": "gadget", "gadget": "consola", "arg": 0, "at": [-3.6, -3.2], "text": "Abre la impresora en el banco del taller", "prompt": "Conectar la consola"},
+   {"k": "talk", "who": "elvira", "text": "Muéstrale las dos escrituras a doña Elvira", "lines": ["c4c", "c4d"]},
+   {"k": "ask", "who": "elvira", "text": "Decide qué se hace con las escrituras", "title": "Mañana entregan una casa que ya se vendió. ¿Qué le aconsejas?", "options": [
+     {"t": "Parar la entrega y denunciar, aunque caiga la notaría", "id": "denuncia", "lines": ["c4e"], "pay": 60000, "trust": 2, "note": "La entrega se paró. La notaría puede no levantarse."},
+     {"t": "Avisar a la familia y dejar que ellos decidan", "id": "familia", "lines": ["c4f"], "pay": 110000, "trust": 1, "note": "La familia ya sabe. Lo demás quedó sin escribir."}]}]}
+]}

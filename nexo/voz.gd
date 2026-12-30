@@ -2,7 +2,7 @@ class_name NxVoz
 extends RefCounted
 ## Voces de la historia: data/voz.json (texto y duración) y audio/voz/<id>.ogg. Voces sintéticas Kokoro-82M (Apache-2.0).
 
-const NAMES := {"julia": "Radio", "op": "Tú", "abril": "Abril Santacruz", "guardia": "Guardia", "vecina": "Vecina", "conductor": "Conductor", "tendero": "Tendero", "policia": "Policía", "bombera": "Bomberos"}
+const NAMES := {"julia": "Radio", "op": "Tú", "abril": "Abril Santacruz", "guardia": "Guardia", "vecina": "Vecina", "conductor": "Conductor", "tendero": "Tendero", "policia": "Policía", "bombera": "Bomberos", "hernando": "Don Hernando", "wilson": "Wilson", "gladys": "Rectora Gladys", "coordinador": "Coordinador", "elvira": "Doña Elvira", "juliad": "Julia, grabación"}
 static var _d: Dictionary = {}
 static var volume := 1.0
 

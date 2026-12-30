@@ -5,7 +5,7 @@ extends Node3D
 const FLAG := "testimonio:"
 const DOM := ["t1", "t3", "t4", "t6"] ## los cuentan los clientes de domicilio
 const CAR := ["t2", "t5"] ## los cuentan los pasajeros
-const USE := {"t1": "Habrá un solo hombre cuidando el repetidor.", "t2": "Puedes entrar por la reja de atrás del repetidor.", "t3": "Alguien dejó el disco a propósito.", "t4": "La mujer compró pilas y pidió silencio.", "t5": "Meridiano pagó por adelantado y no quiso recibo.", "t6": "Los perros sienten lo que hay alrededor de la antena."}
+const USE := {"t1": "Habrá un solo hombre cuidando el repetidor.", "t2": "Puedes entrar por la reja de atrás del repetidor.", "t3": "Una mujer en la reja, contando en voz alta. No huía.", "t4": "Compró una vela donde sí había luz. Ella ya sabía.", "t5": "El señor de saco que llevó la caja es el mismo que fue a tu taller.", "t6": "Tres minutos de silencio, cada noche a las 11:12. Puedes ir a oírlo."}
 const RELAY := Vector3(-63, 0, -242)
 const BACK := [Vector3(-73, .3, -264.6), Vector3(-73, .3, -259.2)] ## afuera y adentro de la reja trasera
 const TALK := [Vector3(-52.2, .16, -230.5), Vector3(-46.5, .16, -232.0), Vector3(-16.8, .16, -234.5)]
@@ -151,7 +151,7 @@ func _free_cab() -> void: _cab.max = _cab.get("max0", 9.0); _cab = {}
 
 func _dest() -> Vector3: var g: Vector3 = w.aim(); return g if g.is_finite() else w.door_pos()
 
-func _fare() -> int: var g := _dest(); return roundi((3500.0 + 4.5 * NxTraffic._len(NxFaca.route(Vector2(w.me().x, w.me().z), Vector2(g.x, g.z), true))) / 100.0) * 100
+func _fare() -> int: var g := _dest(); return roundi((3500.0 + 4.5 * NxTraffic._len(NxFaca.route(Vector2(w.me().x, w.me().z), Vector2(g.x, g.z), true))) * (.5 if NxContratos.trust() >= 3 else 1.0) / 100.0) * 100 # con la confianza del pueblo, el taxi cobra la mitad
 
 func _fare_text() -> String: return "%s, %s" % ["Al objetivo" if w.aim().is_finite() else "Al taller", NxJobs.pesos(_fare())]
 
