@@ -8,7 +8,7 @@ const CAR := ["t2", "t5"] ## los cuentan los pasajeros
 const USE := {"t1": "Habrá un solo hombre cuidando el repetidor.", "t2": "Puedes entrar por la reja de atrás del repetidor.", "t3": "Alguien dejó el disco a propósito.", "t4": "La mujer compró pilas y pidió silencio.", "t5": "Meridiano pagó por adelantado y no quiso recibo.", "t6": "Los perros sienten lo que hay alrededor de la antena."}
 const RELAY := Vector3(-63, 0, -242)
 const BACK := [Vector3(-73, .3, -264.6), Vector3(-73, .3, -259.2)] ## afuera y adentro de la reja trasera
-const TALK := [Vector3(-52.2, .16, -230.5), Vector3(-46.5, .16, -232.0), Vector3(-16.5, .16, -236.0)]
+const TALK := [Vector3(-52.2, .16, -230.5), Vector3(-46.5, .16, -232.0), Vector3(-16.8, .16, -234.5)]
 var w: Variant
 var patrol: Node3D
 var truck: Node3D
@@ -101,7 +101,7 @@ func _truck(d: float) -> void:
 
 func _arrive() -> void:
 	_call = 2; _left = 55.0; create_tween().tween_property(_siren, "volume_db", -60.0, 2.0)
-	for i in 2: var h := NxHuman.new(["male_adult_12", "female_adult_05"][i]); h.idle = "idle_look_around_01"; add_child(h); h.position = Vector3(-14.4, .16, -237.6 + i * 2.6); h.rotation.y = PI * .5; h._wear(Color("c81e14")); crew.append(h)
+	for i in 2: var h := NxHuman.new(["male_adult_12", "female_adult_05"][i]); h.idle = "idle_look_around_01"; add_child(h); h.position = Vector3(-12.6, .16, -236.4 + i * 2.8); h.rotation.y = PI * .5; h._wear(Color("c81e14")); crew.append(h)
 	NxVoz.play(self, "b3", true, crew[1])
 	for g in w.mis.guards: if is_instance_valid(g): (g as NxGuard).errand(TALK, _left - 6.0)
 	var one := true

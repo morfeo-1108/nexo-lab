@@ -97,9 +97,9 @@ func s_ruta() -> void: # camina sin teletransportes por las vías reales; se eje
 	for t in [["la caja del Parque Principal", w.city.at([1, 101.8, -79])], ["la puerta de la catedral", Vector3(150.5, .3, -67.5)], ["la Alcaldía", Vector3(200, .3, -130)], ["la estación", Vector3(-13.4, .3, -86)], ["la reja del repetidor", w.city.at([-1, 34.0, -231.0])], ["el taller", w.city.at([1, 2.0, -130])]]:
 		var r := NxFaca.route(Vector2(p.global_position.x, p.global_position.z), Vector2(t[1].x, t[1].z)); var ok_ := true; var tot := 0.0; var fr := 0
 		for q in r:
-			var last := p.global_position; var stuck := 0; var g := 0
+			var last := p.global_position; var stuck := 0; var g := 0; var av := 0; var sd := 1.0
 			while Vector2(p.global_position.x, p.global_position.z).distance_to(q) > 1.6 and g < 6000:
-				p.yaw = atan2(-(q.x - p.global_position.x), -(q.y - p.global_position.z)) + (.9 if stuck > 40 and stuck < 90 else (-.9 if stuck >= 90 else 0.0)); await get_tree().physics_frame; g += 1; fr += 1
+				p.yaw = atan2(-(q.x - p.global_position.x), -(q.y - p.global_position.z)) + (1.5 * sd if av > 0 else 0.0); await get_tree().physics_frame; g += 1; fr += 1; av -= 1; if av <= 0 and stuck in [30, 120, 200]: av = 75; sd = -sd if stuck > 30 else sd
 				if g % 10 == 0: stuck = stuck + 10 if p.global_position.distance_to(last) < .25 else maxi(0, stuck - 10); tot += p.global_position.distance_to(last); last = p.global_position
 				if stuck > 260: break
 			if Vector2(p.global_position.x, p.global_position.z).distance_to(q) > 3.0: ok_ = false; print("  atascado en ", p.global_position, " hacia ", q); break
@@ -233,3 +233,7 @@ func s_oficios() -> void: # mision=f2:1
 			if w.hint.text.begins_with("T:"): break
 		await tap("nx_taxi"); await wait(3.0); ok(not o._cab.is_empty(), "el taxi para"); p.global_position = c.node.global_position + c.node.global_basis.x * 2.6 + Vector3(0, .4, 0); await wait(.4); var h: String = w.hint.text; await tap("nx_taxi"); await wait(5.0); ok(w.jobs.cash < 60000 and NxMission._flat(p.global_position, m.goal) < 95.0, "%s: queda a %d m del objetivo, paga %s" % [h, int(NxMission._flat(p.global_position, m.goal)), NxJobs.pesos(60000 - int(w.jobs.cash))])
 	w.jobs.cash = 20000; await near_(w.rides[0].global_position + Vector3(-2, .3, 0)); await tap("nx_car"); await wait(.5); w.car.global_position = o.patrol.global_position + Vector3(6, .4, 30); w.car.global_rotation = Vector3.ZERO; await wait(.6); o._v = Vector3(0, 0, -12); await wait(.2); ok(int(w.jobs.cash) == 14000 or o._fine > 0.0, "choque junto a la patrulla: comparendo, quedan " + NxJobs.pesos(w.jobs.cash))
+
+func s_choque() -> void: # qué hay alrededor de x,z: en=91.9;-112.6
+	var a := _arg("en").split_floats(";"); await near_(Vector3(a[0], .4, a[1])); await wait(1.0); var sp: PhysicsDirectSpaceState3D = w.pl.get_world_3d().direct_space_state
+	for k in 16: var d := Vector3(cos(TAU * k / 16), 0, sin(TAU * k / 16)); var o := Vector3(a[0], .55, a[1]); var q := PhysicsRayQueryParameters3D.create(o, o + d * 3.0, 1 | 4); q.exclude = [w.pl.get_rid()]; var r := sp.intersect_ray(q); if not r.is_empty(): print("PASS ", d.snappedf(.01), " ", r.position.snappedf(.01), " ", r.collider.get_path().get_concatenated_names().right(60), " shape ", r.shape)

@@ -51,6 +51,7 @@ for i, p in enumerate(A): W[cell(*p)]["p"].append([C(p[0]), C(p[1]), round(float
 say("postes", len(A), "luminarias", int(lamp.sum()), "tramos de cable", len(links))
 for x in CAR["3"]: p = w((x["g"]["x"], x["g"]["y"])); W[cell(*p)]["m"].append([C(p[0]), C(p[1]), int(tS.has(*p))])
 # --- muros y cercas
+PORTON = box(-17.5, -241, -10.5, -227) # entrada al patio del repetidor: el juego necesita un acceso desde la avenida
 nw = 0; ubb = ub.buffer(.35, quad_segs=1); tU = Tiles(unary_union([ubb, S.buffer(.2, quad_segs=1), park.buffer(3), church.buffer(3), RELAY]), 60.0)
 for k, t in (("11", "w"), ("10", "f")):
     for x in CAR[k]:
@@ -62,7 +63,9 @@ for k, t in (("11", "w"), ("10", "f")):
                 for a, b in zip(c, c[1:]):
                     L = math.dist(a, b); n = max(1, int(math.ceil(L / 40)))
                     if L < 1.0: continue
-                    for i in range(n): u = [a[j] + (b[j] - a[j]) * i / n for j in (0, 1)]; v = [a[j] + (b[j] - a[j]) * (i + 1) / n for j in (0, 1)]; W[cell((u[0] + v[0]) / 2, (u[1] + v[1]) / 2)][t].append([C(u[0]), C(u[1]), C(v[0]), C(v[1])]); nw += 1
+                    for i in range(n):
+                        u = [a[j] + (b[j] - a[j]) * i / n for j in (0, 1)]; v = [a[j] + (b[j] - a[j]) * (i + 1) / n for j in (0, 1)]
+                        for q in lparts(LineString([u, v]).difference(PORTON)): m = q.interpolate(.5, normalized=True); g = q.coords; W[cell(m.x, m.y)][t].append([C(g[0][0]), C(g[0][1]), C(g[-1][0]), C(g[-1][1])]) if q.length > .4 else None; nw += 1
 say("tramos de muro y cerca", nw)
 # --- árboles: copas fotografiadas
 nt = 0; rs = np.random.RandomState(5); sb = unary_union([S, ub, park, church.buffer(3), RELAY]).buffer(.4, quad_segs=1); tT = Tiles(sb, 2.0)
