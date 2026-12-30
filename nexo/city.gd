@@ -30,6 +30,7 @@ var _light_base: Dictionary = {}
 var _t := 0.0
 var _ck := "base"
 var _power := Vector4(-1, -1, -1, -1)
+var mask := Vector4.ONE ## sectores apagados por el jugador
 var _powered: Array[MeshInstance3D] = []
 
 static func _load_world() -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string("res://data/world_regions.json"))
@@ -589,6 +590,7 @@ func _reg(l: Light3D, d: int) -> void: lamp_nodes.append([l, d]); _light_base[l]
 
 ## Corte eléctrico por distritos: 1 = con energía, 0 = a oscuras.
 func set_power(v: Vector4) -> void:
+	v *= mask
 	if v.is_equal_approx(_power): return
 	_power = v; RenderingServer.global_shader_parameter_set("nx_power", v)
 	for e in lamp_nodes: (e[0] as Light3D).light_energy = _light_base[e[0]] * v[e[1]]; (e[0] as Light3D).visible = v[e[1]] > .01

@@ -14,6 +14,7 @@ config/icon="res://tex/icon.png"
 [autoload]
 
 Story="*res://nexo/story.gd"
+Campaign="*res://systems/narrative/campaign.gd"
 
 [display]
 

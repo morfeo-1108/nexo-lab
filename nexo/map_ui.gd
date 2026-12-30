@@ -12,6 +12,8 @@ var zoom := 1.9
 var center := Vector2.ZERO
 var _drag := false
 var _f: Font
+var route_to := Vector3.INF ## destino de la ruta GPS
+var guards: Callable
 
 func _ready() -> void: _f = load("res://fonts/Figtree.woff2"); clip_contents = true; if plan.is_empty() and cid != "hq": plan = NxCity.plan(cid)
 
@@ -22,20 +24,37 @@ func _to(p: Vector2, rot: float) -> Vector2: return size * .5 + ((p - center) * 
 func _draw() -> void:
 	var w: Array = who.call(); var pos := Vector2(w[0].x, w[0].z); var rot := 0.0
 	if mini: center = pos; rot = w[1]
-	draw_rect(Rect2(Vector2.ZERO, size), Color(.02, .05, .065, .82)); var rd := Color(.16, .22, .25, .9); var hw := 8.0
+	draw_rect(Rect2(Vector2.ZERO, size), Color(.02, .05, .065, .82)); var rd := Color(.16, .22, .25, .9); var hw: float = NxCity.CITIES[cid].hw
 	draw_colored_polygon(PackedVector2Array([_to(Vector2(-hw, -620), rot), _to(Vector2(hw, -620), rot), _to(Vector2(hw, 200), rot), _to(Vector2(-hw, 200), rot)]), rd)
 	for k in range(-9, 4): var z := k * NxCity.PITCH - 7.0; draw_colored_polygon(PackedVector2Array([_to(Vector2(-260, z - 6), rot), _to(Vector2(260, z - 6), rot), _to(Vector2(260, z + 6), rot), _to(Vector2(-260, z + 6), rot)]), rd)
-	if cid in ["cartagena", "panama"]: draw_colored_polygon(PackedVector2Array([_to(Vector2(74, -620), rot), _to(Vector2(500, -620), rot), _to(Vector2(500, 260), rot), _to(Vector2(74, 260), rot)]), Color(.06, .19, .27, .95))
+	if NxCity.CITIES[cid].get("water", false): var wx := hw + 34.0; draw_colored_polygon(PackedVector2Array([_to(Vector2(wx, -620), rot), _to(Vector2(500, -620), rot), _to(Vector2(500, 260), rot), _to(Vector2(wx, 260), rot)]), Color(.06, .19, .27, .95))
 	var far := size.length() / zoom
 	for r in plan:
 		if (r.get_center() - center).length() > far: continue
 		draw_colored_polygon(PackedVector2Array([_to(r.position, rot), _to(Vector2(r.end.x, r.position.y), rot), _to(r.end, rot), _to(Vector2(r.position.x, r.end.y), rot)]), Color(.30, .39, .42, .75))
+	var dst := way if way.is_finite() else route_to
+	if dst.is_finite():
+		var pts := route(pos, Vector2(dst.x, dst.z), hw); var line := PackedVector2Array()
+		for q in pts: line.append(_to(q, rot))
+		draw_polyline(line, Color(0, 0, 0, .55), 7.0, true); draw_polyline(line, Color("ff9fc4") if way.is_finite() else Color("f2b76b"), 4.0, true)
+	if guards.is_valid():
+		for g in guards.call(): var gp := _to(Vector2(g[0].x, g[0].z), rot); var ga: float = rot - float(g[1]) - PI * .5; draw_colored_polygon(PackedVector2Array([gp, gp + Vector2(16 * zoom * .55, 0).rotated(ga - .6), gp + Vector2(18 * zoom * .55, 0).rotated(ga), gp + Vector2(16 * zoom * .55, 0).rotated(ga + .6)]), Color(1, .3, .2, .35)); draw_circle(gp, 4, Color("ff5a40"))
 	for m in marks + ([[way, "", Color("ff9fc4")]] if way.is_finite() else []):
 		var p := _to(Vector2(m[0].x, m[0].z), rot)
-		if mini: p = p.clamp(Vector2(9, 9), size - Vector2(9, 9))
+		if mini and p.distance_to(size * .5) > size.x * .5 - 11.0: p = size * .5 + (p - size * .5).normalized() * (size.x * .5 - 11.0)
 		draw_circle(p, 6.5, Color(0, 0, 0, .6)); draw_circle(p, 5, m[2]); if not mini and m[1] != "": draw_string(_f, p + Vector2(11, 6), m[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("eef4f3"))
 	var c := _to(pos, rot); var a: float = (0.0 if mini else -float(w[1])) - PI * .5
-	draw_colored_polygon(PackedVector2Array([c + Vector2(10, 0).rotated(a), c + Vector2(-7, 6.5).rotated(a), c + Vector2(-4, 0).rotated(a), c + Vector2(-7, -6.5).rotated(a)]), Color.WHITE); draw_rect(Rect2(Vector2.ONE, size - Vector2.ONE * 2), Color(Story.CYAN, .35), false, 1.5)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(10, 0).rotated(a), c + Vector2(-7, 6.5).rotated(a), c + Vector2(-4, 0).rotated(a), c + Vector2(-7, -6.5).rotated(a)]), Color.WHITE)
+	if not mini: draw_rect(Rect2(Vector2.ONE, size - Vector2.ONE * 2), Color(Story.CYAN, .35), false, 1.5)
+
+## Ruta por la retícula: calle transversal más cercana, avenida y calle del destino.
+static func route(a: Vector2, b: Vector2, hw: float) -> PackedVector2Array:
+	var p := PackedVector2Array([a]); var near := func(z: float) -> float: return roundf((z + 7.0) / NxCity.PITCH) * NxCity.PITCH - 7.0
+	if absf(a.x) > hw + 40.0: var k: float = near.call(a.y); p.append(Vector2(a.x, k)); p.append(Vector2(0, k))
+	else: p.append(Vector2(0, a.y))
+	if absf(b.x) > hw + 52.0: var k: float = near.call(b.y); p.append(Vector2(0, k)); p.append(Vector2(b.x, k))
+	else: p.append(Vector2(0, b.y))
+	p.append(b); return p
 
 func _gui_input(e: InputEvent) -> void:
 	if mini: return

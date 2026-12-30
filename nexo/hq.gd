@@ -8,6 +8,8 @@ var holo: MeshInstance3D
 var colliders := false
 var stations: Array = [] ## {chair, kb, desk, seat}
 var door: Node3D
+var exit := Vector3(3.0, 0, 14.24) ## hoja de salida a la calle
+var kit := NxKit.new()
 var _g: Dictionary = {}
 
 func _init(with_colliders := false) -> void: name = "HQ"; colliders = with_colliders
@@ -26,12 +28,19 @@ func _light(p: Vector3, c: Color, e: float, r: float, shadow := false, fog := 1.
 func _screen(p: Vector3, s: Vector2, yaw: float, tex: String, gain := 1.3, tilt := 0.0) -> MeshInstance3D:
 	return _live(p, s, yaw, {"screen_a": 0, "screen_b": 1, "screen_c": 2}[tex], gain, tilt)
 
+func _prop(path: String, p: Vector3, yaw := 0.0, s := 1.0, box := Vector3.ZERO) -> void: # mueble real, con caja de colisión opcional
+	var l := NxKit.lib(path); var x := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), p); var multi := l.size() > 1 and not path.ends_with("power_box_01") and not path.ends_with("wooden_crate_01")
+	for n in l:
+		kit.put(path, n, x * Transform3D(Basis.IDENTITY, (l[n][1] as Transform3D).origin if multi else Vector3.ZERO), "hq")
+		if not multi: break
+	if colliders and box != Vector3.ZERO: var b := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = box; cs.shape = bx; b.position = p + Vector3(0, box.y * .5, 0); b.rotation.y = yaw; b.add_child(cs); add_child(b)
+
 func _live(p: Vector3, s: Vector2, yaw: float, mode: int, gain := 1.3, tilt := 0.0) -> MeshInstance3D:
 	var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = s; m.mesh = q; m.material_override = NxMats.screen(NxOpsUI.feed(self, mode), gain); m.position = p; m.rotation = Vector3(tilt, yaw, 0); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); return m
 
 func _ready() -> void:
 	var cy := Color("a6e9e2"); var am := Color("ffb468")
-	var m := MeshInstance3D.new(); m.name = "ReflectiveGround"; var pl := PlaneMesh.new(); pl.size = Vector2(34, 30); m.mesh = pl; m.layers = NxPlanarReflector.GROUND_LAYER; ground = NxMats.ground("concrete", 4.0, .62, Color("7c8486")); ground.set_shader_parameter("rain", 0.0); m.material_override = ground; add_child(m)
+	var m := MeshInstance3D.new(); m.name = "ReflectiveGround"; var pl := PlaneMesh.new(); pl.size = Vector2(34, 30); m.mesh = pl; m.layers = NxPlanarReflector.GROUND_LAYER; ground = NxMats.ground("concrete/concrete_floor_worn_001", 4.0, .5, Color("8d9596")); ground.set_shader_parameter("rain", 0.0); m.material_override = ground; add_child(m)
 	if colliders: solid("void", Vector3(0, -.55, 0), Vector3(34, 1, 30))
 	# envolvente
 	solid("concrete", Vector3(0, 4.5, -14), Vector3(34, 9, .6)); solid("concrete", Vector3(-16.5, 4.5, 0), Vector3(.6, 9, 30)); solid("concrete", Vector3(16.5, 4.5, 0), Vector3(.6, 9, 30)); solid("concrete", Vector3(0, 4.5, 14.6), Vector3(34, 9, .6)); solid("concrete", Vector3(0, 9.2, 0), Vector3(34, .5, 30))
@@ -62,7 +71,11 @@ func _ready() -> void:
 	for x in [-11.6, -11.1]: g("metal").tube(Vector3(x, 0, -5.2), Vector3(x, 5.2, -5.2), .035, .035, 6)
 	for y in 14: g("metal").tube(Vector3(-11.6, .35 + y * .34, -5.2), Vector3(-11.1, .35 + y * .34, -5.2), .02, .02, 5)
 	_light(Vector3(-13.4, 2.9, -9.2), am, 4.2, 8.0, false, 1.6); _light(Vector3(-13.4, 6.8, -9.2), am, 4.0, 8.5, false, 1.4); for p in [Vector3(-13.4, 3.45, -9.2), Vector3(-13.4, 8.2, -9.2)]: g("amber").box(p, Vector3(.5, .08, .5), Color.WHITE, 1.0, 0, true)
-	for i in 5: solid("crate", Vector3(-14.4 + (i % 2) * 1.35, .4 + (i / 4) * .8, -12.2 + (i % 4) * 1.5), Vector3(1.2, .8, 1.1), .1 * i)
+	for i in 3:
+		_prop("office/steel_frame_shelves_01", Vector3(-15.8, 0, -12.6 + i * 1.6), PI * .5, .1, Vector3(1.1, 2.1, .55))
+		for u in 6: _prop(["city/cardboard_box_01", "city/plastic_crate_02", "rural_faca/metal_toolbox"][(u + i) % 3], Vector3(-15.8, .12 + (u / 2) * .48, -12.85 + i * 1.6 + (u % 2) * .45), PI * .5 + u * .2, .7)
+	for i in 4: _prop("city/wooden_crate_01", Vector3(-13.9 + (i % 2) * .95, .7 * (i / 3), -12.6 + (i % 3) * .95), .1 * i, 1.0, Vector3(.8, .75, .8))
+	_prop("rural_faca/portable_generator", Vector3(-11.6, 0, -12.9), .3, 1.0, Vector3(.9, .7, .7)); _prop("city/barrel_03", Vector3(-12.6, 0, -13.1), .3, 1.0, Vector3(.6, .9, .6)); _prop("city/power_box_01", Vector3(-10.2, 1.5, -13.62), 0.0)
 	# racks
 	for z in [1.0, 2.6, 4.2, 5.8]:
 		solid("metal", Vector3(-15.2, 1.2, z), Vector3(1.4, 2.4, 1.25)); for r in 9: g("led_c" if (r + int(z)) % 4 else "led_a").box(Vector3(-14.48, .35 + r * .23, z - .32 + (r % 3) * .1), Vector3(.02, .035, .28)); g("crate").box(Vector3(-14.49, .35 + r * .23 - .08, z), Vector3(.02, .1, 1.05), Color.WHITE, 1.0)
@@ -81,9 +94,12 @@ func _ready() -> void:
 	g("metal").box(ce + Vector3(0, 3.35, 0), Vector3(5.4, .5, 4.6), Color.WHITE, 2.0, 0, true); g("cyan").box(ce + Vector3(0, .03, -2.3), Vector3(5.3, .04, .05)); g("cyan").box(ce + Vector3(-2.7, .03, 0), Vector3(.05, .04, 4.6)); solid("metal", ce + Vector3(.9, 1.1, .8), Vector3(1.5, 2.2, .9)); for r in 6: g("led_c").box(ce + Vector3(.9, .5 + r * .28, .34), Vector3(1.1, .04, .02))
 	for w in [[Vector3(0, 1.6, -2.2), Vector3(5.1, 3.1, .03)], [Vector3(-2.6, 1.6, 0), Vector3(.03, 3.1, 4.3)]]: var gm := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = w[1]; gm.mesh = b; var mt := StandardMaterial3D.new(); mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.albedo_color = Color(.5, .75, .78, .10); mt.roughness = .05; mt.metallic = .3; gm.material_override = mt; gm.position = ce + w[0]; gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(gm)
 	_light(ce + Vector3(0, 2.8, 0), Color("dff6f4"), 2.0, 5.0, false, .8)
-	for i in 7: solid("crate", Vector3(-12.5 + (i % 3) * 1.6, .42 + (i / 5) * .84, 9.6 + (i / 3) * 1.4), Vector3(1.4, .84, 1.1), .12 * (i - 3))
+	_prop("office/sofa_02", Vector3(-13.6, 0, 12.6), PI, 1.15, Vector3(1.9, .8, .9)); _prop("office/sofa_02", Vector3(-15.4, 0, 10.4), PI * .5, 1.15, Vector3(1.9, .8, .9)); _prop("office/drawer_cabinet", Vector3(-10.6, 0, 13.9), PI, 1.1, Vector3(1.2, 1.9, .6)); _prop("office/worn_metal_rack", Vector3(-9.0, 0, 13.9), PI, 1.1, Vector3(1, 2, .7)); _prop("rural_faca/metal_tool_chest", Vector3(-7.6, 0, 13.9), PI, 1.2, Vector3(.9, .8, .6)); _prop("rural_faca/ladder_sectioned_01", Vector3(-6.3, 0, 14.15), PI, 1.2); _prop("office/tool_cart", Vector3(-11.4, 0, 9.4), .5, 1.0, Vector3(1.2, 1, .8)); _prop("city/potted_plant_01", Vector3(-15.3, 0, 13.4), 0.0, 1.0)
+	for i in 4: _prop("office/plastic_monobloc_chair_01", Vector3(-12.6 + i * .9, 0, 8.0 + (i % 2) * .5), 2.6 + i * .4, 1.0, Vector3(.6, .8, .6))
+	for q in [[Vector3(9.0, 0, -11.9), 0.0], [Vector3(11.2, 0, -11.9), 0.0]]: _prop("office/metal_office_desk", q[0], q[1], 1.0, Vector3(2, .8, .95)); _prop("office/classic_laptop", q[0] + Vector3(-.4, .79, 0), .2); _prop("office/desk_lamp_arm_01", q[0] + Vector3(.75, .79, -.2), -.5); _prop("office/office_notepads", q[0] + Vector3(.2, .79, .2), .3, .5)
+	_prop("office/vintage_radio_transceiver", Vector3(11.8, .79, -12.0), -.2); _prop("office/steel_frame_shelves_03", Vector3(14.6, 0, -13.2), 0.0, 1.0, Vector3(2.3, 2.3, .8)); _prop("office/worn_metal_rack", Vector3(15.8, 0, 1.2), -PI * .5, 1.1, Vector3(.7, 2, 1)); _prop("rural_faca/drill_press_01", Vector3(15.6, 0, 2.6), -PI * .5, 1.2, Vector3(.6, 1.1, .5))
 	for i in 3: _station(Vector3(-7.6 + i * 2.5, 0, 6.6), i)
-	_door()
+	_door(); kit.commit(self)
 	# estandarte de tela
 	g("metal").tube(Vector3(7.25, 7.3, -11.42), Vector3(7.25, 7.3, -11.0), .03, .03, 6); g("metal").tube(Vector3(6.3, 7.3, -11.1), Vector3(8.2, 7.3, -11.1), .035, .035, 6)
 	var an := Node3D.new(); an.name = "BannerAnchor"; an.position = Vector3(7.25, 7.28, -11.1); add_child(an); banner = NxCloth.new(); banner.name = "BannerCloth"; add_child(banner); banner.wind = Vector3(.25, 0, .55); banner.gust = 1.0; banner.iterations = 5
@@ -129,7 +145,7 @@ func _office_chair() -> Node3D:
 	var cm := NxMats.pbr("fabric", .5, Color("3a4448"), .95).duplicate() as StandardMaterial3D; cm.normal_scale = .18; f.commit(c, cm, "Cushion"); m.commit(c, NxMats.pbr("metal", 1.0, Color("a4adb0"), .5), "Steel"); var b := StandardMaterial3D.new(); b.albedo_color = Color("121516"); b.roughness = .5; sm.commit(c, b, "Rubber"); return c
 
 func _door() -> void: # salida a la calle: marco, hoja abatible con barra y luz de estado
-	var x := 3.0; var z := 14.24; g("metal").box(Vector3(x - .58, 1.12, z), Vector3(.12, 2.24, .22), Color.WHITE, 2.0); g("metal").box(Vector3(x + .58, 1.12, z), Vector3(.12, 2.24, .22), Color.WHITE, 2.0); g("metal").box(Vector3(x, 2.30, z), Vector3(1.28, .14, .22), Color.WHITE, 2.0, 0, true); g("void").box(Vector3(x, 1.1, z + .09), Vector3(1.04, 2.2, .02)); g("cyan").box(Vector3(x, 2.46, z - .08), Vector3(.5, .03, .03)); _light(Vector3(x, 2.35, z - .5), Color("a6e9e2"), 1.3, 3.5, false, .6)
+	var x := exit.x; var z := exit.z; g("metal").box(Vector3(x - .58, 1.12, z), Vector3(.12, 2.24, .22), Color.WHITE, 2.0); g("metal").box(Vector3(x + .58, 1.12, z), Vector3(.12, 2.24, .22), Color.WHITE, 2.0); g("metal").box(Vector3(x, 2.30, z), Vector3(1.28, .14, .22), Color.WHITE, 2.0, 0, true); g("void").box(Vector3(x, 1.1, z + .09), Vector3(1.04, 2.2, .02)); g("cyan").box(Vector3(x, 2.46, z - .08), Vector3(.5, .03, .03)); _light(Vector3(x, 2.35, z - .5), Color("a6e9e2"), 1.3, 3.5, false, .6)
 	door = Node3D.new(); door.name = "Door"; door.position = Vector3(x - .51, 0, z - .02); add_child(door); var q := NxGeo.new(); q.box(Vector3(.51, 1.11, 0), Vector3(1.0, 2.2, .055), Color.WHITE, 2.0, 0, true); q.box(Vector3(.51, 1.62, -.032), Vector3(.7, .7, .012), Color.WHITE, 2.0); q.box(Vector3(.51, .5, -.032), Vector3(.7, .6, .012), Color.WHITE, 2.0); q.commit(door, NxMats.pbr("metal", 1.8, Color("6c5a45"), .8), "Leaf"); var h := NxGeo.new(); h.tube(Vector3(.90, 1.02, -.03), Vector3(.90, 1.02, -.085), .012, .012, 10); h.tube(Vector3(.92, 1.02, -.085), Vector3(.78, 1.02, -.085), .012, .010, 10); h.tube(Vector3(.90, 1.02, -.028), Vector3(.90, 1.02, -.036), .028, .028, 14); h.commit(door, NxMats.pbr("metal", 1.0, Color("d5dcde"), .35), "Handle")
 
 func _chair(p: Vector3, yaw: float) -> void:
@@ -138,8 +154,8 @@ func _chair(p: Vector3, yaw: float) -> void:
 
 func _mat(k: String) -> Material:
 	match k:
-		"concrete": return NxMats.pbr("concrete", 4.0, Color("8c9293"))
-		"metal": return NxMats.pbr("metal", 2.0, Color("7e898c"), .85)
+		"concrete": return NxMats.real("concrete/concrete_wall_008", 4.0, Color("aab0b0"))
+		"metal": return NxMats.real("metal/metal_plate", 2.0, Color("7e898c"), .85)
 		"crate": return NxMats.pbr("metal", 1.3, Color("39423f"), 1.1)
 		"wire": return NxMats.pbr("metal", 1.0, Color("101314"))
 		"tube": return NxMats.glow(Color("a8fff4"), 5.5)

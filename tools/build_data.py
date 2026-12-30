@@ -29,7 +29,7 @@ R.append(dict(id="facatativa", name="Facatativá", act="Prólogo", place="Sabana
     o("drive", "Conduce hasta el alto del norte", [1, 2.4, -286], r=12),
     o("tune", "Apunta la antena a Bogotá", [1, 3.4, -290], prop="antena", level=2),
     o("talk", "Responde la llamada", who="Abril Santacruz", lines=["No cuelgues. Llevo cuatro meses buscando ese disco.", "Soy Abril Santacruz. Lo que encontraste es el primer eslabón, no el último.", "Hace cuatro meses Bogotá falló cuarenta y siete minutos. La orden salió de tu repetidor.", "Hay un cuartel bajo los cerros. Trae el disco y te doy una mesa."])],
-    ("Llave del canal", "El volumen abre con la llave de Julia Moncada, Operadora 00. La primera orden de aquella noche salió de Facatativá a las 23:12."), reward="Bogotá", flags=["cams_off"], contract="hot_paper")]))
+    ("Llave del canal", "El volumen abre con la llave de Julia Moncada, Operadora 00. La primera orden de aquella noche salió de Facatativá a las 23:12."), reward="Bogotá", contract="hot_paper")]))
 # ------------------------------------------------------------------ BOGOTÁ
 R.append(dict(id="bogota", name="Bogotá", act="Acto I", place="Centro, bajo los cerros. Ladrillo, oficinas y lluvia fría.", lonlat=[-74.072, 4.711], base="Cuartel subterráneo", base_at=[-1, 4.0, -38], lots=[[1, -2, "plaza"], [-1, -4, "parqueo"]],
  spec=dict(seed=47, hw=8.0, h=[15, 48], kit=[["apt", .55], ["fac", .45]], walls=["brick", "brick", "red_brick_03", "large_red_bricks", "concrete_wall_008"], tints=["ffffff", "e6d8cc", "d8c4b4", "c9cfd2"], photo=["Facade018B", "Facade020B", "Facade022B", "Facade024B", "Facade023B"], lit=.42, hor="655c55", top="141d29", fog="33404a", dens=.0034, vol=.012, rain=True, weather="lluvia", lamp="ffb066", hdri="urban_rain/cobblestone_street_night", temp=11, trees=["tree_small_02"], palms=False, colonial=0, ground="asphalt_02", walk="concrete_pavers_02", hour=23.2),
@@ -37,7 +37,7 @@ R.append(dict(id="bogota", name="Bogotá", act="Acto I", place="Centro, bajo los
   m("b1", "Bajo los cerros", "Abril espera en el cuartel, detrás de una polisombra que nadie mira dos veces.", [
     o("goto", "Cruza la avenida hasta la obra tapada", [-1, 2.6, -38], r=4),
     o("base", "Entra al cuartel"),
-    o("npc", "Habla con Abril", who="abril", scene="base"),
+    o("npc", "Habla con Abril", who="abril", scene="base", lines=["Llegaste con el disco y sin compañía. Bien.", "Moncada firmó un ejercicio contra catorce máquinas. Alguien lo corrió contra la ciudad entera.", "Siéntate en un equipo y móntalo. Quiero ver qué dice antes de creerle a nadie."]),
     o("trace", "Monta el disco en un equipo del cuartel", spot="equipo", scene="base", level=2)],
     ("Alcance ampliado", "La orden se firmó para catorce máquinas. Se ejecutó contra dieciséis millones: alguien borró un número."), contract="data_theft"),
   m("b2", "El piso que no figura", "Una fiduciaria pagó el alquiler de los nodos. Su conmutador está en la calle, detrás de cámaras privadas.", [
@@ -50,7 +50,7 @@ R.append(dict(id="bogota", name="Bogotá", act="Acto I", place="Centro, bajo los
     o("tailcar", "Sigue la camioneta sin pegarte ni perderla", model="car_minivan", meters=190),
     o("interact", "Revisa la caja que dejó en el parqueadero", [-1, 16, -222], prop="wooden_crate_01", anim="use_machine_01", time=2.5),
     o("base", "Vuelve al cuartel"),
-    o("npc", "Entrega la copia a Teo", who="teo", scene="base")],
+    o("npc", "Entrega la copia a Teo", who="teo", scene="base", lines=["Esto no es una copia de seguridad. Es una lista de entregas.", "Cada jueves, a Medellín. Firma una empresa de refrigeración que no vende neveras.", "Si vas, mira el consumo. El calor no se puede esconder."])],
     ("Guía de remisión", "La copia viaja a Medellín cada jueves. Quien firma el recibo usa las iniciales de una empresa de refrigeración."), reward="Medellín", contract="evidence_plant")]))
 # ------------------------------------------------------------------ MEDELLÍN
 R.append(dict(id="medellin", name="Medellín", act="Acto II", place="Las laderas, el viaducto y el cable. Miles de ventanas mirando al mismo valle.", lonlat=[-75.564, 6.244], base="Cuarto de máquinas", base_at=[-1, 4.0, -22], lots=[[1, -3, "nave"], [-1, -2, "plaza"]],

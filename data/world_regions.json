@@ -298,9 +298,7 @@
       "text": "El volumen abre con la llave de Julia Moncada, Operadora 00. La primera orden de aquella noche salió de Facatativá a las 23:12."
      },
      "reward": "Bogotá",
-     "flags": [
-      "cams_off"
-     ],
+     "flags": [],
      "contract": "hot_paper"
     }
    ]
@@ -413,7 +411,12 @@
        "kind": "npc",
        "text": "Habla con Abril",
        "who": "abril",
-       "scene": "base"
+       "scene": "base",
+       "lines": [
+        "Llegaste con el disco y sin compañía. Bien.",
+        "Moncada firmó un ejercicio contra catorce máquinas. Alguien lo corrió contra la ciudad entera.",
+        "Siéntate en un equipo y móntalo. Quiero ver qué dice antes de creerle a nadie."
+       ]
       },
       {
        "kind": "trace",
@@ -554,7 +557,12 @@
        "kind": "npc",
        "text": "Entrega la copia a Teo",
        "who": "teo",
-       "scene": "base"
+       "scene": "base",
+       "lines": [
+        "Esto no es una copia de seguridad. Es una lista de entregas.",
+        "Cada jueves, a Medellín. Firma una empresa de refrigeración que no vende neveras.",
+        "Si vas, mira el consumo. El calor no se puede esconder."
+       ]
       }
      ],
      "evidence": {
