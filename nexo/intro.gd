@@ -171,7 +171,7 @@ func _text() -> void:
 
 func _input(e: InputEvent) -> void:
 	if _leaving or t < .6: return
-	if (e is InputEventKey and e.pressed and e.physical_keycode in [KEY_SPACE, KEY_ESCAPE, KEY_ENTER]) or (e is InputEventMouseButton and e.pressed) or (e is InputEventJoypadButton and e.pressed): _leave()
+	if (e is InputEventKey and e.pressed and e.physical_keycode in [KEY_SPACE, KEY_ESCAPE, KEY_ENTER]) or (e is InputEventJoypadButton and e.pressed): _leave()
 
 func _leave() -> void:
-	_leaving = true; Story.intro_seen = true; Story.save_settings(); RenderingServer.global_shader_parameter_set("nx_power", Vector4.ONE); Story.go("menu")
+	_leaving = true; Story.intro_seen = true; Story.save_settings(); RenderingServer.global_shader_parameter_set("nx_power", Vector4.ONE); var to := Story.after_intro; Story.after_intro = "menu"; Story.go(to)

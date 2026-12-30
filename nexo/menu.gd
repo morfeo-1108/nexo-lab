@@ -59,7 +59,7 @@ func _new_btn(v: Control) -> void:
 	if not Campaign.started(): return
 	var b := NxUI.button(v, "Campaña nueva", func() -> void: pass, 20); b.pressed.connect(func() -> void:
 		if b.text == "Campaña nueva": b.text = "Borrar avance y empezar"; return
-		Campaign.reset(); Story.city = "base_facatativa"; Story.hour = float(NxCity.CITIES.facatativa.hour); _to("world"))
+		Campaign.reset(); NxContratos.act = ""; Story.city = "base_facatativa"; Story.hour = float(NxCity.CITIES.facatativa.hour); Story.after_intro = "world"; _to("intro"))
 
 func _archive() -> void:
 	archive = Control.new(); archive.set_anchors_preset(Control.PRESET_FULL_RECT); archive.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(archive); _shade(archive, 1180, .78); var a := Story.label(archive, "Archivo", 34, Color("eef4f3"), "Sora"); a.position = Vector2(56, 34)
