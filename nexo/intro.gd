@@ -80,7 +80,7 @@ func _ui() -> void:
 	_doc(root); _logo(root)
 	line = Story.label(root, "", 27, Color("eef4f3")); line.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); line.offset_top = -128; line.offset_bottom = -52; line.offset_left = 140; line.offset_right = -140; line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; line.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .8)); line.add_theme_constant_override("shadow_offset_y", 2); line.add_theme_constant_override("shadow_outline_size", 6)
 	tag = Story.label(root, "", 21, Color("eef4f3"), "jetbrains-mono-latin-700-normal"); tag.position = Vector2(76, 60); tag.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .8)); tag.add_theme_constant_override("shadow_outline_size", 6); tag_bar = ColorRect.new(); tag_bar.color = Story.CYAN; tag_bar.position = Vector2(56, 58); tag_bar.size = Vector2(5, 32); root.add_child(tag_bar)
-	skip = Story.label(root, "Espacio para saltar", 15, Color("b8c6c9")); skip.set_anchors_preset(Control.PRESET_TOP_RIGHT); skip.offset_left = -260; skip.offset_right = -40; skip.offset_top = 40; skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	skip = Story.label(root, "Mantén Espacio para saltar", 15, Color("b8c6c9")); skip.set_anchors_preset(Control.PRESET_TOP_RIGHT); skip.offset_left = -260; skip.offset_right = -40; skip.offset_top = 40; skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 func _doc(root: Control) -> void: # registro de la noche: los tres primeros renglones están vacíos
 	doc = Control.new(); doc.set_anchors_preset(Control.PRESET_CENTER); doc.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(doc); var h := Story.label(doc, "NODO 0  /  GRABACIONES DE LA NOCHE", 21, Color("eef4f3"), "jetbrains-mono-latin-700-normal"); h.position = Vector2(-380, -262); var ln := ColorRect.new(); ln.color = Color(Story.CYAN, .35); ln.position = Vector2(-380, -220); ln.size = Vector2(760, 1); doc.add_child(ln)
@@ -99,6 +99,7 @@ func _once(k: String, at: float) -> bool:
 func _ease(x: float) -> float: return x * x * (3.0 - 2.0 * x)
 
 func _process(d: float) -> void:
+	_skip(d)
 	t += d
 	if t >= END and not _leaving: _leave()
 	_apply(d)
@@ -172,7 +173,14 @@ func _text() -> void:
 
 func _input(e: InputEvent) -> void:
 	if _leaving or t < .6: return
-	if (e is InputEventKey and e.pressed and e.physical_keycode in [KEY_SPACE, KEY_ESCAPE, KEY_ENTER]) or (e is InputEventJoypadButton and e.pressed): _leave()
+	if e is InputEventJoypadButton and e.pressed: _leave()
+
+## Se salta manteniendo la tecla un segundo: un toque suelto no lo corta.
+var _hold := 0.0
+func _skip(d: float) -> void:
+	if _leaving or t < .6: return
+	_hold = _hold + d if Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_ESCAPE) else 0.0
+	if _hold > 1.0: _leave()
 
 func _leave() -> void:
 	_leaving = true; Story.intro_seen = true; Story.save_settings(); RenderingServer.global_shader_parameter_set("nx_power", Vector4.ONE); var to := Story.after_intro; Story.after_intro = "menu"; Story.go(to)

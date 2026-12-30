@@ -33,7 +33,7 @@ func _enter_tree() -> void:
 	for a in OS.get_cmdline_user_args(): if a.begins_with("hour="): hour = float(a.substr(5))
 
 func save_settings() -> void:
-	var cfg := ConfigFile.new(); cfg.set_value("video", "quality", quality); cfg.set_value("video", "auto", auto_res); cfg.set_value("video", "gpu", tuned); cfg.set_value("story", "intro_ver", INTRO if intro_seen else ""); cfg.set_value("play", "sens", sens); cfg.set_value("play", "cam", cam_dist); cfg.set_value("play", "voces", NxVoz.volume); cfg.set_value("video", "blur", blur); cfg.set_value("video", "dof", dof); cfg.set_value("video", "scale", scale3d); cfg.save(SETTINGS)
+	var cfg := ConfigFile.new(); cfg.set_value("video", "quality", quality); cfg.set_value("video", "auto", auto_res); cfg.set_value("video", "gpu", tuned); cfg.set_value("story", "intro_ver", INTRO if intro_seen else ""); cfg.set_value("play", "sens", sens); cfg.set_value("play", "cam", cam_dist); cfg.set_value("play", "voces", NxVoz.volume); cfg.set_value("video", "blur", blur); cfg.set_value("video", "dof", dof); cfg.set_value("video", "scale", NxRitmo.chosen if NxRitmo.chosen > 0.0 else scale3d); cfg.save(SETTINGS)
 
 ## Primera vez en esta tarjeta: parte de una calidad prudente. «Ajustar a mi PC» la mide de verdad.
 func _guess() -> void:

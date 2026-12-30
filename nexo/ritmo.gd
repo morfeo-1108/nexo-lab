@@ -4,7 +4,9 @@ extends Node
 
 const LOW := 34.0
 const HIGH := 57.0
-var top := 1.0 ## la que eligió el jugador
+static var chosen := 0.0 ## la que se guarda en ajustes mientras la automática trabaja
+var top := 1.0: ## la que eligió el jugador
+	set(v): top = v; chosen = v
 var _t := -4.0 ## deja pasar la carga
 var _n := 0
 var _cool := 0.0
@@ -13,7 +15,7 @@ var _good := 0
 
 func _ready() -> void: top = Story.scale3d; process_mode = Node.PROCESS_MODE_PAUSABLE
 
-func _exit_tree() -> void: Story.scale3d = top
+func _exit_tree() -> void: Story.scale3d = top; chosen = 0.0
 
 func _process(d: float) -> void:
 	_t += d; _log += d; _cool -= d
