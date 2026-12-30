@@ -88,3 +88,6 @@ func s_hq() -> void:
 func s_bogota() -> void:
 	await s_calle(); await s_trafico()
 
+
+func s_alta() -> void: # calidad alta: SDFGI, MSAA y desenfoque activos
+	Story.cam_dist = 2.8; await wait(.5); await shot("calidad_alta_" + _arg("city"), 8)
