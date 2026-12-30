@@ -49,9 +49,11 @@ var env_faca: Environment
 
 func _ready() -> void:
 	cam = Camera3D.new(); cam.far = 4200; cam.near = .08; add_child(cam); cam.position = SHOTS[0][1]; cam.current = true
-	faca = NxCity.make("facatativa") as NxFaca; faca.pins = [Vector3(-13, 0, -286), Vector3(36, 0, -153), Vector3(-60, 0, -236)]; add_child(faca); faca.prepare(cam.position, faca.radius); city = faca; hq = NxBase.new("facatativa"); hq.position = HQ; add_child(hq); hq.visible = false
+	faca = NxCity.make("facatativa") as NxFaca; faca.pins = [Vector3(-13, 0, -286), Vector3(36, 0, -153), Vector3(-60, 0, -236)]; add_child(faca); faca.prepare(cam.position, faca.radius); city = faca; 
+	if not ("sin_base" in OS.get_cmdline_user_args()): hq = NxBase.new("facatativa"); hq.position = HQ; add_child(hq); hq.visible = false # la bandera solo sirve para capturas con poca memoria
 	op = NxHuman.new(); op.idle = "idle_neutral_01"; add_child(op); dog = NxDog.new(1, .86); add_child(dog); dog.visible = false
-	refl = NxPlanarReflector.new(); add_child(refl); refl.add_material(faca.ground); refl.add_material(hq.ground)
+	refl = NxPlanarReflector.new(); add_child(refl); refl.add_material(faca.ground); 
+	if hq: refl.add_material(hq.ground)
 	env_hq = NxEnv.hq(); env_hq.volumetric_fog_density = .012; env_hq.ambient_light_energy = .42; env_faca = NxEnv.city(faca.spec); we = WorldEnvironment.new(); we.environment = env_faca; add_child(we)
 	atm = NxAtmosphere.new(); atm.setup(faca, env_faca, refl, "nublado", 6.25); atm.auto_weather = false; atm.time_scale = 0.0; add_child(atm); Story.apply_quality(env_hq, null, null); Story.apply_quality(env_faca, refl, atm.rain)
 	var gm := MeshInstance3D.new(); var gq := QuadMesh.new(); gq.size = Vector2(2700, 560); gm.mesh = gq; gm.position = Vector3(260, 215, 3050); gm.rotation.y = PI; glow = ShaderMaterial.new(); glow.shader = load("res://shaders/resplandor.gdshader"); gm.material_override = glow; gm.name = "Bogota"; gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(gm)
@@ -119,11 +121,12 @@ func _apply(d: float) -> void:
 	hum.volume_db = lerpf(hum.volume_db, -14.0 if i >= 5 else -60.0, minf(d * 3, 1))
 
 func _enter(i: int) -> void:
-	var inside := i >= 5; var e := env_hq if inside else env_faca; we.environment = e; refl.set_env(e); hq.visible = inside; faca.visible = not inside; atm.set_process(not inside); refl.camera.current = true
+	var inside := i >= 5; var e := env_hq if inside else env_faca; we.environment = e; refl.set_env(e); if hq: hq.visible = inside
+	faca.visible = not inside; atm.set_process(not inside); refl.camera.current = true
 	if SKY.has(i): atm.hour = SKY[i][0]; atm.weather = SKY[i][1]; atm.now = (NxAtmosphere.WEATHER[SKY[i][1]] as Dictionary).duplicate(); atm.now.fog = SKY[i][2]; atm.now.rain = 0.0; atm.weather_lock = true; atm._apply()
 	if inside: RenderingServer.global_shader_parameter_set("nx_wet", .04); RenderingServer.global_shader_parameter_set("nx_power", Vector4.ONE)
 	match i:
-		2: op.position = Vector3(29.6, .18, -153.6); op.rotation.y = -PI * .5; op.speed = 1.4; _recoat(op); dog.position = Vector3(27.6, .16, -154.0); dog.rotation.y = -PI * .5; dog.to_mode("paso"); dog.speed = 1.4
+		2: op.position = Vector3(29.6, .18, -153.6); op.rotation.y = -PI * .5; op.speed = 1.4; _recoat(op); dog.position = Vector3(31.4, .05, -151.9); dog.rotation.y = -PI * .5; dog.to_mode("paso"); dog.speed = 1.4
 		5: op.stop_act(); op.position = HQ + Vector3(-3.8, 0, -3.15); op.rotation.y = 0.0; op.speed = 0; _recoat(op); op.act("work_table", 0.0, 60.0)
 	op.visible = i in [2, 5, 6]; dog.visible = i == 2; glow.set_shader_parameter("gain", 1.0 if i == 1 else 0.0)
 
