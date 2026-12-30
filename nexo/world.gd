@@ -62,7 +62,7 @@ static func base_of(c: String) -> String: return "hq" if c == "bogota" else "bas
 func _ready() -> void:
 	id = Story.city; refl = NxPlanarReflector.new(); add_child(refl); pl = NxPlayer.new(); pl.set_meta("w", self)
 	if hq_like():
-		hq = NxHQ.new(true) if id == "hq" else NxBase.new(city_of(id), true); add_child(hq); refl.add_material(hq.ground); env = NxEnv.hq(); RenderingServer.global_shader_parameter_set("nx_wet", .25 if id == "hq" else .04); RenderingServer.global_shader_parameter_set("nx_power", Vector4.ONE); add_child(pl); pl.position = hq.exit + Vector3(0, .05, -1.6); pl.yaw = 0.0; _hq()
+		hq = NxHQ.new(true) if id == "hq" else NxBase.new(city_of(id), true); add_child(hq); refl.add_material(hq.ground); env = NxEnv.hq(); RenderingServer.global_shader_parameter_set("nx_wet", .25 if id == "hq" else .04); RenderingServer.global_shader_parameter_set("nx_power", Vector4.ONE); add_child(pl); pl.position = hq.exit + Vector3(0, .05, -2.6); pl.yaw = .22; pl.pitch = -.06; _door_block(); _hq()
 		if id != "hq": env.volumetric_fog_density = .012; env.ambient_light_energy = .42
 		var amb := AudioStreamPlayer.new(); var s: AudioStreamOggVorbis = load("res://audio/hq_hum.ogg"); s.loop = true; amb.stream = s; amb.volume_db = -14 if id == "hq" else -20; add_child(amb); amb.play()
 	else:
@@ -84,6 +84,10 @@ func spot(n: String) -> Vector3: return hq.stations[1].pos + Vector3(0, 0, -.2) 
 func halted() -> bool: return pause.visible or mapbox.visible or board != null or not _dlg.is_empty() or _mini != null or _choice != null
 
 func _thing(p: Vector3, r: float, t: String, cb: Callable) -> void: things.append({"pos": p, "r": r, "text": t, "cb": cb})
+
+## Colisión del vano de la puerta: sin ella la cámara atraviesa el muro al entrar.
+func _door_block() -> void:
+	var b := StaticBody3D.new(); b.name = "DoorBlock"; var c := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = Vector3(2.4, 3.2, .4); c.shape = x; b.position = hq.exit + Vector3(0, 1.6, .22); b.add_child(c); add_child(b)
 
 # --- cuartel ---------------------------------------------------------------
 func _hq() -> void:

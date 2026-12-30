@@ -90,4 +90,4 @@ func s_bogota() -> void:
 
 
 func s_alta() -> void: # calidad alta: SDFGI, MSAA y desenfoque activos
-	Story.cam_dist = 2.8; await wait(.5); await shot("calidad_alta_" + _arg("city"), 8)
+	await wait(.6); await shot(_arg("n", "arranque") + "_" + _arg("city"), 6); var h: PhysicsDirectSpaceState3D = w.get_viewport().world_3d.direct_space_state; var q := PhysicsRayQueryParameters3D.create(w.pl.global_position + Vector3(0, 1.5, 0), w.pl.cam.global_position, 1); q.exclude = [w.pl.get_rid()]; ok(h.intersect_ray(q).is_empty(), "la cámara de arranque queda dentro del espacio (%.1f m)" % w.pl.global_position.distance_to(w.pl.cam.global_position))
