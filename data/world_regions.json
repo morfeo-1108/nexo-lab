@@ -72,7 +72,7 @@
     "dens": 0.0016,
     "vol": 0.0062,
     "rain": false,
-    "weather": "niebla",
+    "weather": "nublado",
     "lamp": "ffb46a",
     "hdri": "altiplano_night/clarens_night_02",
     "temp": 8,

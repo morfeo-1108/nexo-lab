@@ -67,6 +67,7 @@ func _player(n: String, db: float, loop := false) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new(); var s: AudioStreamOggVorbis = load("res://audio/%s.ogg" % n); s.loop = loop; p.stream = s; p.volume_db = db; add_child(p); return p
 
 func _sound() -> void:
+	add_child(NxRitmo.new())
 	score = _player("intro_score", -4); score.play(); hum = _player("hq_hum", -60, true); hum.play()
 	for n in ["key", "step", "power_down"]: var p := _player(n, {"key": -8, "step": -14, "power_down": -9}[n]); p.name = "s_" + n; p.max_polyphony = 3
 

@@ -23,7 +23,7 @@ static func hq() -> Environment:
 static func _common(e: Environment) -> void:
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = 1.55; e.tonemap_white = 8.0
 	e.glow_enabled = true; e.glow_intensity = .62; e.glow_strength = 1.0; e.glow_bloom = .04; e.glow_hdr_threshold = 1.0; e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
-	e.adjustment_enabled = true; e.adjustment_contrast = 1.12; e.adjustment_saturation = 1.1; e.adjustment_color_correction = grade()
+	e.adjustment_enabled = true; e.adjustment_contrast = 1.2; e.adjustment_saturation = 1.22; e.adjustment_color_correction = grade()
 
 static var _lut: GradientTexture1D
 

@@ -57,7 +57,8 @@ func clock(minute: int) -> String: var t := 23 * 60 + 12 + minute; return "%02d:
 func reflect_scale() -> float: return [0.0, .4, .75][quality]
 
 func apply_quality(e: Environment, refl: NxPlanarReflector, rain: NxRain) -> void:
-	if quality == 0: e.volumetric_fog_enabled = false; e.ssao_enabled = false
+	if quality == 0: e.volumetric_fog_enabled = false; e.ssao_enabled = NxEnv.forward() and scale3d > .62
+	RenderingServer.environment_set_ssao_quality([RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, RenderingServer.ENV_SSAO_QUALITY_LOW, RenderingServer.ENV_SSAO_QUALITY_MEDIUM][quality], quality < 2, .5, 2, 50.0, 300.0)
 	if quality < 2: e.ssil_enabled = false; e.ssr_enabled = false
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][quality], true); RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][quality]); RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][quality]); get_viewport().positional_shadow_atlas_size = [1024, 2048, 4096][quality]
 	if refl: refl.set_env(e); refl.set_quality(reflect_scale())

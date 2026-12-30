@@ -4,8 +4,8 @@ extends Node3D
 
 const WEATHER := {
 	"despejado": {"cover": .18, "rain": 0.0, "fog": .5, "wet": .05, "sun": 1.0, "storm": 0.0},
-	"nublado": {"cover": .78, "rain": 0.0, "fog": .9, "wet": .2, "sun": .45, "storm": 0.0},
-	"niebla": {"cover": .9, "rain": 0.0, "fog": 4.2, "wet": .45, "sun": .3, "storm": 0.0},
+	"nublado": {"cover": .55, "rain": 0.0, "fog": .7, "wet": .15, "sun": .75, "storm": 0.0},
+	"niebla": {"cover": .75, "rain": 0.0, "fog": 2.3, "wet": .3, "sun": .55, "storm": 0.0},
 	"lluvia": {"cover": 1.0, "rain": .65, "fog": 1.3, "wet": 1.0, "sun": .22, "storm": 0.0},
 	"tormenta": {"cover": 1.0, "rain": 1.0, "fog": 1.7, "wet": 1.0, "sun": .12, "storm": 1.0}}
 const DAY_SECONDS := 1440.0
@@ -44,8 +44,20 @@ func clock() -> String: return "%02d:%02d" % [int(hour), int(fposmod(hour, 1.0) 
 
 func set_weather(w: String) -> void: weather = w; auto_weather = false
 
+## Presupuesto de luces: solo las lámparas más cercanas alumbran y, de ellas, unas pocas proyectan sombra.
+var _lt := 0.0
+func _budget(d: float) -> void:
+	_lt -= d
+	if _lt > 0.0 or night < .02 or not is_inside_tree(): return
+	_lt = .4; var cam := get_viewport().get_camera_3d(); if cam == null: return
+	var o := cam.global_position; var l: Array = []
+	for e in city.lamp_nodes: if is_instance_valid(e[0]) and city.mask[int(e[1])] > .01: l.append([(e[0] as Light3D).global_position.distance_squared_to(o), e[0]])
+	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0]); var lit: int = [16, 36, 96][Story.quality]; var sh: int = [1, 4, 12][Story.quality]
+	for i in l.size(): var li: Light3D = l[i][1]; li.visible = i < lit; if not li.has_meta("sh"): li.set_meta("sh", li.shadow_enabled)
+	for i in l.size(): var li: Light3D = l[i][1]; li.shadow_enabled = i < sh and bool(li.get_meta("sh"))
+
 func _process(d: float) -> void:
-	hour = fposmod(hour + d * time_scale * 24.0 / DAY_SECONDS, 24.0); var to: Dictionary = WEATHER[weather]
+	_budget(d); hour = fposmod(hour + d * time_scale * 24.0 / DAY_SECONDS, 24.0); var to: Dictionary = WEATHER[weather]
 	if not weather_lock: for k in to: now[k] = move_toward(now[k], to[k], d * (.05 if k == "wet" and to[k] < now[k] else .14) * (3.0 if k == "fog" else 1.0))
 	if auto_weather:
 		_next -= d
@@ -67,5 +79,5 @@ func _apply() -> void:
 	if env.volumetric_fog_enabled: env.volumetric_fog_density = float(sp.vol) * lerpf(float(sp.get("day_fog", .35)), 1.0, night) * float(now.fog); env.volumetric_fog_emission = hor; env.volumetric_fog_emission_energy = lerpf(.45, .2, night)
 	RenderingServer.global_shader_parameter_set("nx_wet", now.wet); city.ground.set_shader_parameter("rain", now.rain); city.ground.set_shader_parameter("base_reflect", lerpf(.18, .55, now.wet))
 	rain.visible = now.rain > .02; rain.drops.amount_ratio = clampf(now.rain, .05, 1.0); rain.splashes.amount_ratio = clampf(now.rain, .05, 1.0); rain_snd.volume_db = linear_to_db(clampf(float(now.rain) * .3, .0005, 1.0))
-	bolt.visible = _bolt > .02; bolt.light_energy = _bolt * 2.0; var pw := snappedf(maxf(night, clampf((float(now.fog) - 2.0) * .3, 0, .6)), .05); city.set_power(Vector4(pw, pw, pw, pw))
+	bolt.visible = _bolt > .02; bolt.light_energy = _bolt * 2.0; var pw := snappedf(night, .05); city.set_power(Vector4(pw, pw, pw, pw))
 	if refl and refl.reflect_env: var q := refl.reflect_env; q.ambient_light_color = env.ambient_light_color; q.ambient_light_energy = env.ambient_light_energy; q.fog_light_color = env.fog_light_color; q.fog_light_energy = env.fog_light_energy; q.fog_density = env.fog_density

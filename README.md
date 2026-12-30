@@ -15,9 +15,9 @@ Esa noche es el hilo que une seis ciudades, pero no es el único caso. Una leche
    No uses el botón verde **Code**: ese baja el proyecto para editar, no el juego.
 3. Abre `NEXO_LAB.exe`.
 
-`NEXO_LAB.exe` y `NEXO_LAB_texturas.pck` deben quedar en la misma carpeta. El juego no tiene firma digital: si Windows muestra una advertencia, entra en **Más información** y luego en **Ejecutar de todas formas**.
+`NEXO_LAB.exe`, `NEXO_LAB_modelos.pck` y `NEXO_LAB_texturas.pck` deben quedar en la misma carpeta. El juego no tiene firma digital: si Windows muestra una advertencia, entra en **Más información** y luego en **Ejecutar de todas formas**.
 
-**Requisitos:** Windows 10 u 11 de 64 bits y una tarjeta gráfica con Vulkan. Si va lento, pulsa Esc y baja la calidad gráfica.
+**Requisitos:** Windows 10 u 11 de 64 bits y una tarjeta gráfica con Vulkan. Si va lento, entra en **Ajustar a mi PC** en el menú principal.
 
 ### Controles
 
