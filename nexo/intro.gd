@@ -125,7 +125,7 @@ func _enter(i: int) -> void:
 	if SKY.has(i): atm.hour = SKY[i][0]; atm.weather = SKY[i][1]; atm.now = (NxAtmosphere.WEATHER[SKY[i][1]] as Dictionary).duplicate(); atm.now.fog = SKY[i][2]; atm.now.rain = 0.0; atm.weather_lock = true; atm._apply()
 	if inside: RenderingServer.global_shader_parameter_set("nx_wet", .04); RenderingServer.global_shader_parameter_set("nx_power", Vector4.ONE)
 	match i:
-		2: op.position = Vector3(29.6, .18, -153.6); op.rotation.y = -PI * .5; op.speed = 1.4; _recoat(op); dog.position = Vector3(31.4, .05, -151.9); dog.rotation.y = -PI * .5; dog.to_mode("paso"); dog.speed = 1.4
+		2: op.position = Vector3(29.6, .18, -153.6); op.rotation.y = -PI * .5; op.speed = 1.4; _recoat(op); dog.position = Vector3(30.5, .02, -154.75); dog.rotation.y = -PI * .5; dog.to_mode("paso"); dog.speed = 1.4
 		5: op.stop_act(); op.position = HQ + Vector3(-3.8, 0, -3.15); op.rotation.y = 0.0; op.speed = 0; _recoat(op); op.act("work_table", 0.0, 60.0)
 	op.visible = i in [2, 5, 6]; dog.visible = i == 2; glow.set_shader_parameter("gain", 1.0 if i == 1 else 0.0)
 
