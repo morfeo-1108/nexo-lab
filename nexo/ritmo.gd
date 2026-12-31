@@ -14,6 +14,12 @@ var _log := 0.0
 var _good := 0
 var _prev: Array = [] ## [fps, escala] antes de bajar: si no mejora, el límite es el procesador y se devuelve
 var _floor := .5
+static var _shots := 0
+static var _see := -1 ## con la palabra «mirar» en medir.txt guarda un cuadro cada 20 s en user://medicion, sin interrumpir el juego
+func _look() -> void:
+	if _see < 0: _see = 1 if FileAccess.file_exists(NxAjuste.note()) and FileAccess.get_file_as_string(NxAjuste.note()).contains("mirar") else 0
+	if _see == 0 or _shots >= 12: return
+	_shots += 1; DirAccess.make_dir_recursive_absolute("user://medicion"); get_viewport().get_texture().get_image().save_jpg("user://medicion/juego_%02d.jpg" % _shots, .85)
 
 func _ready() -> void: RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true); top = Story.scale3d; process_mode = Node.PROCESS_MODE_PAUSABLE
 
@@ -26,7 +32,7 @@ func _process(d: float) -> void:
 	if _t < 2.0: return
 	var fps := _n / _t; _t = 0.0; _n = 0
 	if _log > 20.0:
-		_log = 0.0; _floor = maxf(.5, _floor - .1); print("ritmo %.0f fps, dibujos %d, CPU %.1f ms, calidad %d, escala %.2f, video %d MB, cuadro GPU %.1f ms" % [fps, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Story.quality, Story.scale3d, int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0), RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())])
+		_log = 0.0; _look(); _floor = maxf(.5, _floor - .1); print("ritmo %.0f fps, dibujos %d, CPU %.1f ms, calidad %d, escala %.2f, video %d MB, cuadro GPU %.1f ms" % [fps, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Story.quality, Story.scale3d, int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0), RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())])
 	if not Story.auto_res or _cool > 0.0 or get_viewport().disable_3d: return
 	if not _prev.is_empty():
 		var gain := fps / maxf(1.0, float(_prev[0])); var was: float = _prev[1]; _prev = []
