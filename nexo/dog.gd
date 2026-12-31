@@ -27,6 +27,8 @@ static func _load() -> void:
 
 func _init(coat := 0, size := 1.0) -> void: _load(); name = "Perro"; mesh = _m; material_override = _mt; scale = Vector3.ONE * size; set_instance_shader_parameter("coat", COATS[coat % COATS.size()])
 
+func _ready() -> void: add_child(NxHuman.contact(Vector3(.5, .4, 1.15)))
+
 func to_mode(m: String) -> void: if m != mode: _old = mode; _q = _p; mode = m; _p = 0.0; _k = 0.0
 
 func _fr(m: String, p: float, w: float) -> Vector4: var c: Array = cyc[m]; var n := int(c[1]); var f := fposmod(p, 1.0) * n; return Vector4(float(c[0]) + float(int(f) % n), float(c[0]) + float((int(f) + 1) % n), f - floorf(f), w)

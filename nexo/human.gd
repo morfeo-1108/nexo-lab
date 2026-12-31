@@ -52,6 +52,13 @@ func _ready() -> void:
 	if not _libs.has(sx): _libs[sx] = load("res://chars/anim_%s.res" % sx)
 	lib = _libs[sx]; var ap := AnimationPlayer.new(); ap.name = "Anim"; rig.add_child(ap); ap.root_node = NodePath(".."); ap.add_animation_library("a", lib); _tree(ap)
 	if umbrella: _umbrella()
+	add_child(contact(Vector3(.78, .5, .78)))
+
+## Oscurecimiento del suelo bajo los pies: sin él la figura parece flotar en la penumbra.
+static var _ct: GradientTexture2D
+static func contact(size: Vector3) -> Decal:
+	if _ct == null: var g := Gradient.new(); g.set_color(0, Color(0, 0, 0, .72)); g.set_color(1, Color(0, 0, 0, 0)); g.add_point(.45, Color(0, 0, 0, .34)); _ct = GradientTexture2D.new(); _ct.gradient = g; _ct.fill = GradientTexture2D.FILL_RADIAL; _ct.fill_from = Vector2(.5, .5); _ct.fill_to = Vector2(.5, 0); _ct.width = 64; _ct.height = 64
+	var d := Decal.new(); d.name = "Contacto"; d.texture_albedo = _ct; d.size = size; d.position.y = .04; d.upper_fade = .8; d.lower_fade = .8; d.normal_fade = .4; d.distance_fade_enabled = true; d.distance_fade_begin = 22.0; d.distance_fade_length = 8.0; return d
 
 func _an(n: String) -> AnimationNodeAnimation: var a := AnimationNodeAnimation.new(); a.animation = "a/" + n; return a
 

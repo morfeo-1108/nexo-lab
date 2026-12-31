@@ -176,6 +176,10 @@ func _exit_tree() -> void:
 
 func set_power(v: Vector4) -> void: super(v); _v = v * mask; for k in cells: (cells[k] as NxFacaCell).set_power(_v)
 
+func lamps() -> Array:
+	var o: Array = lamp_nodes.duplicate(); for k in cells: o += (cells[k] as NxFacaCell).lamp_nodes
+	return o
+
 ## Recorridos de andén de los sectores cargados.
 func walks() -> Array:
 	var o: Array = []; for k in cells: o += (cells[k] as NxFacaCell).paths
@@ -277,15 +281,15 @@ func _mat(k: String) -> Material:
 		"grass": return NxMats.real("tropical_ground/leafy_grass", 3.4, Color("8fb06a"), 1.0)
 		"patio": return NxMats.real("concrete/concrete_floor_worn_001", 3.4, Color("a39c90"), 1.0)
 		"water": var a := StandardMaterial3D.new(); a.albedo_color = Color("16241f"); a.roughness = .06; a.metallic_specular = .8; return a
-		"w_plaster": return NxMats.real("plaster/painted_plaster_wall", 3.2, Color(1.08, 1.08, 1.08), .95, true)
-		"w_stucco": return NxMats.real("plaster/white_stucco", 2.8, Color(1.1, 1.08, 1.02), .95, true)
-		"w_brick": return NxMats.real("brick/brick_wall_006", 2.7, Color(1.0, .97, .92), .95, true)
-		"w_dirty": return NxMats.real("plaster/plastered_wall_02", 3.4, Color.WHITE, .95, true)
+		"w_plaster": return NxMats.muro("plaster/painted_plaster_wall", 3.2, Color(1.08, 1.08, 1.08), 1.0)
+		"w_stucco": return NxMats.muro("plaster/white_stucco", 2.8, Color(1.1, 1.08, 1.02), 0.8)
+		"w_brick": return NxMats.muro("brick/brick_wall_006", 2.7, Color(1.0, .97, .92), 0.7)
+		"w_dirty": return NxMats.muro("plaster/plastered_wall_02", 3.4, Color.WHITE, 1.2)
 		"zinc": return NxMats.real("metal/corrugated_iron_02", 2.2, Color("b4b6b4"), .9, true)
-		"ashlar": return NxMats.real("stone/large_sandstone_blocks_01", 2.6, Color(1.25, 1.12, 1.02), .95, true)
-		"trimstone": return NxMats.real("concrete/concrete_wall_008", 2.6, Color(1.26, 1.1, 1.0), .95, true)
+		"ashlar": return NxMats.muro("stone/large_sandstone_blocks_01", 2.6, Color(1.25, 1.12, 1.02), 0.6)
+		"trimstone": return NxMats.muro("concrete/concrete_wall_008", 2.6, Color(1.26, 1.1, 1.0), 0.6)
 		"plaza": return NxMats.real("sidewalk/concrete_pavers_02", 3.2, Color(1.02, 1.04, 1.08), .9)
-		"soffit": return NxMats.real("concrete/concrete_wall_008", 3.0, Color("d6d3ca"), .95, true)
+		"soffit": return NxMats.muro("concrete/concrete_wall_008", 3.0, Color("d6d3ca"), 0.7)
 		"slab": return NxMats.real("concrete/concrete_floor_worn_001", 3.0, Color("c9c4ba"), 1.0)
 		"rail": return NxMats.real("metal/rusty_metal_02", 1.2, Color("8d7a6c"), .6)
 		"ballast": return NxMats.real("tropical_ground/brown_mud_leaves_01", 1.3, Color("9b968f"), 1.0)

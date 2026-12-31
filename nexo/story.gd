@@ -37,11 +37,11 @@ func save_settings() -> void:
 
 ## Primera vez en esta tarjeta: parte de una calidad prudente. «Ajustar a mi PC» la mide de verdad.
 func _guess() -> void:
-	var g := RenderingServer.get_video_adapter_name()
-	if g == "" or tuned == g or DisplayServer.get_name() == "headless" or RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_CPU: return
+	var g := RenderingServer.get_video_adapter_name() + " r2" # r2: el dibujado nuevo permite más calidad
+	if RenderingServer.get_video_adapter_name() == "" or tuned == g or DisplayServer.get_name() == "headless" or RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_CPU: return
 	tuned = g; var weak := RegEx.create_from_string("(?i)\\bMX ?\\d|GT ?\\d|9[1-6]0M|GTX ?(9[56]0|10[35]0)|UHD|Iris|HD Graphics|Vega|Radeon\\(TM\\) Graphics").search(g) != null
 	if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU: quality = 0; scale3d = .6
-	elif weak: quality = 0; scale3d = .8
+	elif weak: quality = 1; scale3d = .8
 
 func completed() -> Array:
 	var cfg := ConfigFile.new()
@@ -54,21 +54,21 @@ func trust() -> int:
 ## Hora de la noche para un minuto de la cadena (0 = 23:12).
 func clock(minute: int) -> String: var t := 23 * 60 + 12 + minute; return "%02d:%02d" % [t / 60, t % 60]
 
-func reflect_scale() -> float: return [0.0, .4, .75][quality]
+func reflect_scale() -> float: return [0.0, 0.0, .6][quality] # en media, el piso refleja con SSR: el reflejo planar dibuja la ciudad dos veces
 
 func apply_quality(e: Environment, refl: NxPlanarReflector, rain: NxRain) -> void:
 	if quality == 0: e.volumetric_fog_enabled = false; e.ssao_enabled = NxEnv.forward() and scale3d > .62
 	RenderingServer.environment_set_ssao_quality([RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, RenderingServer.ENV_SSAO_QUALITY_LOW, RenderingServer.ENV_SSAO_QUALITY_MEDIUM][quality], quality < 2, .5, 2, 50.0, 300.0)
-	if quality < 2: e.ssil_enabled = false; e.ssr_enabled = false
-	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][quality], true); RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][quality]); RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][quality]); get_viewport().positional_shadow_atlas_size = [1024, 2048, 4096][quality]
+	if quality < 2: e.ssil_enabled = false; e.ssr_enabled = quality == 1 and NxEnv.forward() and e.background_mode == Environment.BG_SKY; e.ssr_max_steps = 24
+	RenderingServer.directional_shadow_atlas_set_size([2048, 3072, 4096][quality], true); RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][quality]); RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][quality]); get_viewport().positional_shadow_atlas_size = [1024, 2048, 4096][quality]
 	if refl: refl.set_env(e); refl.set_quality(reflect_scale())
 	if rain and quality == 0: rain.drops.amount_ratio = .45
 	if e.background_mode == Environment.BG_SKY and NxEnv.forward(): e.sdfgi_enabled = quality == 2; e.sdfgi_use_occlusion = true; e.sdfgi_cascades = 4; e.sdfgi_min_cell_size = .4; e.sdfgi_energy = 1.0
-	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if "sin_msaa" in OS.get_cmdline_user_args() else (Viewport.SCREEN_SPACE_AA_FXAA if quality == 0 else Viewport.SCREEN_SPACE_AA_DISABLED)
-	apply_scale(); get_viewport().msaa_3d = Viewport.MSAA_DISABLED if "sin_msaa" in OS.get_cmdline_user_args() else [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][quality]
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if "sin_msaa" in OS.get_cmdline_user_args() else [Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA, Viewport.SCREEN_SPACE_AA_DISABLED][quality]
+	apply_scale(); get_viewport().msaa_3d = Viewport.MSAA_DISABLED if "sin_msaa" in OS.get_cmdline_user_args() else [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_4X][quality]
 
 ## Escalado temporal FSR 2 cuando la resolución interna baja de la nativa.
-func apply_scale() -> void: var v := get_viewport(); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if scale3d > .985 or not NxEnv.forward() else (Viewport.SCALING_3D_MODE_FSR if quality == 0 else Viewport.SCALING_3D_MODE_FSR2); v.scaling_3d_scale = scale3d
+func apply_scale() -> void: var v := get_viewport(); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if scale3d > .985 or not NxEnv.forward() else (Viewport.SCALING_3D_MODE_FSR if quality < 2 else Viewport.SCALING_3D_MODE_FSR2); v.scaling_3d_scale = scale3d
 
 func mission_name(id: String) -> String:
 	for m in NexoBoard.MISSIONS: if m.id == id: return m.name

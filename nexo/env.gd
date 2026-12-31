@@ -6,7 +6,7 @@ static func forward() -> bool: return RenderingServer.get_current_rendering_meth
 static func city(spec: Dictionary) -> Environment:
 	var e := Environment.new(); e.background_mode = Environment.BG_SKY; var sky := Sky.new(); var m := ShaderMaterial.new(); m.shader = load("res://shaders/sky.gdshader")
 	m.set_shader_parameter("top", Color(str(spec.top))); m.set_shader_parameter("hor", Color(str(spec.hor))); m.set_shader_parameter("cloud", Color(str(spec.hor))); if spec.has("hdri"): m.set_shader_parameter("hdri", load("res://assets/hdri/%s.hdr" % spec.hdri)); m.set_shader_parameter("hdri_gain", {"altiplano_night": 1.4, "urban_rain": .16, "coastal_night": 1.2}.get(str(spec.hdri).get_slice("/", 0), .5))
-	sky.sky_material = m; sky.radiance_size = Sky.RADIANCE_SIZE_256; sky.process_mode = Sky.PROCESS_MODE_QUALITY; e.sky = sky
+	sky.sky_material = m; sky.radiance_size = Sky.RADIANCE_SIZE_256; sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL; e.sky = sky # nunca QUALITY: recalcular el cielo entero cuesta medio cuadro
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(str(spec.fog)).lightened(.38); e.ambient_light_energy = .74; e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	_common(e); e.ssr_enabled = forward(); e.ssr_max_steps = 48; e.ssr_fade_in = .15; e.ssr_fade_out = 2.0; e.ssr_depth_tolerance = .3; e.fog_enabled = true; e.fog_light_color = Color(str(spec.hor)).lerp(Color(str(spec.fog)), .25); e.fog_light_energy = .5; e.fog_density = spec.dens; e.fog_sky_affect = .35; e.fog_aerial_perspective = .25; e.fog_height = 6.0; e.fog_height_density = .004
 	if forward():

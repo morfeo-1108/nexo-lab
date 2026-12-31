@@ -11,6 +11,7 @@ void vertex() {
 	int v = int(UV2.x + .5);
 	vec3 p = mix(at(v, fa.x, 0), at(v, fa.y, 0), fa.z); vec3 q = mix(at(v, fb.x, 0), at(v, fb.y, 0), fb.z); VERTEX = mix(p, q, fb.w);
 	vec3 n = mix(at(v, fa.x, frames), at(v, fa.y, frames), fa.z); vec3 m = mix(at(v, fb.x, frames), at(v, fb.y, frames), fb.z); NORMAL = normalize(mix(n, m, fb.w));
+	VERTEX.xz = -VERTEX.xz; NORMAL.xz = -NORMAL.xz; // la malla mira a +Z y el juego camina hacia -Z
 }
 void fragment() {
 	vec3 c = texture(fur, UV).rgb; float l = dot(c, vec3(.3, .59, .11));

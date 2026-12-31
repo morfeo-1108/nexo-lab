@@ -8,6 +8,7 @@ const VOZ := {"i01": 1.6, "i02": 8.0, "i03": 15.0, "i04": 21.4, "i05": 26.9, "i0
 const HITS := [26.0, 27.6, 29.2, 30.8] ## Bogotá se apaga por distritos
 var glow: ShaderMaterial
 var dog: NxDog
+var farol: OmniLight3D
 var atm: NxAtmosphere
 var t := 0.0
 var city: NxCity
@@ -58,6 +59,8 @@ func _ready() -> void:
 	atm = NxAtmosphere.new(); atm.setup(faca, env_faca, refl, "nublado", 6.25); atm.auto_weather = false; atm.time_scale = 0.0; add_child(atm); Story.apply_quality(env_hq, null, null); Story.apply_quality(env_faca, refl, atm.rain)
 	var gm := MeshInstance3D.new(); var gq := QuadMesh.new(); gq.size = Vector2(2700, 560); gm.mesh = gq; gm.position = Vector3(260, 215, 3050); gm.rotation.y = PI; glow = ShaderMaterial.new(); glow.shader = load("res://shaders/resplandor.gdshader"); gm.material_override = glow; gm.name = "Bogota"; gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(gm)
 	key_light = OmniLight3D.new(); key_light.light_color = Color("9fc6d8"); key_light.light_energy = 1.1; key_light.omni_range = 6.0; key_light.light_volumetric_fog_energy = 0; add_child(key_light)
+	var fl := NxKit.node("city/industrial_wall_lamp"); fl.position = Vector3(35.85, 2.75, -156.42); add_child(fl); for g in fl.find_children("*", "GeometryInstance3D", true, false) + ([fl] if fl is GeometryInstance3D else []): (g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	farol = OmniLight3D.new(); farol.position = fl.position + Vector3(0, -.05, .55); farol.light_color = Color("ffb066"); farol.light_energy = 4.2; farol.omni_range = 11.0; farol.omni_attenuation = 1.15; farol.shadow_enabled = true; farol.light_volumetric_fog_energy = 2.0; farol.visible = false; add_child(farol)
 	flash = DirectionalLight3D.new(); flash.light_color = Color("cfe0ff"); flash.light_energy = 0; flash.rotation_degrees = Vector3(-50, 70, 0); flash.visible = false; add_child(flash)
 	_sound(); _ui()
 	for a in OS.get_cmdline_user_args(): if a.begins_with("t="): t = float(a.substr(2)); score.seek(t) # salto para pruebas
@@ -122,12 +125,12 @@ func _apply(d: float) -> void:
 func _enter(i: int) -> void:
 	var inside := i >= 5; var e := env_hq if inside else env_faca; we.environment = e; refl.set_env(e); if hq: hq.visible = inside
 	faca.visible = not inside; atm.set_process(not inside); refl.camera.current = true
-	if SKY.has(i): atm.hour = SKY[i][0]; atm.weather = SKY[i][1]; atm.now = (NxAtmosphere.WEATHER[SKY[i][1]] as Dictionary).duplicate(); atm.now.fog = SKY[i][2]; atm.now.rain = 0.0; atm.weather_lock = true; atm._apply()
+	if SKY.has(i): atm.hour = SKY[i][0]; atm.weather = SKY[i][1]; atm.now = (NxAtmosphere.WEATHER[SKY[i][1]] as Dictionary).duplicate(); atm.now.fog = SKY[i][2]; atm.now.rain = 0.0; atm.now.wet = {1: .08, 2: .7}.get(i, .3); atm.weather_lock = true; atm._apply()
 	if inside: RenderingServer.global_shader_parameter_set("nx_wet", .04); RenderingServer.global_shader_parameter_set("nx_power", Vector4.ONE)
 	match i:
 		2: op.position = Vector3(29.6, .18, -153.6); op.rotation.y = -PI * .5; op.speed = 1.4; _recoat(op); dog.position = Vector3(30.5, .02, -154.75); dog.rotation.y = -PI * .5; dog.to_mode("paso"); dog.speed = 1.4
 		5: op.stop_act(); op.position = HQ + Vector3(-3.8, 0, -3.15); op.rotation.y = 0.0; op.speed = 0; _recoat(op); op.act("work_table", 0.0, 60.0)
-	op.visible = i in [2, 5, 6]; dog.visible = i == 2; glow.set_shader_parameter("gain", 1.0 if i == 1 else 0.0)
+	farol.visible = i == 2; op.visible = i in [2, 5, 6]; dog.visible = i == 2; glow.set_shader_parameter("gain", 1.0 if i == 1 else 0.0)
 
 func _recoat(o: NxHuman) -> void: o.force_update_transform(); o._sp = o.speed
 
@@ -145,7 +148,7 @@ func _actors(i: int, d: float) -> void:
 	if i == 2:
 		op.position.x += op.speed * d; dog.position.x += dog.speed * d; dog.step(d); var s := floorf(op.phase / PI); if s != _step_phase: _step_phase = s; _sfx("step")
 	match i:
-		2: key_light.position = op.position + Vector3(2.2, 2.3, 1.3); key_light.light_energy = 1.1
+		2: key_light.position = op.position + Vector3(2.2, 2.3, 1.3); key_light.light_energy = .6
 		5: key_light.position = op.position + Vector3(.8, 2.4, 1.6); key_light.light_energy = .5
 		6: key_light.position = op.position + Vector3(1.3, 2.2, 1.0); key_light.light_energy = .8
 		_: key_light.light_energy = 0

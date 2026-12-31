@@ -55,7 +55,7 @@ func _shot(n: String) -> void:
 ## Diagnóstico: cuánto cuesta cada parte en esta tarjeta. Se pide con «perfil» en medir.txt.
 func _profile() -> void:
 	lbl.add_theme_color_override("font_color", Color("f2b76b"))
-	for q in [0, 1]:
+	for q in [1, 0]:
 		_say("DIAGNÓSTICO, esto no es el juego. Cargando"); await _load(q); await _warm(); Story.scale3d = .77; Story.apply_scale()
 		for i in SPOTS.size():
 			_spot(i); await _wait(2.0); await _probe("q%d %s completo" % [q, SPOTS[i][0]], true)
@@ -99,7 +99,7 @@ func _go() -> void:
 	if w: w.queue_free(); w = null
 	DisplayServer.window_set_vsync_mode(vs); Story.city = keep[2]; Story.hour = keep[3]; Campaign.persist = keep[4]
 	if _stop or pick.is_empty(): Story.quality = keep[0]; Story.scale3d = keep[1]
-	else: Story.quality = pick[0]; Story.scale3d = pick[1]; Story.tuned = gpu; Story.save_settings(); print("AJUSTE elegido: calidad %d, escala %.2f, %.0f fps en el peor sitio" % pick)
+	else: Story.quality = pick[0]; Story.scale3d = pick[1]; Story.tuned = gpu + " r2"; Story.save_settings(); print("AJUSTE elegido: calidad %d, escala %.2f, %.0f fps en el peor sitio" % pick)
 	if auto and "intro" in opts and not _stop: await _intro()
 	print("AJUSTE fin")
 	if auto and "salir" in opts: get_tree().quit(); return

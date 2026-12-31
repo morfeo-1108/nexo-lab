@@ -611,6 +611,9 @@ static func _ring(z: float, hw: float, y0: float, y1: float, tuck := 1.0, k := 3
 	for i in 20: var q := TAU * (i + .5) / 20; var c := cos(q); var s := sin(q); var y := signf(s) * pow(absf(s), 2.0 / k) * hh; r.append(Vector3(signf(c) * pow(absf(c), 2.0 / k) * hw * lerpf(1.0, tuck, maxf(0.0, y / hh)), cy + y, z))
 	return r
 
+## Todas las lámparas vivas, para repartir el presupuesto de luces.
+func lamps() -> Array: return lamp_nodes
+
 func _reg(l: Light3D, d: int) -> void: lamp_nodes.append([l, d]); _light_base[l] = l.light_energy
 
 ## Corte eléctrico por distritos: 1 = con energía, 0 = a oscuras.

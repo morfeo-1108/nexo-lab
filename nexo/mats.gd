@@ -30,6 +30,12 @@ static func real(n: String, meters: float, tint := Color.WHITE, wet := 1.0, vcol
 	m.ao_enabled = true; m.ao_texture = orm; m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED; m.roughness_texture = orm; m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN; m.roughness = wet; m.metallic_texture = orm; m.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE; m.metallic = 1.0
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC; m.vertex_color_use_as_albedo = vcol; m.uv1_triplanar = triplanar; m.uv1_world_triplanar = triplanar; m.uv1_scale = Vector3.ONE / meters; _cache[key] = m; return m
 
+## Muro con sombreador propio: una lectura por textura en vez de tres y detalle de uso.
+static func muro(n: String, meters: float, tint := Color.WHITE, dirt := 1.0, relief := 1.0) -> ShaderMaterial:
+	var key := "M%s|%s|%s|%s" % [n, meters, tint, dirt]
+	if _cache.has(key): return _cache[key]
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/muro.gdshader"); var p := "res://assets/pbr/" + n; m.set_shader_parameter("tex_a", load(p + "_a.jpg")); m.set_shader_parameter("tex_n", load(p + "_n.jpg")); m.set_shader_parameter("tex_orm", load(p + "_orm.jpg")); m.set_shader_parameter("tex_var", puddles()); m.set_shader_parameter("meters", meters); m.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b)); m.set_shader_parameter("dirt", dirt); m.set_shader_parameter("relief", relief); _cache[key] = m; return m
+
 static func glass() -> ShaderMaterial:
 	if not _cache.has("glass"): var m := ShaderMaterial.new(); m.shader = load("res://shaders/glass.gdshader"); m.set_shader_parameter("shop", tex("shop_e")); _cache["glass"] = m
 	return _cache["glass"]
